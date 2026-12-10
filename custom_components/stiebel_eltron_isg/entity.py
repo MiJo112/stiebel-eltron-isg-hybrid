@@ -27,6 +27,11 @@ class DescriptionWithRegister(Protocol):
     """An entity description that reads its value through an accessor."""
 
     @property
+    def key(self) -> str:
+        """Return the description key."""
+        ...
+
+    @property
     def modbus_register(self) -> ValueAccessor:
         """Return the accessor for the entity's value."""
         ...
@@ -136,6 +141,8 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
     missing value is a state of its own.
     """
     coordinator = entry.runtime_data.modbus
+    if coordinator is None:
+        return
     if CONF_USE_MODBUS not in getattr(entry, "data", {}):
         # Entries from before the web interface keep every entity, as the
         # releases they were created with did.

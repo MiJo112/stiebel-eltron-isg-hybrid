@@ -24,8 +24,7 @@ from custom_components.stiebel_eltron_isg.diagnostics import (
 from custom_components.stiebel_eltron_isg.value_sources import (
     LWZ_PAIRS,
     WPM_PAIRS,
-    Source,
-    source_of,
+    modbus_pair,
 )
 
 ENTRY_ID = "stiebel_eltron_hybrid"
@@ -86,9 +85,9 @@ def test_pairs_only_name_web_keys_once() -> None:
     for pairs in (WPM_PAIRS, LWZ_PAIRS):
         modbus_keys = [key for pair in pairs.values() for key in pair.modbus_keys]
         assert len(modbus_keys) == len(set(modbus_keys)), "a Modbus key twice"
-    assert source_of(SHARED_KEY, modbus_family="wpm") is Source.MODBUS
-    assert source_of(SHARED_KEY, modbus_family=None) is Source.HTTP
-    assert source_of(WEB_ONLY_KEY, modbus_family="wpm") is Source.HTTP
+    assert modbus_pair(SHARED_KEY, "wpm") is not None
+    assert modbus_pair(SHARED_KEY, None) is None
+    assert modbus_pair(WEB_ONLY_KEY, "wpm") is None
 
 
 async def test_web_interface_only(

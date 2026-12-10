@@ -169,7 +169,7 @@ def _diagnostics_for_entry(
     entry: StiebelEltronConfigEntry,
 ) -> dict[str, Any]:
     """Build diagnostics shared by the config entry and device endpoints."""
-    return _scrub({
+    scrubbed: dict[str, Any] = _scrub({
         "config_entry": async_redact_data(entry.data, CONFIG_FIELDS_TO_REDACT),
         "options": async_redact_data(entry.options, OPTIONS_FIELDS_TO_REDACT),
         "value_sources": _value_sources(hass, entry),
@@ -177,6 +177,7 @@ def _diagnostics_for_entry(
         "modbus": _modbus_diagnostics(entry),
         "http": _http_diagnostics(entry),
     })
+    return scrubbed
 
 
 async def async_get_config_entry_diagnostics(

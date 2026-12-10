@@ -320,7 +320,8 @@ class IsgSensorDescription(SensorEntityDescription, IsgValueMixin):
     ) -> float | str | None:
         """Return the value, or None if the row is not shown right now."""
         if self.value_fn is not None:
-            return self.value_fn(data, language)
+            result: float | str | None = self.value_fn(data, language)
+            return result
         value, unit = parse_number(self.find_raw(self.key, data, language))
         if value is None:
             return None
@@ -348,7 +349,8 @@ class IsgBinarySensorDescription(BinarySensorEntityDescription, IsgValueMixin):
         if not any(page in data for page in self.pages):
             return None
         if self.value_fn is not None:
-            return self.value_fn(data, language)
+            state: bool | None = self.value_fn(data, language)
+            return state
         return self.find_raw(self.key, data, language) is True
 
 
@@ -510,7 +512,9 @@ def _active_status(data: dict[str, PageTables], _language: str | None) -> str | 
     return ", ".join(items)[:255] if items else NO_STATUS
 
 
-def _energy_management_rows(data: dict[str, PageTables], language: str | None) -> dict:
+def _energy_management_rows(
+    data: dict[str, PageTables], language: str | None
+) -> dict[str, str | bool]:
     labels = candidates(TABLE_LABELS["energy_management"], language)
     for heading, rows in data.get(PAGE_INFO_SYSTEM, {}).items():
         if heading in labels:
@@ -612,7 +616,7 @@ def _last_message(data: dict[str, PageTables], language: str | None) -> str | No
     """
     entry = data.get(PAGE_MESSAGES, {}).get(MESSAGES_TABLE, {})
     code = entry.get("CODE")
-    if not code:
+    if not isinstance(code, str) or not code:
         return None
     text = MESSAGE_TEXTS_DE.get(code) if language == DE else None
     message = f"{code}: {text}" if text else code
@@ -863,7 +867,10 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
     ),
 )
 
-ALL_DESCRIPTIONS = (*SENSOR_DESCRIPTIONS, *BINARY_SENSOR_DESCRIPTIONS)
+ALL_DESCRIPTIONS: tuple[IsgSensorDescription | IsgBinarySensorDescription, ...] = (
+    *SENSOR_DESCRIPTIONS,
+    *BINARY_SENSOR_DESCRIPTIONS,
+)
 
 
 def extract_values(

@@ -227,13 +227,3 @@ def modbus_pair(http_key: str, modbus_family: str | None) -> ValuePair | None:
     if modbus_family is None:
         return None
     return PAIRS_BY_FAMILY.get(modbus_family, {}).get(http_key)
-
-
-def source_of(http_key: str, *, modbus_family: str | None) -> Source:
-    """Return which interface provides a web interface value.
-
-    ``modbus_family`` is None when the entry reads no Modbus.
-    """
-    if modbus_pair(http_key, modbus_family) is not None:
-        return Source.MODBUS
-    return Source.HTTP

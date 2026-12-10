@@ -22,7 +22,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from ..const import ATTR_MANUFACTURER, DOMAIN
 from ..entity import build_unique_id
-from ..value_sources import Source, ValuePair, modbus_pair, source_of
+from ..value_sources import ValuePair, modbus_pair
 from .const import CREATE_KEYS_KEY, HW_VERSION_KEY, SW_VERSION_KEY
 from .coordinator import StiebelEltronHttpCoordinator
 from .isg_values import BINARY_SENSOR_DESCRIPTIONS, SENSOR_DESCRIPTIONS
@@ -53,11 +53,6 @@ def modbus_family(entry: StiebelEltronConfigEntry) -> str | None:
     """Return the register family Modbus reads, None without Modbus."""
     modbus = entry.runtime_data.modbus
     return None if modbus is None else modbus.family.value
-
-
-def value_source(entry: StiebelEltronConfigEntry, key: str) -> Source:
-    """Return which interface provides a web interface value on this entry."""
-    return source_of(key, modbus_family=modbus_family(entry))
 
 
 def paired_modbus_entities(
@@ -151,7 +146,7 @@ def _async_add_seen(  # noqa: C901, PLR0913
     factory: Callable[..., StiebelEltronHttpEntity],
     *,
     is_seen: Callable[[Any], bool] = lambda value: value is not None,
-    always_seen: Callable[[Any, dict], bool] = lambda *_: False,
+    always_seen: Callable[[Any, dict[str, Any]], bool] = lambda *_: False,
 ) -> None:
     """Add an entity once its value has been seen.
 

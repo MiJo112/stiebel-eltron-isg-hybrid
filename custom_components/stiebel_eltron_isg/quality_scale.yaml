@@ -48,7 +48,7 @@ rules:
     comment: This integration does not provide custom conditions.
   docs-high-level-description:
     status: done
-    comment: See README.md#what-this-integration-does.
+    comment: See README.md#how-values-are-chosen.
   docs-installation-instructions:
     status: done
     comment: See README.md#prerequisites and README.md#installation.
@@ -98,7 +98,7 @@ rules:
     comment: entity.py requires a successful coordinator update and an available numeric register value; tests/test_coordinator.py and platform tests cover unavailable states and recovery.
   integration-owner:
     status: done
-    comment: manifest.json names pail23 as code owner and provides the public issue tracker.
+    comment: manifest.json names MiJo112 as code owner and provides the public issue tracker.
   log-when-unavailable:
     status: done
     comment: coordinator.py raises UpdateFailed and relies on DataUpdateCoordinator to log state transitions; tests/test_coordinator.py checks repeated failures and recovery without repeated error logs.
@@ -136,10 +136,10 @@ rules:
     comment: See README.md#troubleshooting and README.md#energy-and-long-term-statistics for register availability, firmware and statistics limitations.
   docs-supported-devices:
     status: done
-    comment: See README.md#what-this-integration-does for supported controller families and register-dependent availability.
+    comment: See README.md#supported-devices for supported controller families and register-dependent availability.
   docs-supported-functions:
     status: done
-    comment: See README.md#what-this-integration-does for supported measurements, controls and modes.
+    comment: See README.md#supported-devices for supported measurements, controls and modes.
   docs-troubleshooting:
     status: done
     comment: See README.md#troubleshooting.

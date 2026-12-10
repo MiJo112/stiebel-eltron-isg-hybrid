@@ -73,6 +73,7 @@ class StiebelEltronHttpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             config_entry=entry,
             update_interval=HTTP_SCAN_INTERVAL,
         )
+        self.entry = entry
         self.client = client
         # software versions, shown on the device
         self.device_data: dict[str, Any] = {}
@@ -119,7 +120,7 @@ class StiebelEltronHttpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.device_data = {**self.device_data, **changed}
         registry = dr.async_get(self.hass)
         if device := registry.async_get_device(
-            identifiers={(DOMAIN, self.config_entry.entry_id)}
+            identifiers={(DOMAIN, self.entry.entry_id)}
         ):
             registry.async_update_device(
                 device.id,
