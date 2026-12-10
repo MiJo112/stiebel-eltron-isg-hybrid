@@ -68,6 +68,33 @@ Stiebel Eltron ISG → ⋮ → Download diagnostics**). It contains:
 
 MAC addresses, serial numbers and the configured credentials are redacted.
 
+### Scanning all Modbus registers (debugging)
+
+To find out which Modbus register holds a value the web interface shows, or
+to check a pairing on a real device, the integration can read every register
+block of the controller once:
+
+- **Action** `stiebel_eltron_isg.scan_registers` (Developer tools → Actions)
+  with the entry and the mode `known` (the ranges the library reads) or `full`
+  (also the gaps between them, to find undocumented registers). The result is
+  returned as the action response.
+- **Button** _Scan Modbus registers_ (diagnostic, disabled by default) runs a
+  full scan.
+
+The last result is part of the diagnostics download under `register_scan`:
+
+- `registers` – every address read, with the address as in the Stiebel Eltron
+  Modbus documentation (`address`) and on the wire (`wire`), the raw and signed
+  value, the value at scale 0.1 and 0.01, whether it is the "not available"
+  marker, and the library field that reads it,
+- `not_read_by_library` – registers that hold a value no entity reads,
+- `web_matches` – for every numeric web value, the registers holding the same
+  number at scale 1, 0.1 or 0.01,
+- `failed_reads` – addresses the controller refused.
+
+A scan only reads; it never writes. A full scan takes a few seconds and shares
+the connection with the regular poll.
+
 ## Supported devices
 
 Modbus: WPM 3, WPM 3i, WPMsystem, LWZ, LWZ x04 SOL and LWZ R290 (via

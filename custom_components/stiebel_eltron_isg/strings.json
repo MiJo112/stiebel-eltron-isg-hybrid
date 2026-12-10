@@ -87,6 +87,15 @@
     },
     "operating_mode_unknown": {
       "message": "This setting cannot be changed while the operating mode of the heat pump is unknown."
+    },
+    "scan_not_loaded": {
+      "message": "The entry {entry} is not loaded."
+    },
+    "scan_no_modbus": {
+      "message": "The entry {entry} reads no Modbus right now, so there is nothing to scan."
+    },
+    "scan_failed": {
+      "message": "The register scan failed: {error}"
     }
   },
   "issues": {
@@ -1268,6 +1277,9 @@
     "button": {
       "reset_heatpump": {
         "name": "Reset Heatpump"
+      },
+      "scan_registers": {
+        "name": "Scan Modbus registers"
       }
     },
     "select": {
@@ -1373,6 +1385,30 @@
             }
           }
         }
+      }
+    }
+  },
+  "services": {
+    "scan_registers": {
+      "name": "Scan Modbus registers",
+      "description": "Reads every Modbus register block of the controller once, shows what each address holds and which registers match the values of the web interface. For debugging; the result is also part of the diagnostics download.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "The Stiebel Eltron ISG entry to scan."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Known: the register ranges the library reads. Full: also the gaps between them, to find undocumented registers."
+        }
+      }
+    }
+  },
+  "selector": {
+    "scan_mode": {
+      "options": {
+        "known": "Known ranges",
+        "full": "Full (with gaps)"
       }
     }
   }

@@ -47,6 +47,7 @@ from .migration import (
     async_remove_unsupported_wpmsystem_runtime_sensors,
     duplicate_entity_issue_id,
 )
+from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -89,7 +90,8 @@ def _create_unsupported_controller_issue(
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up this integration using YAML is not supported."""
+    """Register the actions; setting up from YAML is not supported."""
+    async_setup_services(hass)
     return True
 
 

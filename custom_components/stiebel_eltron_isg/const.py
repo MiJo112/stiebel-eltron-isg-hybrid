@@ -311,5 +311,6 @@ VENTILATION_STAGE_ECO = "ventilation_stage_eco"
 VENTILATION_STAGE_STANDBY = "ventilation_stage_standby"
 
 RESET_HEATPUMP = "reset_heatpump"
+SCAN_REGISTERS = "scan_registers"
 ACTIVE_ERROR = "active_error"
 ERROR_STATUS = "error_status"

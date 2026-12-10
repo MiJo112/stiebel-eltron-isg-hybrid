@@ -1,0 +1,83 @@
+"""Tests for the register scan."""
+
+from types import SimpleNamespace
+
+from modbus_connection import IllegalDataAddressError
+from modbus_connection.mock import MockModbusConnection
+from pystiebeleltron import ControllerModel
+from pystiebeleltron.wpm3i import Wpm3iStiebelEltronAPI
+
+from custom_components.stiebel_eltron_isg.coordinator import ControllerFamily
+from custom_components.stiebel_eltron_isg.scan import (
+    ScanMode,
+    _merge,
+    _Span,
+    async_scan_registers,
+)
+
+
+def _coordinator(unit: object) -> SimpleNamespace:
+    return SimpleNamespace(
+        api=Wpm3iStiebelEltronAPI(unit),
+        model=ControllerModel.WPM_3i,
+        family=ControllerFamily.WPM_3I,
+    )
+
+
+async def test_scan_reads_known_ranges_and_matches_web_values(
+    mock_modbus_connection: MockModbusConnection,
+) -> None:
+    """Every register is listed with its library field and web matches."""
+    unit = mock_modbus_connection.for_unit(1)
+    # documented 507 (wire 506): outside temperature, 4.5 °C at scale 0.1
+    unit.input[506] = 45
+    # documented 529 (wire 528): in a gap of the library ranges
+    unit.input[528] = 1234
+    # documented 503: the "not available" marker
+    unit.input[502] = 0x8000
+
+    result = await async_scan_registers(
+        _coordinator(unit), {"outside_temperature": 4.5, "text": "x"}
+    )
+
+    rows = {(row["space"], row["address"]): row for row in result["registers"]}
+    outside = rows[("input", 507)]
+    assert outside["x0.1"] == 4.5
+    assert outside["library"][0]["field"].endswith(".outside_temperature")
+    assert rows[("input", 503)]["marker"] is True
+    assert rows[("input", 503)]["x0.1"] is None
+    # wire 528 lies in the gap 527..531 of the library ranges, so only a full
+    # scan reads it
+    assert ("input", 529) not in rows
+    candidates = result["web_matches"]["outside_temperature"]["registers"]
+    assert any(c["address"] == 507 and c["scale"] == 10 for c in candidates)
+    assert "text" not in result["web_matches"]
+    assert result["summary"]["failed_reads"] == 0
+
+    full = await async_scan_registers(_coordinator(unit), None, ScanMode.FULL)
+    unknown = {(row["space"], row["address"]) for row in full["not_read_by_library"]}
+    assert ("input", 529) in unknown
+
+
+async def test_scan_splits_refused_requests(
+    mock_modbus_connection: MockModbusConnection,
+) -> None:
+    """A register the controller refuses does not hide its neighbours."""
+    unit = mock_modbus_connection.for_unit(1)
+    unit.input[506] = 45
+    unit.fail_read(505, IllegalDataAddressError(), register_type="input")
+
+    result = await async_scan_registers(_coordinator(unit), None)
+
+    addresses = {(row["space"], row["wire"]) for row in result["registers"]}
+    assert ("input", 504) in addresses
+    assert ("input", 506) in addresses
+    assert ("input", 505) not in addresses
+    assert [(f["space"], f["wire"]) for f in result["failed_reads"]] == [("input", 505)]
+
+
+def test_merge_closes_small_gaps_only_in_full_mode() -> None:
+    """Gaps are only bridged up to the given size."""
+    spans = [_Span("input", 0, 10), _Span("input", 15, 20), _Span("holding", 0, 5)]
+    assert _merge(spans, 0) == sorted(spans, key=lambda s: (s.space, s.start))
+    assert _Span("input", 0, 20) in _merge(spans, 10)

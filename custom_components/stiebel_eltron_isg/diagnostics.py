@@ -176,6 +176,7 @@ def _diagnostics_for_entry(
         "value_pairs": _value_pairs(hass, entry),
         "modbus": _modbus_diagnostics(entry),
         "http": _http_diagnostics(entry),
+        "register_scan": entry.runtime_data.register_scan,
     })
     return scrubbed
 

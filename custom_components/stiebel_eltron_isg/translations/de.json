@@ -87,6 +87,15 @@
     },
     "operating_mode_unknown": {
       "message": "Diese Einstellung kann nicht geändert werden, solange die Betriebsart der Wärmepumpe unbekannt ist."
+    },
+    "scan_not_loaded": {
+      "message": "Der Eintrag {entry} ist nicht geladen."
+    },
+    "scan_no_modbus": {
+      "message": "Der Eintrag {entry} liest gerade kein Modbus, es gibt nichts zu scannen."
+    },
+    "scan_failed": {
+      "message": "Der Register-Scan ist fehlgeschlagen: {error}"
     }
   },
   "issues": {
@@ -1268,6 +1277,9 @@
     "button": {
       "reset_heatpump": {
         "name": "Wärmepumpe zurücksetzen"
+      },
+      "scan_registers": {
+        "name": "Modbus-Register scannen"
       }
     },
     "select": {
@@ -1373,6 +1385,30 @@
             }
           }
         }
+      }
+    }
+  },
+  "services": {
+    "scan_registers": {
+      "name": "Modbus-Register scannen",
+      "description": "Liest alle Modbus-Registerblöcke des Reglers einmal aus, zeigt was jede Adresse enthält und welche Register zu den Werten der Weboberfläche passen. Zur Fehlersuche; das Ergebnis steht auch im Diagnose-Download.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Gerät",
+          "description": "Der Stiebel-Eltron-ISG-Eintrag, der gescannt wird."
+        },
+        "mode": {
+          "name": "Modus",
+          "description": "Bekannt: die Registerbereiche, die die Bibliothek liest. Vollständig: auch die Lücken dazwischen, um undokumentierte Register zu finden."
+        }
+      }
+    }
+  },
+  "selector": {
+    "scan_mode": {
+      "options": {
+        "known": "Bekannte Bereiche",
+        "full": "Vollständig (mit Lücken)"
       }
     }
   }

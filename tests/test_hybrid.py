@@ -7,6 +7,7 @@ from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from pystiebeleltron import StiebelEltronModbusError
 import pytest
@@ -313,3 +314,47 @@ async def test_new_entries_get_modbus_entities_once_they_have_a_value(
     await hass.async_block_till_done()
 
     assert _platform_of(hass, "actual_temperature_buffer") == "sensor"
+
+
+async def test_scan_registers_action(hass: HomeAssistant) -> None:
+    """The scan action answers with the scan and keeps it for the diagnostics."""
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    scan = {"summary": {"registers_read": 1}}
+    with patch(
+        "custom_components.stiebel_eltron_isg.services.async_scan_registers",
+        new=AsyncMock(return_value=scan),
+    ) as scan_registers:
+        response = await hass.services.async_call(
+            DOMAIN,
+            "scan_registers",
+            {"config_entry_id": entry.entry_id, "mode": "full"},
+            blocking=True,
+            return_response=True,
+        )
+
+    assert response == scan
+    assert scan_registers.await_args.args[1] == WEB_DATA
+    assert scan_registers.await_args.args[2] == "full"
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["register_scan"] == scan
+
+
+async def test_scan_registers_needs_modbus(hass: HomeAssistant) -> None:
+    """An entry that reads no Modbus has nothing to scan."""
+    entry = _entry(use_modbus=False, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "scan_registers",
+            {"config_entry_id": entry.entry_id},
+            blocking=True,
+            return_response=True,
+        )

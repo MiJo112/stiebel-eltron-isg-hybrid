@@ -49,6 +49,8 @@ class StiebelEltronRuntimeData:
 
     modbus: StiebelEltronDataCoordinator | None
     http: HttpRuntime | None = None
+    # result of the last register scan (debugging aid, see scan.py)
+    register_scan: dict[str, Any] | None = None
 
 
 type StiebelEltronConfigEntry = ConfigEntry[StiebelEltronRuntimeData]
@@ -226,6 +228,11 @@ class StiebelEltronDataCoordinator(DataUpdateCoordinator[None]):
     def model(self) -> ControllerModel:
         """Return the controller model of the Stiebel Eltron ISG."""
         return self._model
+
+    @property
+    def api(self) -> StiebelEltronApi:
+        """Return the library client, for the register scan."""
+        return self._api
 
     @property
     def family(self) -> ControllerFamily:
