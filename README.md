@@ -89,7 +89,9 @@ The last result is part of the diagnostics download under `register_scan`:
   marker, and the library field that reads it,
 - `not_read_by_library` – registers that hold a value no entity reads,
 - `web_matches` – for every numeric web value, the registers holding the same
-  number at scale 1, 0.1 or 0.01,
+  number at scale 1, 0.1 or 0.01 (`exact` matches first), and the library
+  fields whose decoded value equals it (this also finds totals spread over
+  several registers),
 - `failed_reads` – addresses the controller refused.
 
 A scan only reads; it never writes. A full scan takes a few seconds and shares

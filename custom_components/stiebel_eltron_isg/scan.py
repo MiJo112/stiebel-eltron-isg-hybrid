@@ -255,7 +255,10 @@ def _web_matches(
     """Return, per numeric web value, the registers that hold the same number.
 
     A register matches at a scale when the raw value divided by the scale is
-    within half a display step of the web value. Zero is left out, since most
+    within half a step of the web value, the step being the coarser of the
+    register's resolution and the web value's last decimal. A match at full
+    precision (the register shows every decimal the web value has) is
+    ``exact``; exact matches are listed first. Zero is left out, since most
     empty registers are zero and would all match.
     """
     matches: dict[str, dict[str, Any]] = {}
@@ -264,24 +267,61 @@ def _web_matches(
             continue
         if not isfinite(value) or value == 0:
             continue
+        decimals = _decimals(value)
         candidates = []
         for row in rows:
             if row["marker"]:
                 continue
             for scale in SCALES:
+                step = max(1 / scale, 10.0**-decimals)
                 for number in {row["raw"], row["signed"]}:
                     scaled = number / scale
-                    if abs(scaled - value) <= max(0.5 / scale, abs(value) * 0.005):
+                    if abs(scaled - value) <= step / 2 + 1e-9:
                         candidates.append({
                             "space": row["space"],
                             "address": row["address"],
                             "scale": scale,
                             "value": scaled,
+                            "exact": 10.0**-decimals >= 1 / scale
+                            and abs(scaled - value) < 1e-9,
                             "library": [item["field"] for item in row["library"]],
                         })
                         break
-        matches[key] = {"web_value": value, "registers": candidates}
+        candidates.sort(key=lambda match: not match["exact"])
+        matches[key] = {
+            "web_value": value,
+            "registers": candidates,
+            "library_fields": _library_matches(value, rows),
+        }
     return matches
+
+
+def _library_matches(value: float, rows: list[dict[str, Any]]) -> list[str]:
+    """Return library fields whose decoded value equals a web value.
+
+    This finds values spread over several registers, such as the energy
+    totals the library sums as ``low + high * 1000``.
+    """
+    tolerance = max(10.0 ** -_decimals(value) / 2, abs(value) * 0.001)
+    found: set[str] = set()
+    for row in rows:
+        for item in row["library"]:
+            decoded = item["value"]
+            if (
+                isinstance(decoded, (int, float))
+                and not isinstance(decoded, bool)
+                and abs(decoded - value) <= tolerance
+            ):
+                found.add(item["field"])
+    return sorted(found)
+
+
+def _decimals(value: float) -> int:
+    """Return the number of decimals a web value is shown with (at most 3)."""
+    for decimals in range(4):
+        if abs(round(value, decimals) - value) < 1e-9:
+            return decimals
+    return 3
 
 
 async def async_scan_registers(

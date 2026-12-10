@@ -13,6 +13,7 @@ from custom_components.stiebel_eltron_isg.scan import (
     _gaps,
     _merge,
     _Span,
+    _web_matches,
     async_scan_registers,
 )
 
@@ -85,3 +86,39 @@ def test_gaps_are_read_after_known_ranges_up_to_a_size() -> None:
     assert _merge(spans, 0)[0] == _Span("input", 0, 10)
     assert _gaps(spans, 10) == [_Span("input", 11, 14)]
     assert _gaps(spans, 3) == []
+
+
+def test_web_matches_rank_exact_registers_and_library_values() -> None:
+    """Exact matches come first, decoded library values are compared as well."""
+    rows = [
+        {
+            "space": "input",
+            "address": 1,
+            "raw": 2,
+            "signed": 2,
+            "marker": False,
+            "library": [{"field": "A.coarse", "value": 2}],
+        },
+        {
+            "space": "input",
+            "address": 2,
+            "raw": 19,
+            "signed": 19,
+            "marker": False,
+            "library": [{"field": "A.current", "value": 1.9}],
+        },
+        {
+            "space": "input",
+            "address": 3,
+            "raw": 535,
+            "signed": 535,
+            "marker": False,
+            "library": [{"field": "A.total", "value": 12535}],
+        },
+    ]
+    matches = _web_matches({"current": 1.9, "total": 12535.0}, rows)
+    first = matches["current"]["registers"][0]
+    assert (first["address"], first["scale"], first["exact"]) == (2, 10, True)
+    assert not any(match["exact"] for match in matches["current"]["registers"][1:])
+    assert matches["total"]["registers"] == []
+    assert matches["total"]["library_fields"] == ["A.total"]
