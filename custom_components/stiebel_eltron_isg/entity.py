@@ -13,7 +13,15 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import (
     ACTIVE_ERROR,
     CONF_USE_MODBUS,
+    CONSUMED_HEATING,
+    CONSUMED_HEATING_TOTAL,
+    CONSUMED_WATER_HEATING,
+    CONSUMED_WATER_HEATING_TOTAL,
     ERROR_STATUS,
+    PRODUCED_HEATING,
+    PRODUCED_HEATING_TOTAL,
+    PRODUCED_WATER_HEATING,
+    PRODUCED_WATER_HEATING_TOTAL,
     SINGLE_HEAT_PUMP_DUPLICATES,
 )
 from .coordinator import StiebelEltronConfigEntry, StiebelEltronDataCoordinator
@@ -21,6 +29,23 @@ from .value_sources import web_shown_modbus_keys
 
 # Shown whether or not the web interface lists them.
 _ALWAYS_ENABLED = frozenset({ACTIVE_ERROR, ERROR_STATUS})
+
+# Values the web pages show in another form: a key on the left that the web
+# interface shows makes the key on the right count as shown too.
+_SHOWN_AS = (
+    # The energy dashboard counters add today's value to the total.
+    (PRODUCED_HEATING_TOTAL, PRODUCED_HEATING),
+    (PRODUCED_WATER_HEATING_TOTAL, PRODUCED_WATER_HEATING),
+    (CONSUMED_HEATING_TOTAL, CONSUMED_HEATING),
+    (CONSUMED_WATER_HEATING_TOTAL, CONSUMED_WATER_HEATING),
+    # With one heat pump, the system value replaces the heat pump 1 value.
+    *SINGLE_HEAT_PUMP_DUPLICATES.items(),
+)
+
+
+def _with_derived(shown: frozenset[str]) -> frozenset[str]:
+    """Return the shown keys plus the keys the web shows in another form."""
+    return shown | {derived for source, derived in _SHOWN_AS if source in shown}
 
 
 def build_unique_id(entry: StiebelEltronConfigEntry, key: str) -> str:
@@ -268,7 +293,7 @@ def _web_shown_default[D: DescriptionWithRegister](
     ):
         return description
     shown = web_shown_modbus_keys(http.coordinator.data, family.value)
-    if shown is None or description.key in shown:
+    if shown is None or description.key in _with_derived(shown):
         return description
     return replace(description, entity_registry_enabled_default=False)
 

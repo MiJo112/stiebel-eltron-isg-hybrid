@@ -58,7 +58,9 @@ interfaces configured, a new Modbus sensor or binary sensor whose value the
 web pages of this ISG show is created enabled and read via Modbus. Modbus
 sensors the web pages do not show (registers the controller family declares
 but this installation hardly uses) are created disabled and can be enabled in
-Home Assistant when needed. The error state is always enabled. On the first
+Home Assistant when needed. The error state is always enabled, and values the
+web pages show in another form count as shown: the energy counters (web total)
+and, with a single heat pump, the system values that replace heat pump 1. On the first
 start the integration waits for the first answer of the web interface to make
 this choice; without the web interface every valued sensor starts enabled.
 Existing entities keep their enabled/disabled state.

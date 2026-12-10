@@ -536,3 +536,14 @@ async def test_without_web_interface_every_modbus_sensor_starts_enabled(
         "sensor", DOMAIN, f"{ENTRY_ID}_actual_temperature_fek"
     )
     assert registry.async_get(entity_id).disabled_by is None
+
+
+def test_values_the_web_shows_in_another_form_count_as_shown() -> None:
+    """Energy counters and single heat pump system values follow their source."""
+    from custom_components.stiebel_eltron_isg.entity import _with_derived  # noqa: PLC0415
+
+    shown = _with_derived(
+        frozenset({"produced_heating_total", "return_temperature_wp1"})
+    )
+    assert {"produced_heating", "return_temperature"} <= shown
+    assert "consumed_heating" not in shown
