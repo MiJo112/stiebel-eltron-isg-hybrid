@@ -138,7 +138,7 @@ class StiebelEltronHttpBinarySensor(StiebelEltronHttpEntity, BinarySensorEntity)
         self._attr_is_on = self.value_from_coordinator
 
 
-def _async_add_seen(  # noqa: C901, PLR0913
+def _async_add_seen(  # noqa: C901, PLR0913, PLR0915
     hass: HomeAssistant,
     entry: StiebelEltronConfigEntry,
     async_add_entities: AddEntitiesCallback,
@@ -203,10 +203,25 @@ def _async_add_seen(  # noqa: C901, PLR0913
                 registry.async_remove(entity_id)
         known.discard(unique_id)
 
+    # Paired values added as web stand-ins; checked again on every update, as
+    # the Modbus side may only start serving them later (a switch that shows
+    # the web state, a register that fills after a restart of the controller).
+    stand_ins: dict[str, EntityDescription] = {}
+
+    @callback
+    def _async_recheck_stand_ins() -> None:
+        for key, description in list(stand_ins.items()):
+            if _modbus_serves(key):
+                _async_remove_duplicate(http_unique_id(entry.entry_id, key))
+                del stand_ins[key]
+                pending[key] = description
+
     @callback
     def _async_add(*, initial: bool = False) -> None:
         data = coordinator.data or {}
         new_entities = []
+        if not initial:
+            _async_recheck_stand_ins()
         for key, description in list(pending.items()):
             unique_id = http_unique_id(entry.entry_id, key)
             if modbus_pair(key, family) is not None:
@@ -226,6 +241,8 @@ def _async_add_seen(  # noqa: C901, PLR0913
                 or unique_id in known
             ):
                 del pending[key]
+                if modbus_pair(key, family) is not None:
+                    stand_ins[key] = description
                 new_entities.append(factory(coordinator, entry, description))
         if new_entities:
             async_add_entities(new_entities)

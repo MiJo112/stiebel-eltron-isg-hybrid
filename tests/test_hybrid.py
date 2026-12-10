@@ -231,6 +231,13 @@ async def test_web_value_stands_in_where_modbus_has_none(
 
     assert _platform_of(hass, f"http_{SHARED_KEY}") == "sensor"
 
+    # Once Modbus serves the value, the stand-in goes again.
+    hass.states.async_set(entity_id, "4.5")
+    await entry.runtime_data.http.coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert _platform_of(hass, f"http_{SHARED_KEY}") is None
+
 
 async def test_day_counters_show_the_web_value(hass: HomeAssistant) -> None:
     """A Modbus day counter keeps its entity but shows the precise web value."""
