@@ -156,14 +156,17 @@ async def async_setup_entry(
     entry.runtime_data = StiebelEltronRuntimeData(modbus=modbus, http=http)
 
     if http is not None:
-        try:
+        if modbus is None:
+            # Web only: nothing to show until the web interface answered.
             await http.coordinator.async_config_entry_first_refresh()
-        except ConfigEntryNotReady:
-            if modbus is None:
-                raise
-            # Modbus works: the web values follow once the ISG answers.
-            _LOGGER.warning(
-                "Web interface of %s is not reachable yet", entry.title, exc_info=True
+        else:
+            # Modbus works. Reading the web pages can take a minute on a busy
+            # or remote ISG, so it does not hold up the start of Home
+            # Assistant: the web entities follow with the first answer.
+            entry.async_create_background_task(
+                hass,
+                http.coordinator.async_refresh(),
+                f"{DOMAIN} first web refresh {entry.entry_id}",
             )
 
     await hass.config_entries.async_forward_entry_setups(entry, _PLATFORMS)

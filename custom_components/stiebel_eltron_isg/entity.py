@@ -143,6 +143,9 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
     coordinator = entry.runtime_data.modbus
     if coordinator is None:
         return
+    if (registers := getattr(coordinator, "registers", None)) is not None:
+        for description in descriptions:
+            registers[description.key] = description.modbus_register
     if CONF_USE_MODBUS not in getattr(entry, "data", {}):
         # Entries from before the web interface keep every entity, as the
         # releases they were created with did.

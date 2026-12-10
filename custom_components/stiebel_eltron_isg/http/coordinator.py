@@ -119,8 +119,8 @@ class StiebelEltronHttpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return
         self.device_data = {**self.device_data, **changed}
         registry = dr.async_get(self.hass)
-        if device := registry.async_get_device(
-            identifiers={(DOMAIN, self.entry.entry_id)}
+        if device := registry.async_get_device_by_identifier(
+            (DOMAIN, self.entry.entry_id), self.entry.entry_id
         ):
             registry.async_update_device(
                 device.id,

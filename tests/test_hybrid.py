@@ -359,3 +359,56 @@ async def test_scan_registers_needs_modbus(hass: HomeAssistant) -> None:
             blocking=True,
             return_response=True,
         )
+
+
+@pytest.mark.parametrize(("modbus_value", "web_created"), [(None, True), (4.5, False)])
+async def test_disabled_modbus_entity_counts_by_its_register(
+    hass: HomeAssistant,
+    mock_wpm_api: MagicMock,
+    modbus_value: float | None,
+    web_created: bool,
+) -> None:
+    """A disabled Modbus entity only keeps the web stand-in out if it has a value.
+
+    Disabling an empty Modbus entity must not take the web value with it.
+    """
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{ENTRY_ID}_outdoor_temperature",
+        config_entry=entry,
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )
+    mock_wpm_api.system_values.outside_temperature = modbus_value
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    await entry.runtime_data.http.coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert (_platform_of(hass, f"http_{SHARED_KEY}") == "sensor") is web_created
+
+
+async def test_sg_ready_switch_falls_back_to_the_web_state(
+    hass: HomeAssistant, mock_wpm_api: MagicMock
+) -> None:
+    """An SG Ready input that Modbus cannot read back shows the web state."""
+    mock_wpm_api.energy_management_settings.sg_ready_input_2 = None
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.stiebel_eltron_isg.http.scrapper."
+        "StiebelEltronScrapingClient.async_fetch_all",
+        new=AsyncMock(return_value={**WEB_DATA, "sg_ready_input_2": True}),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        await entry.runtime_data.http.coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "switch", DOMAIN, f"{ENTRY_ID}_sg_ready_input_2"
+    )
+    assert hass.states.get(entity_id).state == "on"

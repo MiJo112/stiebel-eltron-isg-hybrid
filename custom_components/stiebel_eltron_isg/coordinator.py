@@ -198,6 +198,10 @@ class StiebelEltronDataCoordinator(DataUpdateCoordinator[None]):
         self._refresh_generation = 0
         self._last_successful_refresh_generation = 0
         self._pending_writes: dict[tuple[str, str], PendingWrite] = {}
+        # Entity key -> register accessor, filled as the platforms set up, so
+        # the web interface can tell whether a register holds a value even
+        # when its entity is disabled.
+        self.registers: dict[str, Callable[[Any], float | int | None]] = {}
         self._write_lock = asyncio.Lock()
 
         super().__init__(
@@ -347,6 +351,15 @@ class StiebelEltronDataCoordinator(DataUpdateCoordinator[None]):
     ) -> bool:
         """Check if a callable accessor has a value."""
         return self.get_value(value_reference) is not None
+
+    def key_has_value(self, key: str) -> bool | None:
+        """Return whether the register of an entity key holds a value.
+
+        None when no platform has declared the key.
+        """
+        if (register := self.registers.get(key)) is None:
+            return None
+        return self.has_value(register)
 
     def offers_component(self, component: str) -> bool:
         """Return True if the installed library has the optional ``component``.

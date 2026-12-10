@@ -181,11 +181,16 @@ def _async_add_seen(  # noqa: C901, PLR0913
             # A Modbus outage says nothing about what the controller serves:
             # decide on a later update instead of adding a duplicate for good.
             return True
-        for _modbus_key, entity_id in paired_modbus_entities(hass, entry, pair):
+        for modbus_key, entity_id in paired_modbus_entities(hass, entry, pair):
             registry_entry = registry.async_get(entity_id)
             if registry_entry is not None and registry_entry.disabled_by:
-                # Turned off on purpose: no web stand-in either.
-                return True
+                # A disabled entity has no state. If its register holds a
+                # value, the entity was turned off on purpose: no web stand-in
+                # either. An empty register (or one no platform declared) is
+                # not served, whoever disabled the entity.
+                if modbus.key_has_value(modbus_key):
+                    return True
+                continue
             state = hass.states.get(entity_id)
             if state is not None and state.state not in UNSERVED_STATES:
                 return True

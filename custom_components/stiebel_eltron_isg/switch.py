@@ -14,6 +14,9 @@ from .entity import StiebelEltronISGEntity, ValueAccessor
 
 PARALLEL_UPDATES = 1
 
+# Web interface keys that report the same state as these switches.
+_WEB_READ_BACK = frozenset({SG_READY_INPUT_1, SG_READY_INPUT_2})
+
 
 @dataclass(frozen=True, kw_only=True)
 class StiebelEltronSwitchEntityDescription(SwitchEntityDescription):
@@ -93,6 +96,31 @@ class StiebelEltronISGSwitch(StiebelEltronISGEntity, SwitchEntity):
         self.write_component = description.write_component
         self.write_field = description.write_field
 
+    async def async_added_to_hass(self) -> None:
+        """Follow the web interface too, which may know the input state."""
+        await super().async_added_to_hass()
+        if (
+            self.entity_description.key in _WEB_READ_BACK
+            and (http := self.config_entry.runtime_data.http) is not None
+        ):
+            self.async_on_remove(
+                http.coordinator.async_add_listener(self.async_write_ha_state)
+            )
+
+    def _web_state(self) -> bool | None:
+        """Return the state the web interface shows for an SG Ready input."""
+        description = getattr(self, "entity_description", None)
+        entry = getattr(self, "config_entry", None)
+        if (
+            description is None
+            or entry is None
+            or description.key not in _WEB_READ_BACK
+            or (http := getattr(entry.runtime_data, "http", None)) is None
+        ):
+            return None
+        value = (http.coordinator.data or {}).get(description.key)
+        return value if isinstance(value, bool) else None
+
     @property
     def is_on(self) -> bool | None:
         """Return the written state until the device confirmed it, else its own.
@@ -104,7 +132,10 @@ class StiebelEltronISGSwitch(StiebelEltronISGEntity, SwitchEntity):
         if value is None:
             value = self.coordinator.get_value(self.modbus_register)
         if value is None:
-            return None
+            # Some controllers answer these holding registers with the
+            # unavailable marker until they are written; the web interface
+            # still shows the input state.
+            return self._web_state()
         return value != 0
 
     async def async_turn_on(self, **kwargs: Any) -> None:
