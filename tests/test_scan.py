@@ -10,6 +10,7 @@ from pystiebeleltron.wpm3i import Wpm3iStiebelEltronAPI
 from custom_components.stiebel_eltron_isg.coordinator import ControllerFamily
 from custom_components.stiebel_eltron_isg.scan import (
     ScanMode,
+    _gaps,
     _merge,
     _Span,
     async_scan_registers,
@@ -73,11 +74,14 @@ async def test_scan_splits_refused_requests(
     assert ("input", 504) in addresses
     assert ("input", 506) in addresses
     assert ("input", 505) not in addresses
-    assert [(f["space"], f["wire"]) for f in result["failed_reads"]] == [("input", 505)]
+    assert [
+        (f["space"], f["from_address"], f["to_address"]) for f in result["failed_reads"]
+    ] == [("input", 506, 506)]
 
 
-def test_merge_closes_small_gaps_only_in_full_mode() -> None:
-    """Gaps are only bridged up to the given size."""
-    spans = [_Span("input", 0, 10), _Span("input", 15, 20), _Span("holding", 0, 5)]
-    assert _merge(spans, 0) == sorted(spans, key=lambda s: (s.space, s.start))
-    assert _Span("input", 0, 20) in _merge(spans, 10)
+def test_gaps_are_read_after_known_ranges_up_to_a_size() -> None:
+    """Only gaps up to the given size are read, input before holding."""
+    spans = [_Span("holding", 0, 5), _Span("input", 15, 20), _Span("input", 0, 10)]
+    assert _merge(spans, 0)[0] == _Span("input", 0, 10)
+    assert _gaps(spans, 10) == [_Span("input", 11, 14)]
+    assert _gaps(spans, 3) == []

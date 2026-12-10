@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 import logging
 from math import isfinite
+from time import monotonic
 from typing import TYPE_CHECKING, Any
 
 from modbus_connection import ModbusError
@@ -36,10 +37,15 @@ _LOGGER = logging.getLogger(__name__)
 # with gaps the controller refuses still yields every register it serves.
 CHUNK_SIZE = 25
 # Upper bound of Modbus requests per scan, so a misbehaving ISG cannot keep
-# the scan (and the shared connection) busy for long.
-MAX_REQUESTS = 600
+# the scan (and the shared connection) busy for long. The known ranges are
+# read first, so a scan that reaches the bound only misses gap registers.
+MAX_REQUESTS = 1500
 # Gaps between library ranges up to this size are read as well in full mode.
-MAX_GAP = 256
+# The ISG refuses every request touching an address it does not serve, so
+# each refused gap register costs its own request.
+MAX_GAP = 32
+# Input registers first: they hold the measurements the web interface shows.
+_SPACE_ORDER = {"input": 0, "holding": 1}
 # Raw values the controller sends for "no value".
 MARKERS = frozenset({0x8000, 0x8001, 0x7FFC, 0x7FFD, 0x7FFE, 0x7FFF})
 # Scales the controllers use (documentation data types 6/8, 2 and 7).
@@ -71,13 +77,52 @@ def _library_ranges(api: object) -> list[_Span]:
         for start, end in getattr(cls, "register_ranges", None) or ():
             if space in ("input", "holding"):
                 spans.add(_Span(space, start, end))
-    return sorted(spans, key=lambda span: (span.space, span.start))
+    return sorted(spans, key=_order)
+
+
+def _order(span: _Span) -> tuple[int, int]:
+    return (_SPACE_ORDER.get(span.space, 2), span.start)
+
+
+def _gaps(known: list[_Span], max_gap: int) -> list[_Span]:
+    """Return the gaps of at most ``max_gap`` registers between known spans."""
+    gaps: list[_Span] = []
+    merged = _merge(known, 0)
+    for before, after in zip(merged, merged[1:], strict=False):
+        size = after.start - before.end - 1
+        if before.space == after.space and 0 < size <= max_gap:
+            gaps.append(_Span(before.space, before.end + 1, after.start - 1))
+    return gaps
+
+
+def _failed_ranges(failed: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Join refused single addresses into ranges of documented addresses."""
+    ranges: list[dict[str, Any]] = []
+    for item in sorted(failed, key=lambda item: (item["space"], item["wire"])):
+        first = item["wire"] + 1
+        last = first + item["count"] - 1
+        previous = ranges[-1] if ranges else None
+        if (
+            previous is not None
+            and previous["space"] == item["space"]
+            and previous["error"] == item["error"]
+            and previous["to_address"] == first - 1
+        ):
+            previous["to_address"] = last
+        else:
+            ranges.append({
+                "space": item["space"],
+                "from_address": first,
+                "to_address": last,
+                "error": item["error"],
+            })
+    return ranges
 
 
 def _merge(spans: Iterable[_Span], max_gap: int) -> list[_Span]:
     """Merge overlapping spans, and spans whose gap is at most ``max_gap``."""
     merged: list[_Span] = []
-    for span in sorted(spans, key=lambda span: (span.space, span.start)):
+    for span in sorted(spans, key=_order):
         last = merged[-1] if merged else None
         if (
             last is not None
@@ -170,7 +215,7 @@ class _Reader:
                     "space": space,
                     "wire": start,
                     "count": 1,
-                    "error": str(err),
+                    "error": type(err).__name__,
                 })
                 return
             half = count // 2
@@ -250,13 +295,16 @@ async def async_scan_registers(
     if not components:
         return {"error": "no library components"}
     unit = components[0].modbus_unit
-    known = _library_ranges(api)
-    spans = _merge(known, MAX_GAP if mode is ScanMode.FULL else 0)
+    known = _merge(_library_ranges(api), 0)
+    gaps = _gaps(known, MAX_GAP) if mode is ScanMode.FULL else []
+    spans = [*known, *gaps]
     fields = _field_map(api)
     reader = _Reader(unit)
+    started = monotonic()
     rows: list[dict[str, Any]] = []
     for span in spans:
         rows.extend(_register_rows(span.space, await reader.read(span), fields))
+    rows.sort(key=lambda row: (_SPACE_ORDER.get(row["space"], 2), row["wire"]))
     _LOGGER.debug(
         "Register scan of %s: %d registers in %d requests",
         coordinator.model.name,
@@ -276,9 +324,10 @@ async def async_scan_registers(
                 "from_address": span.start + 1,
                 "to_address": span.end + 1,
             }
-            for span in spans
+            for span in sorted(spans, key=_order)
         ],
         "summary": {
+            "seconds": round(monotonic() - started, 1),
             "requests": reader.requests,
             "registers_read": len(rows),
             "registers_with_value": len(with_value),
@@ -288,6 +337,6 @@ async def async_scan_registers(
         },
         "not_read_by_library": unknown,
         "web_matches": _web_matches(web_data or {}, with_value),
-        "failed_reads": reader.failed,
+        "failed_reads": _failed_ranges(reader.failed),
         "registers": rows,
     }
