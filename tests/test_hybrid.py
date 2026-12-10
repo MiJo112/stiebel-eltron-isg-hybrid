@@ -547,3 +547,17 @@ def test_values_the_web_shows_in_another_form_count_as_shown() -> None:
     )
     assert {"produced_heating", "return_temperature"} <= shown
     assert "consumed_heating" not in shown
+
+
+@pytest.mark.parametrize(("pressure", "enabled"), [(23.1, True), (0.0, False)])
+def test_refrigerant_values_are_enabled_when_plausible(
+    pressure: float, enabled: bool
+) -> None:
+    """High pressure starts enabled only with a measurement in a sane range."""
+    from custom_components.stiebel_eltron_isg.entity import _is_plausible  # noqa: PLC0415
+
+    coordinator = MagicMock()
+    coordinator.get_value.return_value = pressure
+    description = MagicMock(key="high_pressure")
+    assert _is_plausible(coordinator, description) is enabled
+    assert not _is_plausible(coordinator, MagicMock(key="outdoor_temperature"))

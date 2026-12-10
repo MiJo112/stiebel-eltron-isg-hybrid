@@ -18,6 +18,16 @@ from .const import (
     CONSUMED_WATER_HEATING,
     CONSUMED_WATER_HEATING_TOTAL,
     ERROR_STATUS,
+    HIGH_PRESSURE,
+    HIGH_PRESSURE_WP1,
+    HIGH_PRESSURE_WP2,
+    HOT_GAS_TEMPERATURE,
+    HOT_GAS_TEMPERATURE_WP1,
+    HOT_GAS_TEMPERATURE_WP2,
+    LOW_PRESSURE,
+    LOW_PRESSURE_WP1,
+    LOW_PRESSURE_WP2,
+    NHZ_STAGES_RUNNING,
     PRODUCED_HEATING,
     PRODUCED_HEATING_TOTAL,
     PRODUCED_WATER_HEATING,
@@ -28,7 +38,30 @@ from .coordinator import StiebelEltronConfigEntry, StiebelEltronDataCoordinator
 from .value_sources import web_shown_modbus_keys
 
 # Shown whether or not the web interface lists them.
-_ALWAYS_ENABLED = frozenset({ACTIVE_ERROR, ERROR_STATUS})
+_ALWAYS_ENABLED = frozenset({ACTIVE_ERROR, ERROR_STATUS, NHZ_STAGES_RUNNING})
+
+# Refrigerant circuit values not every web interface shows: enabled when the
+# register holds a plausible value (bar, °C), since some controllers fill
+# them with zero or a constant instead of a measurement.
+_PRESSURE_RANGE = (0.5, 60.0)
+_HOT_GAS_RANGE = (-30.0, 150.0)
+_ENABLED_WHEN_PLAUSIBLE: dict[str, tuple[float, float]] = {
+    **dict.fromkeys(
+        (
+            HIGH_PRESSURE,
+            HIGH_PRESSURE_WP1,
+            HIGH_PRESSURE_WP2,
+            LOW_PRESSURE,
+            LOW_PRESSURE_WP1,
+            LOW_PRESSURE_WP2,
+        ),
+        _PRESSURE_RANGE,
+    ),
+    **dict.fromkeys(
+        (HOT_GAS_TEMPERATURE, HOT_GAS_TEMPERATURE_WP1, HOT_GAS_TEMPERATURE_WP2),
+        _HOT_GAS_RANGE,
+    ),
+}
 
 # Values the web pages show in another form: a key on the left that the web
 # interface shows makes the key on the right count as shown too.
@@ -293,9 +326,26 @@ def _web_shown_default[D: DescriptionWithRegister](
     ):
         return description
     shown = web_shown_modbus_keys(http.coordinator.data, family.value)
-    if shown is None or description.key in _with_derived(shown):
+    if (
+        shown is None
+        or description.key in _with_derived(shown)
+        or _is_plausible(coordinator, description)
+    ):
         return description
     return replace(description, entity_registry_enabled_default=False)
+
+
+def _is_plausible(
+    coordinator: StiebelEltronDataCoordinator, description: DescriptionWithRegister
+) -> bool:
+    """Return True if a value enabled when plausible holds one in its range."""
+    if (limits := _ENABLED_WHEN_PLAUSIBLE.get(description.key)) is None:
+        return False
+    value = coordinator.get_value(description.modbus_register)
+    if value is None or isinstance(value, bool):
+        return False
+    low, high = limits
+    return low <= value <= high
 
 
 def _async_remove_empty_disabled[D: DescriptionWithRegister](
