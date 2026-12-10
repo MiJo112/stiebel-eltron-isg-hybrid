@@ -82,6 +82,31 @@ def _component_rows(component: Component) -> dict[str, Any]:
     return rows
 
 
+# Raw register values the controller sends for "no value": 0x8000 and its
+# neighbours, signed and unsigned. The library decodes most of them to None,
+# but not every one: a WPE-I without fan cooling reports the fancoil actual
+# temperature as -32764, which arrives scaled as -3276.4.
+_UNAVAILABLE_RAW = frozenset({32764, 32765, 32766, 32767, 32768})
+_UNAVAILABLE_SCALES = (1, 10, 100)
+
+
+def is_unavailable_marker(value: float) -> bool:
+    """Return True if a decoded value is the controller's "no value" marker.
+
+    Only the exact marker values count, at the register scales the
+    controllers use. Unscaled positive values are left alone: energy counters
+    are decoded from register pairs (low + high * 1000) and do reach 32767 kWh.
+    """
+    magnitude = abs(value)
+    for scale in _UNAVAILABLE_SCALES:
+        if scale == 1 and value > 0:
+            continue
+        raw = magnitude * scale
+        if round(raw) in _UNAVAILABLE_RAW and abs(raw - round(raw)) < 1e-6:
+            return True
+    return False
+
+
 def coordinator_display_name(model: ControllerModel) -> str:
     """Return the display name used for a controller model.
 
@@ -302,7 +327,11 @@ class StiebelEltronDataCoordinator(DataUpdateCoordinator[None]):
         value = value_reference(self._api)
         if not isinstance(value, (int, float)):
             return None
-        return value if isinstance(value, bool) or isfinite(value) else None
+        if isinstance(value, bool):
+            return value
+        if not isfinite(value) or is_unavailable_marker(value):
+            return None
+        return value
 
     def has_value(
         self,

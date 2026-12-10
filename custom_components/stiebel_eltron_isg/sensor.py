@@ -188,7 +188,12 @@ from .coordinator import (
     StiebelEltronConfigEntry,
     StiebelEltronDataCoordinator,
 )
-from .entity import StiebelEltronISGEntity, ValueAccessor, async_add_when_served
+from .entity import (
+    StiebelEltronISGEntity,
+    ValueAccessor,
+    async_add_when_served,
+    async_add_when_valued,
+)
 from .estimated_cop import estimated_water_inverter_cop
 from .http.platform import async_add_http_sensors
 from .value_sources import WEB_PREFERRED_MODBUS_KEYS
@@ -1531,10 +1536,15 @@ async def async_setup_entry(
     else:
         descriptions = LWZ_SENSOR_TYPES + LWZ_ENERGY_DAILY_SENSOR_TYPES
 
-    async_add_devices([
-        StiebelEltronISGSensor(coordinator, entry, description)
-        for description in descriptions
-    ])
+    async_add_when_valued(
+        hass,
+        entry,
+        descriptions,
+        lambda description: StiebelEltronISGSensor(coordinator, entry, description),
+        async_add_devices,
+        # "no error" is the empty error register, not a missing value.
+        always=lambda description: description.key == ACTIVE_ERROR,
+    )
     if model is ControllerModel.WPMsystem:
         # Like the circuits' climate entities, limited to WPMsystem, the only
         # controller confirmed with the WPE extension module.

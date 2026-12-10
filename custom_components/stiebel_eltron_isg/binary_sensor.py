@@ -77,7 +77,7 @@ from .coordinator import (
     StiebelEltronConfigEntry,
     StiebelEltronDataCoordinator,
 )
-from .entity import StiebelEltronISGEntity, ValueAccessor
+from .entity import StiebelEltronISGEntity, ValueAccessor, async_add_when_valued
 from .http.platform import async_add_http_binary_sensors
 
 PARALLEL_UPDATES = 1
@@ -241,10 +241,15 @@ async def async_setup_entry(
     if coordinator.model in (ControllerModel.LWZ_R290, ControllerModel.WPMsystem):
         descriptions.extend(CIRCULATION_PUMP_BINARY_SENSOR_TYPES)
 
-    async_add_devices([
-        StiebelEltronISGBinarySensor(coordinator, entry, description)
-        for description in descriptions
-    ])
+    async_add_when_valued(
+        hass,
+        entry,
+        descriptions,
+        lambda description: StiebelEltronISGBinarySensor(
+            coordinator, entry, description
+        ),
+        async_add_devices,
+    )
 
 
 class StiebelEltronISGBinarySensor(StiebelEltronISGEntity, BinarySensorEntity):

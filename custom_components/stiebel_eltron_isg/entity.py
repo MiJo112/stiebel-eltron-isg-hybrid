@@ -3,11 +3,13 @@
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol
 
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .const import CONF_USE_MODBUS
 from .coordinator import StiebelEltronConfigEntry, StiebelEltronDataCoordinator
 
 
@@ -112,3 +114,72 @@ def async_add_when_served[D: DescriptionWithRegister](
 
     remove_listener = coordinator.async_add_listener(_add_if_served)
     entry.async_on_unload(_stop)
+
+
+@callback
+def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
+    hass: HomeAssistant,
+    entry: StiebelEltronConfigEntry,
+    descriptions: Sequence[D],
+    create_entity: Callable[[D], Entity],
+    async_add_entities: AddEntitiesCallback,
+    *,
+    always: Callable[[D], bool] = lambda _description: False,
+) -> None:
+    """Add an entity once its register has held a value.
+
+    Many registers are declared for a whole controller family but stay empty
+    on a given installation (a WPE-I has no fancoil, no buffer, no system flow
+    temperature). Those entities would only ever be unavailable, so a new
+    installation gets them once a value arrives. Entities already in the
+    registry are kept as they are, and ``always`` marks descriptions whose
+    missing value is a state of its own.
+    """
+    coordinator = entry.runtime_data.modbus
+    if CONF_USE_MODBUS not in getattr(entry, "data", {}):
+        # Entries from before the web interface keep every entity, as the
+        # releases they were created with did.
+        async_add_entities([create_entity(description) for description in descriptions])
+        return
+    registry = er.async_get(hass)
+    known = {
+        registry_entry.unique_id
+        for registry_entry in er.async_entries_for_config_entry(
+            registry, entry.entry_id
+        )
+    }
+    pending: list[D] = []
+    ready: list[D] = []
+    for description in descriptions:
+        if (
+            always(description)
+            or build_unique_id(entry, description.key) in known
+            or coordinator.has_value(description.modbus_register)
+        ):
+            ready.append(description)
+        else:
+            pending.append(description)
+    if ready:
+        async_add_entities([create_entity(description) for description in ready])
+    if not pending:
+        return
+
+    @callback
+    def _add_valued() -> None:
+        if not coordinator.last_update_success:
+            return
+        valued = [
+            description
+            for description in pending
+            if coordinator.has_value(description.modbus_register)
+        ]
+        if not valued:
+            return
+        for description in valued:
+            pending.remove(description)
+        async_add_entities([create_entity(description) for description in valued])
+        if not pending:
+            remove_listener()
+
+    remove_listener = coordinator.async_add_listener(_add_valued)
+    entry.async_on_unload(remove_listener)

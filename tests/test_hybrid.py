@@ -17,6 +17,7 @@ from custom_components.stiebel_eltron_isg.const import (
     CONF_USE_MODBUS,
     DOMAIN,
 )
+from custom_components.stiebel_eltron_isg.coordinator import is_unavailable_marker
 from custom_components.stiebel_eltron_isg.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -50,6 +51,12 @@ def mock_web_client() -> Generator[MagicMock]:
         ),
     ):
         yield fetch_all
+
+
+@pytest.fixture(autouse=True)
+def modbus_outside_temperature(mock_wpm_api: MagicMock) -> None:
+    """Let Modbus read the outside temperature, so its entity is created."""
+    mock_wpm_api.system_values.outside_temperature = 4.5
 
 
 def _entry(*, use_modbus: bool, use_http: bool) -> MockConfigEntry:
@@ -277,3 +284,33 @@ async def test_duplicate_web_entity_is_removed_once_modbus_serves(
     await hass.async_block_till_done()
 
     assert _platform_of(hass, f"http_{SHARED_KEY}") is None
+
+
+def test_unavailable_markers_are_no_values() -> None:
+    """Marker values the library passes through are treated as missing."""
+    assert is_unavailable_marker(-3276.4)
+    assert is_unavailable_marker(-32768)
+    assert is_unavailable_marker(327.67)
+    assert not is_unavailable_marker(21.5)
+    # An energy counter may reach this number of kWh.
+    assert not is_unavailable_marker(32767)
+
+
+async def test_new_entries_get_modbus_entities_once_they_have_a_value(
+    hass: HomeAssistant, mock_wpm_api: MagicMock
+) -> None:
+    """A register this controller leaves empty gets no entity until it has a value."""
+    mock_wpm_api.system_values.actual_buffer_temperature = None
+    entry = _entry(use_modbus=True, use_http=False)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert _platform_of(hass, "outdoor_temperature") == "sensor"
+    assert _platform_of(hass, "actual_temperature_buffer") is None
+
+    mock_wpm_api.system_values.actual_buffer_temperature = 38.5
+    await entry.runtime_data.modbus.async_refresh()
+    await hass.async_block_till_done()
+
+    assert _platform_of(hass, "actual_temperature_buffer") == "sensor"
