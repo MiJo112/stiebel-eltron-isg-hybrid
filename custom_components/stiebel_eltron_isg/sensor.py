@@ -1544,6 +1544,15 @@ async def async_setup_entry(
         async_add_devices,
         # "no error" is the empty error register, not a missing value.
         always=lambda description: description.key == ACTIVE_ERROR,
+        domain="sensor",
+        # Offered below, outside this call: not to be removed as foreign.
+        keep={
+            description.key
+            for description in (
+                WPMSYSTEM_HEATING_CIRCUIT_4_5_SENSOR_TYPES
+                + THZ_VENTILATION_SENSOR_TYPES
+            )
+        },
     )
     if model is ControllerModel.WPMsystem:
         # Like the circuits' climate entities, limited to WPMsystem, the only

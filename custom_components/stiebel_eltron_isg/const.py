@@ -314,3 +314,14 @@ RESET_HEATPUMP = "reset_heatpump"
 SCAN_REGISTERS = "scan_registers"
 ACTIVE_ERROR = "active_error"
 ERROR_STATUS = "error_status"
+
+
+# Values of heat pump 1 that repeat a system value when the installation has a
+# single heat pump. Without a cascade they are created disabled, as long as the
+# system value holds one; on a cascade they tell the heat pumps apart.
+SINGLE_HEAT_PUMP_DUPLICATES = {
+    HEAT_PUMP_1_ON: COMPRESSOR_ON,
+    FLOW_TEMPERATURE_WP1: FLOW_TEMPERATURE_WP,
+    RETURN_TEMPERATURE_WP1: RETURN_TEMPERATURE,
+    VOLUME_STREAM_WP1: VOLUME_STREAM,
+}

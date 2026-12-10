@@ -1,6 +1,7 @@
 """StiebelEltronISGEntity class."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
+from dataclasses import is_dataclass, replace
 from typing import Any, Protocol
 
 from homeassistant.core import HomeAssistant, callback
@@ -9,7 +10,7 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_USE_MODBUS
+from .const import CONF_USE_MODBUS, SINGLE_HEAT_PUMP_DUPLICATES
 from .coordinator import StiebelEltronConfigEntry, StiebelEltronDataCoordinator
 
 
@@ -130,6 +131,8 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
     async_add_entities: AddEntitiesCallback,
     *,
     always: Callable[[D], bool] = lambda _description: False,
+    domain: str | None = None,
+    keep: Collection[str] = (),
 ) -> None:
     """Add an entity once its register has held a value.
 
@@ -139,6 +142,11 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
     installation gets them once a value arrives. Entities already in the
     registry are kept as they are, and ``always`` marks descriptions whose
     missing value is a state of its own.
+
+    With ``domain`` given, disabled entities of that domain whose register is
+    empty, or that this controller does not offer at all, are removed from the
+    registry first; they come back on their own once a value arrives. Keys in
+    ``keep`` are offered elsewhere and left alone.
     """
     coordinator = entry.runtime_data.modbus
     if coordinator is None:
@@ -152,12 +160,20 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
         async_add_entities([create_entity(description) for description in descriptions])
         return
     registry = er.async_get(hass)
+    if domain is not None and coordinator.last_update_success:
+        _async_remove_empty_disabled(
+            entry, domain, descriptions, coordinator=coordinator, keep=keep
+        )
     known = {
         registry_entry.unique_id
         for registry_entry in er.async_entries_for_config_entry(
             registry, entry.entry_id
         )
     }
+
+    def _create(description: D) -> Entity:
+        return create_entity(_single_heat_pump_default(coordinator, description))
+
     pending: list[D] = []
     ready: list[D] = []
     for description in descriptions:
@@ -170,7 +186,7 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
         else:
             pending.append(description)
     if ready:
-        async_add_entities([create_entity(description) for description in ready])
+        async_add_entities([_create(description) for description in ready])
     if not pending:
         return
 
@@ -187,9 +203,68 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
             return
         for description in valued:
             pending.remove(description)
-        async_add_entities([create_entity(description) for description in valued])
+        async_add_entities([_create(description) for description in valued])
         if not pending:
             remove_listener()
 
     remove_listener = coordinator.async_add_listener(_add_valued)
     entry.async_on_unload(remove_listener)
+
+
+def _single_heat_pump_default[D: DescriptionWithRegister](
+    coordinator: StiebelEltronDataCoordinator, description: D
+) -> D:
+    """Return the description, created disabled where it repeats a system value.
+
+    Only new registry entries follow ``entity_registry_enabled_default``; an
+    entity someone enabled stays as it is.
+    """
+    system_key = SINGLE_HEAT_PUMP_DUPLICATES.get(description.key)
+    if (
+        system_key is None
+        or not hasattr(coordinator, "registers")
+        or coordinator.is_cascade
+        or not coordinator.key_has_value(system_key)
+        or not is_dataclass(description)
+    ):
+        return description
+    return replace(description, entity_registry_enabled_default=False)
+
+
+def _async_remove_empty_disabled[D: DescriptionWithRegister](
+    entry: StiebelEltronConfigEntry,
+    domain: str,
+    descriptions: Sequence[D],
+    *,
+    coordinator: StiebelEltronDataCoordinator,
+    keep: Collection[str],
+) -> None:
+    """Remove disabled entities that hold nothing on this controller.
+
+    Earlier releases created every entity of a controller family, and some
+    created entities another family offers (the filter of an LWZ on a WPM).
+    A disabled entity has no state worth keeping: if its register is empty or
+    the controller does not offer it, the registry entry goes. Enabled entities
+    are left alone, and nothing is removed while Modbus is not answering.
+    """
+    registry = er.async_get(coordinator.hass)
+    offered = {
+        build_unique_id(entry, description.key): description
+        for description in descriptions
+    }
+    web_prefix = build_unique_id(entry, "http_")
+    kept = {build_unique_id(entry, key) for key in keep}
+    for registry_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if (
+            registry_entry.domain != domain
+            or registry_entry.disabled_by is None
+            or registry_entry.unique_id.startswith(web_prefix)
+            or registry_entry.unique_id in kept
+        ):
+            continue
+        description = offered.get(registry_entry.unique_id)
+        if description is not None and coordinator.has_value(
+            description.modbus_register
+        ):
+            continue
+        registry.async_remove(registry_entry.entity_id)

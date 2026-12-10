@@ -47,8 +47,16 @@ For every value the integration decides which interface reads it:
    reachable at startup, the entry starts web-only, raises a repair issue and
    retries Modbus every 5 minutes.
 
-Empty registers are not turned into entities on new installations: a Modbus
-entity is created once its register has held a value. Stiebel Eltron's
+Empty registers are not turned into entities: a Modbus entity is created once
+its register has held a value. Disabled entities whose register is empty, or
+that the controller does not offer at all (left over from earlier releases),
+are removed from the entity registry at startup and come back by themselves
+once a value arrives. Enabled entities are never removed.
+
+On an installation with a single heat pump, the heat pump 1 values that repeat
+a system value (heat pump 1 on, flow and return temperature WP1, volume stream
+WP1) are created disabled, as long as the system value holds one. On a cascade
+they stay enabled, since they tell the heat pumps apart. Stiebel Eltron's
 "not available" markers (`32764`–`32768`, also scaled as `-3276.4` or
 `-327.64`) are treated as missing values, not as measurements.
 

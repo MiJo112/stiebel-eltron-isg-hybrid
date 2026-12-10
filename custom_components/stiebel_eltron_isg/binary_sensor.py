@@ -249,6 +249,7 @@ async def async_setup_entry(
             coordinator, entry, description
         ),
         async_add_devices,
+        domain="binary_sensor",
     )
 
 

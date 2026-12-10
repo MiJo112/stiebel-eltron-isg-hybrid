@@ -352,6 +352,37 @@ class StiebelEltronDataCoordinator(DataUpdateCoordinator[None]):
         """Check if a callable accessor has a value."""
         return self.get_value(value_reference) is not None
 
+    @property
+    def is_cascade(self) -> bool:
+        """Return True if a second heat pump reports values.
+
+        Only the WPM family addresses several heat pumps; an LWZ is one unit.
+        """
+        heat_pumps = getattr(
+            getattr(self._api, "system_values", None), "heat_pumps", None
+        )
+        if not isinstance(heat_pumps, list) or len(heat_pumps) < 2:
+            return False
+        fields = (
+            "flow_temperature",
+            "return_temperature",
+            "hot_gas_temperature",
+            "low_pressure",
+            "high_pressure",
+            "wp_water_flow_rate",
+        )
+        for heat_pump in heat_pumps[1:]:
+            for field in fields:
+                value = getattr(heat_pump, field, None)
+                if (
+                    isinstance(value, (int, float))
+                    and not isinstance(value, bool)
+                    and isfinite(value)
+                    and not is_unavailable_marker(value)
+                ):
+                    return True
+        return False
+
     def key_has_value(self, key: str) -> bool | None:
         """Return whether the register of an entity key holds a value.
 

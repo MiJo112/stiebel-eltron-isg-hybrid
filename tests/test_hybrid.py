@@ -412,3 +412,75 @@ async def test_sg_ready_switch_falls_back_to_the_web_state(
         "switch", DOMAIN, f"{ENTRY_ID}_sg_ready_input_2"
     )
     assert hass.states.get(entity_id).state == "on"
+
+
+async def test_disabled_entities_without_value_are_removed(
+    hass: HomeAssistant, mock_wpm_api: MagicMock
+) -> None:
+    """Disabled entities that hold nothing on this controller leave the registry.
+
+    An entity the controller family does not offer (the filter of an LWZ on a
+    WPM) and a disabled one whose register is empty go; a disabled one with a
+    value and an enabled empty one stay.
+    """
+    entry = _entry(use_modbus=True, use_http=False)
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    disabled = er.RegistryEntryDisabler.USER
+
+    def _add(domain: str, key: str, disabled_by: er.RegistryEntryDisabler | None):
+        registry.async_get_or_create(
+            domain,
+            DOMAIN,
+            f"{ENTRY_ID}_{key}",
+            config_entry=entry,
+            disabled_by=disabled_by,
+        )
+
+    _add("binary_sensor", "filter", disabled)  # LWZ only
+    _add("sensor", "outdoor_temperature", disabled)  # has a value
+    _add("sensor", "actual_temperature_fek", disabled)  # empty register
+    _add("sensor", "actual_temperature_hk2", None)  # empty, but enabled
+    mock_wpm_api.system_values.actual_temperature_fek = None
+    mock_wpm_api.system_values.actual_temperature_hk_2 = None
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert _platform_of(hass, "filter") is None
+    assert _platform_of(hass, "actual_temperature_fek") is None
+    assert _platform_of(hass, "outdoor_temperature") == "sensor"
+    assert _platform_of(hass, "actual_temperature_hk2") == "sensor"
+
+
+@pytest.mark.parametrize(("cascade", "enabled"), [(False, False), (True, True)])
+async def test_heat_pump_1_values_repeat_the_system_value_without_cascade(
+    hass: HomeAssistant, mock_wpm_api: MagicMock, cascade: bool, enabled: bool
+) -> None:
+    """With a single heat pump, its return temperature repeats the system one."""
+    heat_pumps = [MagicMock(), MagicMock()]
+    for heat_pump in heat_pumps:
+        for field in (
+            "flow_temperature",
+            "return_temperature",
+            "hot_gas_temperature",
+            "low_pressure",
+            "high_pressure",
+            "wp_water_flow_rate",
+        ):
+            setattr(heat_pump, field, None)
+    heat_pumps[0].return_temperature = 30.5
+    if cascade:
+        heat_pumps[1].return_temperature = 31.0
+    mock_wpm_api.system_values.heat_pumps = heat_pumps
+    mock_wpm_api.system_values.actual_return_temperature = 30.5
+    entry = _entry(use_modbus=True, use_http=False)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{ENTRY_ID}_return_temperature_wp1"
+    )
+    assert entity_id is not None
+    assert (registry.async_get(entity_id).disabled_by is None) is enabled
