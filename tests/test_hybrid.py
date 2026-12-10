@@ -290,6 +290,7 @@ def test_unavailable_markers_are_no_values() -> None:
     """Marker values the library passes through are treated as missing."""
     assert is_unavailable_marker(-3276.4)
     assert is_unavailable_marker(-32768)
+    assert is_unavailable_marker(-2867.2)
     assert is_unavailable_marker(327.67)
     assert not is_unavailable_marker(21.5)
     # An energy counter may reach this number of kWh.

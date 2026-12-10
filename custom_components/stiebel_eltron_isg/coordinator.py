@@ -87,8 +87,9 @@ def _component_rows(component: Component) -> dict[str, Any]:
 # Raw register values the controller sends for "no value": 0x8000 and its
 # neighbours, signed and unsigned. The library decodes most of them to None,
 # but not every one: a WPE-I without fan cooling reports the fancoil actual
-# temperature as -32764, which arrives scaled as -3276.4.
-_UNAVAILABLE_RAW = frozenset({32764, 32765, 32766, 32767, 32768})
+# temperature as -32764, which arrives scaled as -3276.4. A WPM 3i also sends
+# 0x9000 (-28672 signed, -2867.2 scaled) for parameters it does not use.
+_UNAVAILABLE_RAW = frozenset({28672, 32764, 32765, 32766, 32767, 32768})
 _UNAVAILABLE_SCALES = (1, 10, 100)
 
 
