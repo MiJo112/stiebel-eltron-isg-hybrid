@@ -23,7 +23,7 @@ from .entity import build_unique_id
 from .http.const import MAC_ADDRESS_KEY
 from .http.isg_labels import SUPPORTED_LANGUAGES
 from .http.isg_values import ALL_DESCRIPTIONS, unknown_labels
-from .http.platform import http_unique_id, modbus_family
+from .http.platform import http_unique_id, modbus_family, paired_modbus_entities
 from .value_sources import WEB_PREFERRED_MODBUS_KEYS, Source, modbus_pair
 
 CONFIG_FIELDS_TO_REDACT: Final[set[str]] = {CONF_HOST, CONF_USERNAME, CONF_PASSWORD}
@@ -113,22 +113,16 @@ def _value_pairs(
     if runtime.http is None or runtime.modbus is None:
         return {}
     family = modbus_family(entry)
-    registry = er.async_get(hass)
     web_data = runtime.http.coordinator.data or {}
     pairs: dict[str, dict[str, Any]] = {}
     for description in ALL_DESCRIPTIONS:
         if (pair := modbus_pair(description.key, family)) is None:
             continue
-        entity_id = None
-        for domain in ("sensor", "binary_sensor", "switch"):
-            entity_id = registry.async_get_entity_id(
-                domain, entry.domain, build_unique_id(entry, pair.modbus_key)
-            )
-            if entity_id is not None:
-                break
+        found = paired_modbus_entities(hass, entry, pair)
+        modbus_key, entity_id = found[0] if found else (pair.modbus_key, None)
         pairs[description.key] = {
             "web_value": web_data.get(description.key),
-            "modbus_key": pair.modbus_key,
+            "modbus_key": modbus_key,
             "modbus_entity": entity_id,
             "modbus_state": _state_of(hass, entity_id),
             "confirmed": pair.confirmed,

@@ -22,7 +22,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from ..const import ATTR_MANUFACTURER, DOMAIN
 from ..entity import build_unique_id
-from ..value_sources import Source, modbus_pair, source_of
+from ..value_sources import Source, ValuePair, modbus_pair, source_of
 from .const import CREATE_KEYS_KEY, HW_VERSION_KEY, SW_VERSION_KEY
 from .coordinator import StiebelEltronHttpCoordinator
 from .isg_values import BINARY_SENSOR_DESCRIPTIONS, SENSOR_DESCRIPTIONS
@@ -58,6 +58,21 @@ def modbus_family(entry: StiebelEltronConfigEntry) -> str | None:
 def value_source(entry: StiebelEltronConfigEntry, key: str) -> Source:
     """Return which interface provides a web interface value on this entry."""
     return source_of(key, modbus_family=modbus_family(entry))
+
+
+def paired_modbus_entities(
+    hass: HomeAssistant, entry: StiebelEltronConfigEntry, pair: ValuePair
+) -> list[tuple[str, str]]:
+    """Return (Modbus key, entity id) of every existing entity reading a pair."""
+    registry = er.async_get(hass)
+    found = []
+    for modbus_key in pair.modbus_keys:
+        unique_id = build_unique_id(entry, modbus_key)
+        for domain in MODBUS_PAIR_DOMAINS:
+            if entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id):
+                found.append((modbus_key, entity_id))
+                break
+    return found
 
 
 class StiebelEltronHttpEntity(CoordinatorEntity[StiebelEltronHttpCoordinator]):
@@ -171,16 +186,22 @@ def _async_add_seen(  # noqa: C901, PLR0913
             # A Modbus outage says nothing about what the controller serves:
             # decide on a later update instead of adding a duplicate for good.
             return True
-        unique_id = build_unique_id(entry, pair.modbus_key)
-        for domain in MODBUS_PAIR_DOMAINS:
-            if entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id):
-                registry_entry = registry.async_get(entity_id)
-                if registry_entry is not None and registry_entry.disabled_by:
-                    # Turned off on purpose: no web stand-in either.
-                    return True
-                state = hass.states.get(entity_id)
-                return state is not None and state.state not in UNSERVED_STATES
+        for _modbus_key, entity_id in paired_modbus_entities(hass, entry, pair):
+            registry_entry = registry.async_get(entity_id)
+            if registry_entry is not None and registry_entry.disabled_by:
+                # Turned off on purpose: no web stand-in either.
+                return True
+            state = hass.states.get(entity_id)
+            if state is not None and state.state not in UNSERVED_STATES:
+                return True
         return False
+
+    @callback
+    def _async_remove_duplicate(unique_id: str) -> None:
+        for domain in ("sensor", "binary_sensor"):
+            if entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id):
+                registry.async_remove(entity_id)
+        known.discard(unique_id)
 
     @callback
     def _async_add(*, initial: bool = False) -> None:
@@ -188,12 +209,16 @@ def _async_add_seen(  # noqa: C901, PLR0913
         new_entities = []
         for key, description in list(pending.items()):
             unique_id = http_unique_id(entry.entry_id, key)
-            if (
-                unique_id not in known
-                and modbus_pair(key, family) is not None
-                and (initial or _modbus_serves(key))
-            ):
-                continue
+            if modbus_pair(key, family) is not None:
+                if initial:
+                    continue
+                if _modbus_serves(key):
+                    if unique_id in known:
+                        # A web stand-in from an earlier release or a wrong
+                        # pair: Modbus reads the value, drop the duplicate.
+                        _async_remove_duplicate(unique_id)
+                        del pending[key]
+                    continue
             value = data.get(key)
             if (
                 is_seen(value)

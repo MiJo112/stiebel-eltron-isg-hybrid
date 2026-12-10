@@ -77,7 +77,7 @@ def _platform_of(hass: HomeAssistant, unique_id_suffix: str) -> str | None:
 def test_pairs_only_name_web_keys_once() -> None:
     """Every web value is either Modbus or web, never both."""
     for pairs in (WPM_PAIRS, LWZ_PAIRS):
-        modbus_keys = [pair.modbus_key for pair in pairs.values()]
+        modbus_keys = [key for pair in pairs.values() for key in pair.modbus_keys]
         assert len(modbus_keys) == len(set(modbus_keys)), "a Modbus key twice"
     assert source_of(SHARED_KEY, modbus_family="wpm") is Source.MODBUS
     assert source_of(SHARED_KEY, modbus_family=None) is Source.HTTP
@@ -253,3 +253,27 @@ async def test_day_counters_show_the_web_value(hass: HomeAssistant) -> None:
         diagnostics["value_sources"]["sensor.produced_heating_today"]["source"]
         == "http"
     )
+
+
+async def test_duplicate_web_entity_is_removed_once_modbus_serves(
+    hass: HomeAssistant,
+) -> None:
+    """A web stand-in left from an earlier run goes when Modbus reads the value."""
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    registry.async_get_or_create(
+        "sensor", DOMAIN, f"{ENTRY_ID}_http_{SHARED_KEY}", config_entry=entry
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    # Modbus reads the outside temperature on this controller.
+    entity_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{ENTRY_ID}_outdoor_temperature"
+    )
+    hass.states.async_set(entity_id, "4.5")
+    await entry.runtime_data.http.coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert _platform_of(hass, f"http_{SHARED_KEY}") is None
