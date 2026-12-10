@@ -1,0 +1,206 @@
+"""Entities for the values read from the ISG web interface.
+
+Only values that Modbus does not provide get an entity here, see
+``value_sources``. On ISGs without Modbus, every value of the web interface
+does.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.components.binary_sensor import BinarySensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import EntityDescription
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from ..const import ATTR_MANUFACTURER, DOMAIN
+from ..value_sources import Source, source_of
+from .const import CREATE_KEYS_KEY, HW_VERSION_KEY, SW_VERSION_KEY
+from .coordinator import StiebelEltronHttpCoordinator
+from .isg_values import BINARY_SENSOR_DESCRIPTIONS, SENSOR_DESCRIPTIONS
+
+if TYPE_CHECKING:
+    from ..coordinator import StiebelEltronConfigEntry
+
+# a drop of a total_increasing value by less than this is noise, not a reset
+COUNTER_JITTER = 0.9
+
+
+def http_unique_id(entry_id: str, key: str) -> str:
+    """Return the unique id of a web interface entity.
+
+    The ``http_`` part keeps it apart from a Modbus entity of the same key:
+    both integrations used ``<entry id>_<key>`` and share key names such as
+    ``compressor_starts`` or ``dew_point_temperature``.
+    """
+    return f"{entry_id}_http_{key}"
+
+
+def modbus_family(entry: StiebelEltronConfigEntry) -> str | None:
+    """Return the register family Modbus reads, None without Modbus."""
+    modbus = entry.runtime_data.modbus
+    return None if modbus is None else modbus.family.value
+
+
+def value_source(entry: StiebelEltronConfigEntry, key: str) -> Source:
+    """Return which interface provides a web interface value on this entry."""
+    return source_of(key, modbus_family=modbus_family(entry))
+
+
+class StiebelEltronHttpEntity(CoordinatorEntity[StiebelEltronHttpCoordinator]):
+    """One value of the web interface."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self,
+        coordinator: StiebelEltronHttpCoordinator,
+        entry: StiebelEltronConfigEntry,
+        description: EntityDescription,
+    ) -> None:
+        """Initialize the entity."""
+        super().__init__(coordinator)
+        self.entity_description = description
+        self._attr_unique_id = http_unique_id(entry.entry_id, description.key)
+        # The same device as the Modbus entities. The MAC address is left out
+        # on purpose: the manufacturer identifies an installation by it.
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            manufacturer=ATTR_MANUFACTURER,
+            sw_version=coordinator.device_data.get(SW_VERSION_KEY),
+            hw_version=coordinator.device_data.get(HW_VERSION_KEY),
+        )
+        self._update_from_coordinator()
+
+    @property
+    def value_from_coordinator(self) -> Any:
+        """Return this entity's current value, None if the ISG hides it."""
+        return (self.coordinator.data or {}).get(self.entity_description.key)
+
+    def _update_from_coordinator(self) -> None:
+        """Take over the value of the latest update."""
+        raise NotImplementedError
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Handle updated data from the coordinator."""
+        self._update_from_coordinator()
+        super()._handle_coordinator_update()
+
+
+class StiebelEltronHttpSensor(StiebelEltronHttpEntity, SensorEntity):
+    """A value of the web interface."""
+
+    def _update_from_coordinator(self) -> None:
+        """Take over the value, keeping daily counters monotonic."""
+        new_value = self.value_from_coordinator
+        old_value = getattr(self, "_attr_native_value", None)
+        if (
+            self.entity_description.state_class == SensorStateClass.TOTAL_INCREASING
+            and isinstance(new_value, float)
+            and isinstance(old_value, float)
+            and old_value * COUNTER_JITTER < new_value < old_value
+        ):
+            # The ISG recomputes daily counters and they can dip by a few Wh;
+            # a real reset at midnight drops far below this band.
+            new_value = old_value
+        self._attr_native_value = new_value
+
+
+class StiebelEltronHttpBinarySensor(StiebelEltronHttpEntity, BinarySensorEntity):
+    """An on/off item of an ISG status page."""
+
+    def _update_from_coordinator(self) -> None:
+        """Take over the on/off state."""
+        self._attr_is_on = self.value_from_coordinator
+
+
+def _async_add_seen(  # noqa: PLR0913
+    hass: HomeAssistant,
+    entry: StiebelEltronConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+    descriptions: Iterable[EntityDescription],
+    factory: Callable[..., StiebelEltronHttpEntity],
+    *,
+    is_seen: Callable[[Any], bool] = lambda value: value is not None,
+    always_seen: Callable[[Any, dict], bool] = lambda *_: False,
+) -> None:
+    """Add an entity once its value has been seen.
+
+    What an ISG shows depends on model, controller and operating state, so an
+    entity is created once its value was seen now, in an earlier run (it is in
+    the entity registry) or later on.
+    """
+    if (http := entry.runtime_data.http) is None:
+        return
+    coordinator = http.coordinator
+    registry = er.async_get(hass)
+    known = {
+        entity.unique_id
+        for entity in er.async_entries_for_config_entry(registry, entry.entry_id)
+    }
+    pending = {
+        description.key: description
+        for description in descriptions
+        if value_source(entry, description.key) is Source.HTTP
+    }
+
+    @callback
+    def _async_add() -> None:
+        data = coordinator.data or {}
+        new_entities = []
+        for key, description in list(pending.items()):
+            value = data.get(key)
+            if (
+                is_seen(value)
+                or (value is not None and always_seen(description, data))
+                or http_unique_id(entry.entry_id, key) in known
+            ):
+                del pending[key]
+                new_entities.append(factory(coordinator, entry, description))
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _async_add()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add))
+
+
+@callback
+def async_add_http_sensors(
+    hass: HomeAssistant,
+    entry: StiebelEltronConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Add the sensors of the web interface."""
+    _async_add_seen(
+        hass, entry, async_add_entities, SENSOR_DESCRIPTIONS, StiebelEltronHttpSensor
+    )
+
+
+@callback
+def async_add_http_binary_sensors(
+    hass: HomeAssistant,
+    entry: StiebelEltronConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Add the status items of the web interface."""
+    _async_add_seen(
+        hass,
+        entry,
+        async_add_entities,
+        BINARY_SENSOR_DESCRIPTIONS,
+        StiebelEltronHttpBinarySensor,
+        # status pages list "on" items only: an item that was never on (e.g.
+        # defrost on a brine heat pump) may not exist on this model at all
+        is_seen=lambda value: value is True,
+        always_seen=lambda description, data: (
+            description.always_create
+            or description.key in data.get(CREATE_KEYS_KEY, ())
+        ),
+    )

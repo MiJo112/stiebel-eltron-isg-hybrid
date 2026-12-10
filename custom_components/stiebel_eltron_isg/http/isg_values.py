@@ -1,5 +1,4 @@
-"""
-Parsing of ISG info/diagnosis pages and the catalog of all values.
+"""Parsing of ISG info/diagnosis pages and the catalog of all values.
 
 The ISG renders every value page as one or more ``<table class="info">``
 blocks: a ``<th>`` heading followed by ``key``/``value`` rows. Which rows are
@@ -15,9 +14,9 @@ and resolves the catalog below against it. Missing rows yield no value.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
+import re
 from typing import Any
 
 import bs4
@@ -119,8 +118,7 @@ def _normalize_path(href: str) -> str | None:
 
 
 def discover_pages(page_content: str) -> dict[str, str]:
-    """
-    Resolve logical page names to ``?s=`` paths using the navigation menu.
+    """Resolve logical page names to ``?s=`` paths using the navigation menu.
 
     The menu ids differ between controller generations (e.g. INFO > HEAT PUMP
     is ``?s=1,1`` on WPM4 but ``?s=1,2`` on WPM 3i), so they are read from
@@ -152,13 +150,9 @@ def discover_pages(page_content: str) -> dict[str, str]:
         pages[PAGE_INFO_HEATPUMP] = info_paths[1]
 
     known_paths = {path for _, path in links}
-    pages.update(
-        {
-            page: path
-            for page, path in _OPTIONAL_PAGE_PATHS.items()
-            if path in known_paths
-        }
-    )
+    pages.update({
+        page: path for page, path in _OPTIONAL_PAGE_PATHS.items() if path in known_paths
+    })
 
     for label, path in links:
         if path.startswith("/?s=2,") and "ANALY" in label:
@@ -176,8 +170,7 @@ def discover_pages(page_content: str) -> dict[str, str]:
 
 
 def parse_tables(page_content: str) -> PageTables:
-    """
-    Parse all ``info`` tables of a page into ``{heading: {label: value}}``.
+    """Parse all ``info`` tables of a page into ``{heading: {label: value}}``.
 
     Values are the raw strings as shown (e.g. ``"21,6°C"``); status icons
     become ``True`` (on) / ``False`` (other icon). Tables without heading or
@@ -195,7 +188,7 @@ def parse_tables(page_content: str) -> PageTables:
             if row.find_parent("table") is not table:
                 continue  # belongs to a nested table
             cells = row.find_all("td", recursive=False)
-            if len(cells) < 2:  # noqa: PLR2004
+            if len(cells) < 2:
                 continue
             # English pages write "1\u201324 h" (en dash), German ones "1-24 h"
             label = _DASHES_RE.sub("-", cells[0].get_text(" ", strip=True).upper())
@@ -216,8 +209,7 @@ MESSAGES_TABLE = "_MESSAGES"
 
 
 def parse_message_list(page_content: str) -> PageTables:
-    """
-    Parse Diagnosis > Message list into its latest entry.
+    """Parse Diagnosis > Message list into its latest entry.
 
     The page is a table of number, message code, heat pump, date and time,
     newest first. Returned as ``{"_MESSAGES": {"CODE": .., "TIME": .., "COUNT": ..}}``
@@ -227,7 +219,7 @@ def parse_message_list(page_content: str) -> PageTables:
     entries = []
     for row in soup.find_all("tr"):
         cells = [cell.get_text(strip=True) for cell in row.find_all("td")]
-        if len(cells) >= 5 and cells[0].isdigit() and cells[1].isdigit():  # noqa: PLR2004
+        if len(cells) >= 5 and cells[0].isdigit() and cells[1].isdigit():
             entries.append(cells)
     if not entries:
         return {MESSAGES_TABLE: {"COUNT": "0"}}
@@ -241,7 +233,7 @@ def parse_message_list(page_content: str) -> PageTables:
     }
 
 
-def parse_number(raw: str | bool | None) -> tuple[float | None, str]:  # noqa: FBT001
+def parse_number(raw: str | bool | None) -> tuple[float | None, str]:
     """Split an ISG value like ``"-12,3°C"`` into ``(-12.3, "°C")``."""
     if not isinstance(raw, str):
         return None, ""
@@ -268,8 +260,7 @@ HTML_LANG_TO_LANGUAGE = {
 
 
 def detect_language(page_content: str) -> str | None:
-    """
-    Return the ISG UI language as shown in its header (e.g. "DEUTSCH").
+    """Return the ISG UI language as shown in its header (e.g. "DEUTSCH").
 
     Firmware without a language selector (v4.0.0) only sets ``<html lang>``.
     The header wins: ISG connect keeps ``lang="de"`` in every language.
@@ -286,8 +277,7 @@ def detect_language(page_content: str) -> str | None:
 
 @dataclass(frozen=True, kw_only=True)
 class IsgValueMixin:
-    """
-    Where a value is shown on the ISG.
+    """Where a value is shown on the ISG.
 
     It is located by logical page, optionally a table (key into
     ``isg_labels.TABLE_LABELS``) and its row label (``isg_labels.ROW_LABELS``
@@ -339,8 +329,7 @@ class IsgSensorDescription(SensorEntityDescription, IsgValueMixin):
 
 @dataclass(frozen=True, kw_only=True)
 class IsgBinarySensorDescription(BinarySensorEntityDescription, IsgValueMixin):
-    """
-    An on/off item of a status page.
+    """An on/off item of a status page.
 
     Status pages only list the items that are currently on, so an item that is
     missing from a page that was read is off. If none of the pages was read,
@@ -454,13 +443,15 @@ _CURRENT = {
 
 
 def _s(key: str, pages: tuple[str, ...], **kwargs: Any) -> IsgSensorDescription:
-    return IsgSensorDescription(key=key, translation_key=key, pages=pages, **kwargs)
+    return IsgSensorDescription(
+        key=key, translation_key=f"http_{key}", pages=pages, **kwargs
+    )
 
 
 def _b(key: str, pages: tuple[str, ...], **kwargs: Any) -> IsgBinarySensorDescription:
     kwargs.setdefault("device_class", BinarySensorDeviceClass.RUNNING)
     return IsgBinarySensorDescription(
-        key=key, translation_key=key, pages=pages, **kwargs
+        key=key, translation_key=f"http_{key}", pages=pages, **kwargs
     )
 
 
@@ -486,8 +477,7 @@ _WORD_RE = re.compile(r"[^\W\d_]+")
 
 
 def _status_name(label: str) -> str:
-    """
-    Status item as text: "HEIZKREIS 1 PUMPE" -> "Heizkreis 1 Pumpe".
+    """Status item as text: "HEIZKREIS 1 PUMPE" -> "Heizkreis 1 Pumpe".
 
     The ISG prints the items in capitals; every word starts with a capital
     (German nouns), abbreviations stay in capitals.
@@ -503,8 +493,7 @@ def _status_name(label: str) -> str:
 
 
 def _active_status(data: dict[str, PageTables], _language: str | None) -> str | None:
-    """
-    List every item the status pages show as on, e.g. "Heizen, Verdichter".
+    """List every item the status pages show as on, e.g. "Heizen, Verdichter".
 
     Covers items without an entity of their own (summer mode, DHW, utility
     lock, ...), in the language of the ISG.
@@ -534,8 +523,7 @@ _SG_READY_OFF = {"DEAKTIVIERT", "DISABLED", "DÉSACTIVÉ", "DESACTIVE", "GEDEACT
 
 
 def _sg_ready(data: dict[str, PageTables], language: str | None) -> bool | None:
-    """
-    SG Ready switched on.
+    """SG Ready switched on.
 
     The energy management table marks its state with an "on" icon next to
     a label, "Deaktiviert" while SG Ready is off.
@@ -559,8 +547,7 @@ _VERSION_ROWS = 2  # software number and its revision
 
 
 def component_versions(tables: PageTables) -> dict[str, str]:
-    """
-    Return the software of the components on Diagnosis > System.
+    """Return the software of the components on Diagnosis > System.
 
     Tables in order: controller (WPM), heat pump, FES, FET 1..n, ISG, CAN
     status. Headings are translated except FES/FET/ISG, so controller and
@@ -592,8 +579,7 @@ def component_versions(tables: PageTables) -> dict[str, str]:
 
 
 def _can_status(data: dict[str, PageTables], _language: str | None) -> bool | None:
-    """
-    CAN bus to the heat pump manager.
+    """CAN bus to the heat pump manager.
 
     Its table ("CAN Status", "CAN-Status") has one row whose label is the
     state ("OK", "STÖRUNG", ...); the icon next to it is the same in both
@@ -619,8 +605,7 @@ def _message(field: str, *, number: bool = False) -> ValueFn:
 
 
 def _last_message(data: dict[str, PageTables], language: str | None) -> str | None:
-    """
-    Latest entry of the message list, e.g. ``08.12.2026 13:22 - 30094: Wichtige ...``.
+    """Latest entry of the message list, e.g. ``08.12.2026 13:22 - 30094: Wichtige ...``.
 
     The ISG gives only the number; its text is known in German only, so
     other languages show the number.
@@ -884,8 +869,7 @@ ALL_DESCRIPTIONS = (*SENSOR_DESCRIPTIONS, *BINARY_SENSOR_DESCRIPTIONS)
 def extract_values(
     data: dict[str, PageTables], language: str | None = None
 ) -> dict[str, Any]:
-    """
-    Resolve the catalog against the parsed pages.
+    """Resolve the catalog against the parsed pages.
 
     Only values the ISG currently shows are returned; absent rows are not part
     of the result (the entity then reports "unknown"). ``CREATE_KEYS_KEY``
@@ -916,8 +900,7 @@ _HW_LABELS = (
 
 
 def extract_hardware_version(tables: PageTables) -> str | None:
-    """
-    Return the software of the components for the device page.
+    """Return the software of the components for the device page.
 
     E.g. ``WPM 449.11 · WP 445.3 · FES 502.6 · FET 501.3``; a component
     the system does not have is left out.
@@ -943,8 +926,7 @@ def extract_version(tables: PageTables, language: str | None) -> str | None:
 
 
 def unknown_labels(data: dict[str, PageTables]) -> dict[str, dict[str, list[str]]]:
-    """
-    List row labels not covered by any known label (for diagnostics).
+    """List row labels not covered by any known label (for diagnostics).
 
     Helps users of not yet supported ISG languages or models to contribute
     the missing entries of ``isg_labels``.

@@ -7,6 +7,14 @@ DEFAULT_SCAN_INTERVAL = 30
 DEFAULT_PORT = 502
 UNIT_ID = 1
 
+# Config entry data. Entries created before the web interface was added have
+# neither key: they read Modbus only.
+CONF_USE_MODBUS = "use_modbus"
+CONF_USE_HTTP = "use_http"
+# While Modbus is unreachable at setup, the entry runs on the web interface
+# and is reloaded after this long to try Modbus again.
+MODBUS_RETRY_DELAY = 300  # seconds
+
 ACTUAL_TEMPERATURE = "actual_temperature"
 TARGET_TEMPERATURE = "target_temperature"
 ACTUAL_TEMPERATURE_FEK = "actual_temperature_fek"

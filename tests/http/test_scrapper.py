@@ -7,11 +7,11 @@
 from pathlib import Path
 from unittest import TestCase
 
-from custom_components.stiebel_eltron_http.const import (
+from custom_components.stiebel_eltron_isg.http.const import (
     DHW_TEMPERATURE_KEY,
     TARGET_DHW_TEMPERATURE_KEY,
 )
-from custom_components.stiebel_eltron_http.isg_values import (
+from custom_components.stiebel_eltron_isg.http.isg_values import (
     PAGE_INFO_SYSTEM,
     SENSOR_DESCRIPTIONS,
     detect_language,

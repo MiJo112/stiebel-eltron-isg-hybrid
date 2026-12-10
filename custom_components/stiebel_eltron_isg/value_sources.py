@@ -136,13 +136,69 @@ WPM_PAIRS: dict[str, ValuePair] = {
 }
 
 
-def source_of(http_key: str, *, modbus_available: bool) -> Source:
-    """Return which interface provides the value of an HTTP key."""
-    if modbus_available and http_key in WPM_PAIRS:
+# HTTP key -> Modbus entity of the LWZ family (LWZ, THZ, LWZ x04 SOL).
+LWZ_PAIRS: dict[str, ValuePair] = {
+    "room_temperature": ValuePair("actual_room_temperature_hk1"),
+    "target_room_temperature": ValuePair("target_room_temperature_hk1"),
+    "room_relative_humidity": ValuePair("actual_humidity"),
+    "dew_point_temperature": ValuePair("dew_point_temperature_hk1"),
+    "outside_temperature": ValuePair("outdoor_temperature"),
+    "flow_temperature": ValuePair("flow_temperature"),
+    "return_temperature_actual": ValuePair("return_temperature"),
+    "heating_volume_flow": ValuePair("volume_stream"),
+    "heating_pressure": ValuePair("heater_pressure"),
+    "dhw_temperature": ValuePair("actual_temperature_water"),
+    "target_dhw_temperature": ValuePair("target_temperature_water"),
+    "hot_gas_temperature": ValuePair("hot_gas_temperature"),
+    "high_pressure": ValuePair("high_pressure"),
+    "low_pressure": ValuePair("low_pressure"),
+    "compressor_starts": ValuePair("compressor_starts"),
+    "compressor_speed_actual": ValuePair("compressor_speed"),
+    "runtime_heating": ValuePair("compressor_heating"),
+    "runtime_dhw": ValuePair("compressor_heating_water"),
+    **{
+        key: WPM_PAIRS[key]
+        for key in (
+            "heating_energy",
+            "total_heating_energy",
+            "dhw_heating_energy",
+            "total_dhw_heating_energy",
+            "total_booster_heating_energy",
+            "total_booster_dhw_energy",
+            "power_consumption",
+            "power_consumption_dhw",
+            "total_power_consumption",
+            "total_power_consumption_dhw",
+            "sg_ready_state",
+        )
+    },
+    "compressor_status": ValuePair("compressor_on"),
+    "defrost_status": ValuePair("evaporator_defrost"),
+    "heating_mode": ValuePair("is_heating"),
+    "dhw_mode": ValuePair("is_heating_water"),
+    "fault": ValuePair("error_status"),
+}
+
+# Modbus register family (``ControllerFamily`` value) -> the pairs it covers.
+PAIRS_BY_FAMILY: dict[str, dict[str, ValuePair]] = {
+    "wpm": WPM_PAIRS,
+    "wpm_3i": WPM_PAIRS,
+    "lwz": LWZ_PAIRS,
+}
+
+
+def modbus_pair(http_key: str, modbus_family: str | None) -> ValuePair | None:
+    """Return the Modbus entity reading the same value, None if there is none."""
+    if modbus_family is None:
+        return None
+    return PAIRS_BY_FAMILY.get(modbus_family, {}).get(http_key)
+
+
+def source_of(http_key: str, *, modbus_family: str | None) -> Source:
+    """Return which interface provides a web interface value.
+
+    ``modbus_family`` is None when the entry reads no Modbus.
+    """
+    if modbus_pair(http_key, modbus_family) is not None:
         return Source.MODBUS
     return Source.HTTP
-
-
-def http_only_keys(http_keys: list[str]) -> list[str]:
-    """Return the HTTP keys that have no Modbus counterpart."""
-    return [key for key in http_keys if key not in WPM_PAIRS]

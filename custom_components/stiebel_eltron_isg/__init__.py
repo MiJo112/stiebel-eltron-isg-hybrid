@@ -4,6 +4,8 @@ For more details about this integration, please refer to
 https://github.com/pail23/stiebel_eltron_isg
 """
 
+import logging
+
 from homeassistant.components.modbus import async_get_unit
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
@@ -13,6 +15,7 @@ from homeassistant.exceptions import (
     HomeAssistantError,
 )
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.typing import ConfigType
 from modbus_connection import ModbusTcpParams
 from pystiebeleltron import (
@@ -21,13 +24,22 @@ from pystiebeleltron import (
     get_controller_model,
 )
 
-from .const import DEFAULT_PORT, DOMAIN, UNIT_ID
+from .const import (
+    CONF_USE_HTTP,
+    CONF_USE_MODBUS,
+    DEFAULT_PORT,
+    DOMAIN,
+    MODBUS_RETRY_DELAY,
+    UNIT_ID,
+)
 from .coordinator import (
     CONTROLLER_FAMILIES,
     StiebelEltronConfigEntry,
     StiebelEltronDataCoordinator,
+    StiebelEltronRuntimeData,
     create_api,
 )
+from .http.coordinator import HttpRuntime, StiebelEltronHttpCoordinator
 from .migration import (
     async_migrate_device_identifier,
     async_migrate_unique_ids,
@@ -35,6 +47,8 @@ from .migration import (
     async_remove_unsupported_wpmsystem_runtime_sensors,
     duplicate_entity_issue_id,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -48,7 +62,7 @@ _PLATFORMS: list[Platform] = [
     Platform.CLIMATE,
 ]
 
-_ISSUE_TRACKER = "https://github.com/pail23/stiebel_eltron_isg_component/issues"
+_ISSUE_TRACKER = "https://github.com/MiJo112/stiebel-eltron-isg-hybrid/issues"
 
 
 def _unsupported_controller_issue_id(entry: StiebelEltronConfigEntry) -> str:
@@ -79,12 +93,87 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+def _modbus_retry_issue_id(entry: StiebelEltronConfigEntry) -> str:
+    """Return the repair issue id for an entry running without its Modbus."""
+    return f"modbus_unreachable_{entry.entry_id}"
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: StiebelEltronConfigEntry,
 ) -> bool:
-    """Set up this integration using UI."""
+    """Set up this integration using UI.
 
+    Modbus is read first; the web interface (HTTP) adds the values Modbus
+    does not offer, and stands in alone on ISGs without Modbus.
+    """
+    use_modbus = entry.data.get(CONF_USE_MODBUS, True)
+    use_http = entry.data.get(CONF_USE_HTTP, False)
+
+    http: HttpRuntime | None = None
+    if use_http:
+        http = HttpRuntime(StiebelEltronHttpCoordinator.from_entry(hass, entry))
+
+    modbus: StiebelEltronDataCoordinator | None = None
+    if use_modbus:
+        try:
+            modbus = await _async_setup_modbus(hass, entry)
+        except ConfigEntryNotReady:
+            if http is None:
+                raise
+            # A temporary Modbus problem must not take the web values down
+            # with it. Run on the web interface, then try Modbus again.
+            _LOGGER.warning(
+                "Modbus of %s is not reachable, reading the web interface only"
+                " and trying again in %s seconds",
+                entry.title,
+                MODBUS_RETRY_DELAY,
+                exc_info=True,
+            )
+            ir.async_create_issue(
+                hass,
+                DOMAIN,
+                _modbus_retry_issue_id(entry),
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="modbus_unreachable",
+                translation_placeholders={"title": entry.title},
+            )
+            entry.async_on_unload(
+                async_call_later(
+                    hass,
+                    MODBUS_RETRY_DELAY,
+                    lambda _now: hass.config_entries.async_schedule_reload(
+                        entry.entry_id
+                    ),
+                )
+            )
+        else:
+            ir.async_delete_issue(hass, DOMAIN, _modbus_retry_issue_id(entry))
+
+    entry.runtime_data = StiebelEltronRuntimeData(modbus=modbus, http=http)
+
+    if http is not None:
+        try:
+            await http.coordinator.async_config_entry_first_refresh()
+        except ConfigEntryNotReady:
+            if modbus is None:
+                raise
+            # Modbus works: the web values follow once the ISG answers.
+            _LOGGER.warning(
+                "Web interface of %s is not reachable yet", entry.title, exc_info=True
+            )
+
+    await hass.config_entries.async_forward_entry_setups(entry, _PLATFORMS)
+
+    return True
+
+
+async def _async_setup_modbus(
+    hass: HomeAssistant,
+    entry: StiebelEltronConfigEntry,
+) -> StiebelEltronDataCoordinator:
+    """Connect to the Modbus of the ISG and read it once."""
     host = entry.data[CONF_HOST]
     port = entry.data.get(CONF_PORT, DEFAULT_PORT)
 
@@ -150,8 +239,6 @@ async def async_setup_entry(
     await async_migrate_unique_ids(hass, entry, model)
     async_remove_legacy_circulation_pump_switch(hass, entry, model)
 
-    entry.runtime_data = coordinator
-
     try:
         await coordinator.async_config_entry_first_refresh()
     except ConfigEntryNotReady as exception:
@@ -162,10 +249,7 @@ async def async_setup_entry(
             translation_key="initial_read_failed",
             translation_placeholders={"error": str(exception)},
         ) from exception
-
-    await hass.config_entries.async_forward_entry_setups(entry, _PLATFORMS)
-
-    return True
+    return coordinator
 
 
 async def async_unload_entry(
@@ -183,3 +267,4 @@ async def async_remove_entry(
     """Remove repairs that belong to a deleted config entry."""
     ir.async_delete_issue(hass, DOMAIN, _unsupported_controller_issue_id(entry))
     ir.async_delete_issue(hass, DOMAIN, duplicate_entity_issue_id(entry))
+    ir.async_delete_issue(hass, DOMAIN, _modbus_retry_issue_id(entry))

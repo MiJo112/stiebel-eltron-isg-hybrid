@@ -1,10 +1,9 @@
-"""Constants for stiebel_eltron_http."""
+"""Constants of the ISG web interface (from stiebel_eltron_http)."""
 
 from logging import Logger, getLogger
 
 LOGGER: Logger = getLogger(__package__)
 
-DOMAIN = "stiebel_eltron_isg"
 HTTP_CONNECTION_TIMEOUT = 30  # seconds
 
 # Magic strings in the ISG web interface

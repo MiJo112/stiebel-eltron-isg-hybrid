@@ -1,5 +1,4 @@
-"""
-Labels shown by the ISG web UI, per UI language.
+"""Labels shown by the ISG web UI, per UI language.
 
 The ISG prints table headings and row labels in the language selected on the
 ISG (menu SPRACHE / LANGUAGE). To read a value we look for its label in the

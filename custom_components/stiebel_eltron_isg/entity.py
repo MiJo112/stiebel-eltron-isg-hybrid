@@ -85,8 +85,8 @@ def async_add_when_served[D: DescriptionWithRegister](
     until the entities were added. Nothing is listened for when the installed
     library does not have the component, because that cannot change.
     """
-    coordinator = entry.runtime_data
-    if not coordinator.offers_component(component):
+    coordinator = entry.runtime_data.modbus
+    if coordinator is None or not coordinator.offers_component(component):
         return
 
     registers = [description.modbus_register for description in descriptions]

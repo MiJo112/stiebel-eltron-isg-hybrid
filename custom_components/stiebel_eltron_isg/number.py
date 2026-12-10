@@ -386,7 +386,10 @@ async def async_setup_entry(
     async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up the number platform."""
-    coordinator = entry.runtime_data
+    coordinator = entry.runtime_data.modbus
+    if coordinator is None:
+        # Controls need Modbus; the web interface only reads.
+        return
     if coordinator.model is ControllerModel.WPMsystem:
         descriptions = NUMBER_TYPES_WPMSYSTEM
     elif coordinator.model is ControllerModel.LWZ_R290:

@@ -8,11 +8,12 @@ from pystiebeleltron import ControllerModel
 
 from custom_components.stiebel_eltron_isg import number as number_module, select
 from custom_components.stiebel_eltron_isg.coordinator import CONTROLLER_FAMILIES
+from tests.runtime_helpers import modbus_runtime
 
 
 async def _select_descriptions(model: ControllerModel) -> list:
     entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(
+        runtime_data=modbus_runtime(
             model=model,
             family=CONTROLLER_FAMILIES[model],
             serves_component=lambda *_: False,
@@ -30,7 +31,7 @@ async def _select_descriptions(model: ControllerModel) -> list:
 
 async def _number_descriptions(model: ControllerModel) -> list:
     entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(
+        runtime_data=modbus_runtime(
             model=model,
             family=CONTROLLER_FAMILIES[model],
             offers_component=lambda *_: False,

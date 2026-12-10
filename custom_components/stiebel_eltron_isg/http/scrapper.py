@@ -93,8 +93,7 @@ class StiebelEltronScrapingClient:
         username: str | None = None,
         password: str | None = None,
     ) -> None:
-        """
-        Stiebel Eltron scraping client.
+        """Stiebel Eltron scraping client.
 
         If the ISG is protected by a login, the session must keep cookies of
         IP hosts (``aiohttp.CookieJar(unsafe=True)``): the login is a PHP
@@ -134,8 +133,7 @@ class StiebelEltronScrapingClient:
         return self._extract_profile_network(await self._get(PROFILE_NETWORK_PATH))
 
     async def async_discover_pages(self) -> dict[str, str]:
-        """
-        Read the navigation menu to find the page ids of this controller.
+        """Read the navigation menu to find the page ids of this controller.
 
         Menu ids differ between controller generations (WPM4 vs. WPM 3i), see
         :func:`discover_pages`. Falls back to the WPM4 defaults on errors.
@@ -161,9 +159,8 @@ class StiebelEltronScrapingClient:
         LOGGER.debug("Using ISG pages: %s", self._pages)
         return self._pages
 
-    async def async_fetch_all(self) -> dict[str, float | str | bool]:
-        """
-        Scrape all values from the ISG web portal.
+    async def async_fetch_all(self) -> dict[str, float | str | bool]:  # noqa: C901
+        """Scrape all values from the ISG web portal.
 
         Every page is fetched once; slow pages only every few minutes, their
         last tables are used in between. A page that fails to load or parse
@@ -223,8 +220,7 @@ class StiebelEltronScrapingClient:
         return result
 
     def defer_slow_pages(self, seconds: float) -> None:
-        """
-        Read the slow pages only after ``seconds``.
+        """Read the slow pages only after ``seconds``.
 
         Used for the first update after setup: an ISG answers slowly, and
         Home Assistant waits for that update before it finishes starting.

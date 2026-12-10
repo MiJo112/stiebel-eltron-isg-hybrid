@@ -39,7 +39,10 @@ async def async_setup_entry(
     async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up the button platform."""
-    coordinator = entry.runtime_data
+    coordinator = entry.runtime_data.modbus
+    if coordinator is None:
+        # Controls need Modbus; the web interface only reads.
+        return
 
     async_add_devices(
         StiebelEltronISGButtonEntity(coordinator, entry, description)

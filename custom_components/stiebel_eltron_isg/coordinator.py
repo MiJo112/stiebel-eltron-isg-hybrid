@@ -11,7 +11,7 @@ from datetime import timedelta
 from enum import Enum
 import logging
 from math import isfinite
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -32,9 +32,26 @@ from custom_components.stiebel_eltron_isg.const import (
     DOMAIN,
 )
 
+if TYPE_CHECKING:
+    from .http.coordinator import HttpRuntime
+
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
-type StiebelEltronConfigEntry = ConfigEntry[StiebelEltronDataCoordinator]
+
+@dataclass
+class StiebelEltronRuntimeData:
+    """The interfaces a config entry reads, at least one of them is set.
+
+    ``modbus`` is None on ISGs without Modbus, and while Modbus could not be
+    reached at setup (the entry is reloaded to try again). ``http`` is None
+    unless reading the web interface is enabled.
+    """
+
+    modbus: StiebelEltronDataCoordinator | None
+    http: HttpRuntime | None = None
+
+
+type StiebelEltronConfigEntry = ConfigEntry[StiebelEltronRuntimeData]
 
 
 def _is_read_only_write_error(err: AttributeError, field: str) -> bool:

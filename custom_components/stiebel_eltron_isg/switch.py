@@ -60,7 +60,10 @@ async def async_setup_entry(
     async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up the switch platform."""
-    coordinator = entry.runtime_data
+    coordinator = entry.runtime_data.modbus
+    if coordinator is None:
+        # Controls need Modbus; the web interface only reads.
+        return
 
     entities = [
         StiebelEltronISGSwitch(

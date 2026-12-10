@@ -1,0 +1,204 @@
+"""Modbus first, the ISG web interface for the rest and as the fallback."""
+
+from collections.abc import Generator
+from unittest.mock import AsyncMock, MagicMock, patch
+
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
+from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from pystiebeleltron import StiebelEltronModbusError
+import pytest
+from pytest_homeassistant.common import MockConfigEntry
+
+from custom_components.stiebel_eltron_isg.const import (
+    CONF_USE_HTTP,
+    CONF_USE_MODBUS,
+    DOMAIN,
+)
+from custom_components.stiebel_eltron_isg.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
+from custom_components.stiebel_eltron_isg.value_sources import (
+    LWZ_PAIRS,
+    WPM_PAIRS,
+    Source,
+    source_of,
+)
+
+ENTRY_ID = "stiebel_eltron_hybrid"
+# A web value Modbus also reads, and one only the web interface shows.
+SHARED_KEY = "outside_temperature"
+WEB_ONLY_KEY = "compressor_speed_actual"
+WEB_DATA = {SHARED_KEY: 4.5, WEB_ONLY_KEY: 52.0, "source_pump_power": 60.0}
+
+
+@pytest.fixture(autouse=True)
+def mock_web_client() -> Generator[MagicMock]:
+    """Answer every web interface read with ``WEB_DATA``."""
+    with (
+        patch(
+            "custom_components.stiebel_eltron_isg.http.scrapper."
+            "StiebelEltronScrapingClient.async_fetch_all",
+            new=AsyncMock(return_value=WEB_DATA),
+        ) as fetch_all,
+        patch(
+            "custom_components.stiebel_eltron_isg.http.scrapper."
+            "StiebelEltronScrapingClient.versions",
+            return_value={},
+        ),
+    ):
+        yield fetch_all
+
+
+def _entry(*, use_modbus: bool, use_http: bool) -> MockConfigEntry:
+    return MockConfigEntry(
+        domain=DOMAIN,
+        title="Stiebel Eltron",
+        data={
+            CONF_HOST: "1.1.1.1",
+            CONF_PORT: 502,
+            CONF_USE_MODBUS: use_modbus,
+            CONF_USE_HTTP: use_http,
+        },
+        entry_id=ENTRY_ID,
+    )
+
+
+def _platform_of(hass: HomeAssistant, unique_id_suffix: str) -> str | None:
+    """Return the platform of the entity with that unique id, None if none."""
+    for entity in er.async_entries_for_config_entry(er.async_get(hass), ENTRY_ID):
+        if entity.unique_id == f"{ENTRY_ID}_{unique_id_suffix}":
+            return entity.domain
+    return None
+
+
+def test_pairs_only_name_web_keys_once() -> None:
+    """Every web value is either Modbus or web, never both."""
+    for pairs in (WPM_PAIRS, LWZ_PAIRS):
+        modbus_keys = [pair.modbus_key for pair in pairs.values()]
+        assert len(modbus_keys) == len(set(modbus_keys)), "a Modbus key twice"
+    assert source_of(SHARED_KEY, modbus_family="wpm") is Source.MODBUS
+    assert source_of(SHARED_KEY, modbus_family=None) is Source.HTTP
+    assert source_of(WEB_ONLY_KEY, modbus_family="wpm") is Source.HTTP
+
+
+async def test_web_interface_only(
+    hass: HomeAssistant, mock_get_controller_model: MagicMock
+) -> None:
+    """An ISG without Modbus shows every web value and no controls."""
+    entry = _entry(use_modbus=False, use_http=True)
+    entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    mock_get_controller_model.assert_not_called()
+    assert entry.runtime_data.modbus is None
+    assert _platform_of(hass, f"http_{SHARED_KEY}") == "sensor"
+    assert _platform_of(hass, f"http_{WEB_ONLY_KEY}") == "sensor"
+    domains = {
+        entity.domain
+        for entity in er.async_entries_for_config_entry(er.async_get(hass), ENTRY_ID)
+    }
+    assert domains <= {"sensor", "binary_sensor"}
+
+
+async def test_modbus_wins_for_shared_values(hass: HomeAssistant) -> None:
+    """With Modbus, the web interface only adds what Modbus does not read."""
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert _platform_of(hass, "outdoor_temperature") == "sensor"
+    assert _platform_of(hass, f"http_{SHARED_KEY}") is None
+    assert _platform_of(hass, f"http_{WEB_ONLY_KEY}") == "sensor"
+
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    sources = {
+        value["key"]: value["source"] for value in diagnostics["value_sources"].values()
+    }
+    assert sources["outdoor_temperature"] == "modbus"
+    assert sources[WEB_ONLY_KEY] == "http"
+    assert diagnostics["value_pairs"][SHARED_KEY]["web_value"] == 4.5
+    assert diagnostics["value_pairs"][SHARED_KEY]["modbus_key"] == "outdoor_temperature"
+
+
+async def test_unreachable_modbus_falls_back_to_the_web_interface(
+    hass: HomeAssistant, mock_get_controller_model: MagicMock
+) -> None:
+    """A Modbus outage at setup does not take the web values down with it."""
+    mock_get_controller_model.side_effect = StiebelEltronModbusError
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data.modbus is None
+    assert _platform_of(hass, f"http_{SHARED_KEY}") == "sensor"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"modbus_unreachable_{ENTRY_ID}")
+
+
+async def test_unreachable_modbus_without_web_interface_retries(
+    hass: HomeAssistant, mock_get_controller_model: MagicMock
+) -> None:
+    """Without the web interface, a Modbus outage keeps the entry retrying."""
+    mock_get_controller_model.side_effect = StiebelEltronModbusError
+    entry = _entry(use_modbus=True, use_http=False)
+    entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(entry.entry_id)
+
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_config_flow_uses_web_interface_without_modbus(
+    hass: HomeAssistant,
+    mock_get_controller_model: MagicMock,
+    mock_check_web_interface: MagicMock,
+) -> None:
+    """An ISG that only answers on the web interface is set up for it alone."""
+    mock_get_controller_model.side_effect = StiebelEltronModbusError
+    mock_check_web_interface.return_value = None
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_HOST: "1.1.1.1", CONF_PORT: 502, CONF_USERNAME: "u", CONF_PASSWORD: "p"},
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {
+        CONF_HOST: "1.1.1.1",
+        CONF_PORT: 502,
+        CONF_USE_MODBUS: False,
+        CONF_USE_HTTP: True,
+        CONF_USERNAME: "u",
+        CONF_PASSWORD: "p",
+    }
+
+
+async def test_config_flow_reports_wrong_web_login(
+    hass: HomeAssistant, mock_check_web_interface: MagicMock
+) -> None:
+    """A login given for the web interface that it rejects is an error."""
+    mock_check_web_interface.return_value = "invalid_auth"
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_HOST: "1.1.1.1", CONF_PORT: 502, CONF_USERNAME: "u", CONF_PASSWORD: "x"},
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_auth"}

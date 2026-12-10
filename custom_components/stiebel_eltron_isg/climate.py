@@ -259,7 +259,10 @@ async def async_setup_entry(
     async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up the climate platform."""
-    coordinator = entry.runtime_data
+    coordinator = entry.runtime_data.modbus
+    if coordinator is None:
+        # Controls need Modbus; the web interface only reads.
+        return
     entities: list[StiebelEltronISGClimateEntity]
     if coordinator.family is ControllerFamily.LWZ:
         entities = [

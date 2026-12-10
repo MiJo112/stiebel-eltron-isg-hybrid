@@ -190,6 +190,7 @@ from .coordinator import (
 )
 from .entity import StiebelEltronISGEntity, ValueAccessor, async_add_when_served
 from .estimated_cop import estimated_water_inverter_cop
+from .http.platform import async_add_http_sensors
 from .values import is_finite_number
 
 PARALLEL_UPDATES = 1
@@ -1492,12 +1493,15 @@ LWZ_SENSOR_TYPES = (
 
 
 async def async_setup_entry(
-    _hass: HomeAssistant,
+    hass: HomeAssistant,
     entry: StiebelEltronConfigEntry,
     async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up the sensor platform."""
-    coordinator = entry.runtime_data
+    async_add_http_sensors(hass, entry, async_add_devices)
+    coordinator = entry.runtime_data.modbus
+    if coordinator is None:
+        return
     model = coordinator.model
 
     descriptions: list[StiebelEltronSensorEntityDescription]

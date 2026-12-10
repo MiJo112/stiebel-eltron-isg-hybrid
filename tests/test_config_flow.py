@@ -18,11 +18,18 @@ from pystiebeleltron import (
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.stiebel_eltron_isg.const import DOMAIN, UNIT_ID
+from custom_components.stiebel_eltron_isg.const import (
+    CONF_USE_HTTP,
+    CONF_USE_MODBUS,
+    DOMAIN,
+    UNIT_ID,
+)
 from custom_components.stiebel_eltron_isg.coordinator import CONTROLLER_FAMILIES
 
 USER_INPUT = {CONF_HOST: "1.1.1.1", CONF_PORT: 502}
 RECONFIGURE_INPUT = {CONF_HOST: "2.2.2.2", CONF_PORT: 502}
+# What an entry stores for an ISG read over Modbus only (no web interface).
+MODBUS_ONLY = {CONF_USE_MODBUS: True, CONF_USE_HTTP: False}
 DHCP_DISCOVERY = DhcpServiceInfo(
     ip="1.1.1.2",
     hostname="servicewelt",
@@ -55,7 +62,7 @@ async def test_full_flow(hass: HomeAssistant) -> None:
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Stiebel Eltron"
-    assert result["data"] == USER_INPUT
+    assert result["data"] == USER_INPUT | MODBUS_ONLY
 
 
 async def test_user_flow_strips_the_host(
@@ -70,7 +77,7 @@ async def test_user_flow_strips_the_host(
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == USER_INPUT
+    assert result["data"] == USER_INPUT | MODBUS_ONLY
     # The controller check and the setup of the new entry both connect.
     assert {call.args for call in mock_modbus_connection_class.call_args_list} == {
         (ModbusTcpParams(host="1.1.1.1", port=502),)
@@ -394,7 +401,7 @@ async def test_reconfigure_reports_unsupported_controller(
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
-    assert dict(mock_config_entry.data) == RECONFIGURE_INPUT
+    assert dict(mock_config_entry.data) == RECONFIGURE_INPUT | MODBUS_ONLY
 
     await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(mock_config_entry.entry_id)
@@ -460,7 +467,7 @@ async def test_dhcp_discovery_flow(hass: HomeAssistant) -> None:
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Stiebel Eltron"
-    assert result["data"] == {CONF_HOST: "1.1.1.2", CONF_PORT: 502}
+    assert result["data"] == {CONF_HOST: "1.1.1.2", CONF_PORT: 502} | MODBUS_ONLY
     assert result["result"].unique_id == "00:00:00:00:00:01"
 
 

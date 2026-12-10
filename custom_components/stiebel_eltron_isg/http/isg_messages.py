@@ -1,11 +1,8 @@
-"""
-German texts of the WPM message numbers (Diagnosis > Message list).
+"""German texts of the WPM message numbers (Diagnosis > Message list).
 
 The ISG lists only the number of a message. The texts are short German
 summaries of the WPM notification list of Stiebel Eltron (version 2.9).
 """
-
-# ruff: noqa: E501 - one message per line
 
 MESSAGE_TEXTS_DE: dict[str, str] = {
     "10002": "Verdichter- oder Anlaufschütz klebt",

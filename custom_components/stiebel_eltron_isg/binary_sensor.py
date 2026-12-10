@@ -78,6 +78,7 @@ from .coordinator import (
     StiebelEltronDataCoordinator,
 )
 from .entity import StiebelEltronISGEntity, ValueAccessor
+from .http.platform import async_add_http_binary_sensors
 
 PARALLEL_UPDATES = 1
 
@@ -227,12 +228,15 @@ _BINARY_SENSOR_TYPES = {
 
 
 async def async_setup_entry(
-    _hass: HomeAssistant,
+    hass: HomeAssistant,
     entry: StiebelEltronConfigEntry,
     async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up the binary_sensor platform."""
-    coordinator = entry.runtime_data
+    async_add_http_binary_sensors(hass, entry, async_add_devices)
+    coordinator = entry.runtime_data.modbus
+    if coordinator is None:
+        return
     descriptions = list(_BINARY_SENSOR_TYPES[coordinator.family])
     if coordinator.model in (ControllerModel.LWZ_R290, ControllerModel.WPMsystem):
         descriptions.extend(CIRCULATION_PUMP_BINARY_SENSOR_TYPES)
