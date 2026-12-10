@@ -250,6 +250,7 @@ async def async_setup_entry(
         ),
         async_add_devices,
         domain="binary_sensor",
+        web_decides=True,
     )
 
 

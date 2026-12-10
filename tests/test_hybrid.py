@@ -491,3 +491,48 @@ async def test_heat_pump_1_values_repeat_the_system_value_without_cascade(
     )
     assert entity_id is not None
     assert (registry.async_get(entity_id).disabled_by is None) is enabled
+
+
+async def test_web_interface_decides_which_modbus_sensors_start_enabled(
+    hass: HomeAssistant, mock_wpm_api: MagicMock
+) -> None:
+    """A new Modbus sensor the web interface does not show starts disabled.
+
+    The outdoor temperature is on the web pages and stays enabled; the FEK
+    temperature is not and can be enabled when needed; the error state is
+    always shown.
+    """
+    mock_wpm_api.system_values.outside_temperature = 4.5
+    mock_wpm_api.system_values.actual_temperature_fek = 21.0
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    registry = er.async_get(hass)
+
+    def _enabled(domain: str, key: str) -> bool:
+        entity_id = registry.async_get_entity_id(domain, DOMAIN, f"{ENTRY_ID}_{key}")
+        assert entity_id is not None, key
+        return registry.async_get(entity_id).disabled_by is None
+
+    assert _enabled("sensor", "outdoor_temperature")
+    assert not _enabled("sensor", "actual_temperature_fek")
+    assert _enabled("sensor", "active_error")
+
+
+async def test_without_web_interface_every_modbus_sensor_starts_enabled(
+    hass: HomeAssistant, mock_wpm_api: MagicMock
+) -> None:
+    """Without the web interface nothing tells which values the plant shows."""
+    mock_wpm_api.system_values.actual_temperature_fek = 21.0
+    entry = _entry(use_modbus=True, use_http=False)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{ENTRY_ID}_actual_temperature_fek"
+    )
+    assert registry.async_get(entity_id).disabled_by is None

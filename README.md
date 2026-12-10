@@ -53,6 +53,19 @@ that the controller does not offer at all (left over from earlier releases),
 are removed from the entity registry at startup and come back by themselves
 once a value arrives. Enabled entities are never removed.
 
+**The web interface decides which sensors start enabled.** With both
+interfaces configured, a new Modbus sensor or binary sensor whose value the
+web pages of this ISG show is created enabled and read via Modbus. Modbus
+sensors the web pages do not show (registers the controller family declares
+but this installation hardly uses) are created disabled and can be enabled in
+Home Assistant when needed. The error state is always enabled. On the first
+start the integration waits for the first answer of the web interface to make
+this choice; without the web interface every valued sensor starts enabled.
+Existing entities keep their enabled/disabled state.
+
+Refrigerant-circuit values (high and low pressure WP1/WP2, evaporator and
+condenser temperature) are in the **Diagnostic** category.
+
 On an installation with a single heat pump, the heat pump 1 values that repeat
 a system value (heat pump 1 on, flow and return temperature WP1, volume stream
 WP1) are created disabled, as long as the system value holds one. On a cascade

@@ -17,8 +17,10 @@ over HTTP. Control is Modbus only.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Any
 
 
 class Source(StrEnum):
@@ -227,3 +229,23 @@ def modbus_pair(http_key: str, modbus_family: str | None) -> ValuePair | None:
     if modbus_family is None:
         return None
     return PAIRS_BY_FAMILY.get(modbus_family, {}).get(http_key)
+
+
+def web_shown_modbus_keys(
+    web_data: Mapping[str, Any] | None, modbus_family: str | None
+) -> frozenset[str] | None:
+    """Return the Modbus keys whose value the web interface shows.
+
+    None when the web interface was not read, so nothing can be judged.
+    """
+    if not web_data or modbus_family is None:
+        return None
+    pairs = PAIRS_BY_FAMILY.get(modbus_family)
+    if not pairs:
+        return None
+    return frozenset(
+        modbus_key
+        for http_key, pair in pairs.items()
+        if web_data.get(http_key) is not None
+        for modbus_key in pair.modbus_keys
+    )

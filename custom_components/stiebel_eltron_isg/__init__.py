@@ -14,7 +14,11 @@ from homeassistant.exceptions import (
     ConfigEntryNotReady,
     HomeAssistantError,
 )
-from homeassistant.helpers import config_validation as cv, issue_registry as ir
+from homeassistant.helpers import (
+    config_validation as cv,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.typing import ConfigType
 from modbus_connection import ModbusTcpParams
@@ -159,6 +163,10 @@ async def async_setup_entry(
         if modbus is None:
             # Web only: nothing to show until the web interface answered.
             await http.coordinator.async_config_entry_first_refresh()
+        elif not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
+            # First start with both interfaces: the web interface decides
+            # which Modbus entities start enabled, so wait for its answer.
+            await http.coordinator.async_refresh()
         else:
             # Modbus works. Reading the web pages can take a minute on a busy
             # or remote ISG, so it does not hold up the start of Home

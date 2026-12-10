@@ -355,7 +355,7 @@ def optional_heating_circuit(
 
 
 def create_pressure_entity_description(
-    key: str, modbus_register: ValueAccessor
+    key: str, modbus_register: ValueAccessor, *, diagnostic: bool = False
 ) -> StiebelEltronSensorEntityDescription:
     """Create an entry description for a pressure sensor."""
     return StiebelEltronSensorEntityDescription(
@@ -365,6 +365,7 @@ def create_pressure_entity_description(
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.PRESSURE,
         modbus_register=modbus_register,
+        entity_category=EntityCategory.DIAGNOSTIC if diagnostic else None,
     )
 
 
@@ -663,10 +664,12 @@ SYSTEM_VALUES_SENSOR_TYPES = [
     create_pressure_entity_description(
         LOW_PRESSURE_WP1,
         lambda api: api.system_values.heat_pumps[0].low_pressure,
+        diagnostic=True,
     ),
     create_pressure_entity_description(
         HIGH_PRESSURE_WP1,
         lambda api: api.system_values.heat_pumps[0].high_pressure,
+        diagnostic=True,
     ),
     create_volume_stream_entity_description(
         VOLUME_STREAM_WP1,
@@ -687,10 +690,12 @@ SYSTEM_VALUES_SENSOR_TYPES = [
     create_pressure_entity_description(
         LOW_PRESSURE_WP2,
         lambda api: api.system_values.heat_pumps[1].low_pressure,
+        diagnostic=True,
     ),
     create_pressure_entity_description(
         HIGH_PRESSURE_WP2,
         lambda api: api.system_values.heat_pumps[1].high_pressure,
+        diagnostic=True,
     ),
     create_volume_stream_entity_description(
         VOLUME_STREAM_WP2,
@@ -1545,6 +1550,7 @@ async def async_setup_entry(
         # "no error" is the empty error register, not a missing value.
         always=lambda description: description.key == ACTIVE_ERROR,
         domain="sensor",
+        web_decides=True,
         # Offered below, outside this call: not to be removed as foreign.
         keep={
             description.key

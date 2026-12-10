@@ -10,8 +10,17 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_USE_MODBUS, SINGLE_HEAT_PUMP_DUPLICATES
+from .const import (
+    ACTIVE_ERROR,
+    CONF_USE_MODBUS,
+    ERROR_STATUS,
+    SINGLE_HEAT_PUMP_DUPLICATES,
+)
 from .coordinator import StiebelEltronConfigEntry, StiebelEltronDataCoordinator
+from .value_sources import web_shown_modbus_keys
+
+# Shown whether or not the web interface lists them.
+_ALWAYS_ENABLED = frozenset({ACTIVE_ERROR, ERROR_STATUS})
 
 
 def build_unique_id(entry: StiebelEltronConfigEntry, key: str) -> str:
@@ -133,6 +142,7 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
     always: Callable[[D], bool] = lambda _description: False,
     domain: str | None = None,
     keep: Collection[str] = (),
+    web_decides: bool = False,
 ) -> None:
     """Add an entity once its register has held a value.
 
@@ -147,6 +157,10 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
     empty, or that this controller does not offer at all, are removed from the
     registry first; they come back on their own once a value arrives. Keys in
     ``keep`` are offered elsewhere and left alone.
+
+    With ``web_decides``, a new entity whose value the web interface does not
+    show is created disabled: the web interface lists what the installation
+    really has, Modbus reads it, and the rest can be enabled when needed.
     """
     coordinator = entry.runtime_data.modbus
     if coordinator is None:
@@ -172,7 +186,10 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
     }
 
     def _create(description: D) -> Entity:
-        return create_entity(_single_heat_pump_default(coordinator, description))
+        description = _single_heat_pump_default(coordinator, description)
+        if web_decides:
+            description = _web_shown_default(entry, coordinator, description)
+        return create_entity(description)
 
     pending: list[D] = []
     ready: list[D] = []
@@ -227,6 +244,31 @@ def _single_heat_pump_default[D: DescriptionWithRegister](
         or not coordinator.key_has_value(system_key)
         or not is_dataclass(description)
     ):
+        return description
+    return replace(description, entity_registry_enabled_default=False)
+
+
+def _web_shown_default[D: DescriptionWithRegister](
+    entry: StiebelEltronConfigEntry,
+    coordinator: StiebelEltronDataCoordinator,
+    description: D,
+) -> D:
+    """Return the description, created disabled if the web interface lacks it.
+
+    Without web data nothing is judged and the description stays as it is.
+    """
+    http = getattr(entry.runtime_data, "http", None)
+    family = getattr(coordinator, "family", None)
+    if (
+        http is None
+        or family is None
+        or description.key in _ALWAYS_ENABLED
+        or not is_dataclass(description)
+        or not getattr(description, "entity_registry_enabled_default", True)
+    ):
+        return description
+    shown = web_shown_modbus_keys(http.coordinator.data, family.value)
+    if shown is None or description.key in shown:
         return description
     return replace(description, entity_registry_enabled_default=False)
 
