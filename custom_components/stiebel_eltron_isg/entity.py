@@ -16,7 +16,9 @@ from .const import (
     CONSUMED_HEATING,
     CONSUMED_HEATING_TOTAL,
     CONSUMED_WATER_HEATING,
+    CONSUMED_WATER_HEATING_TODAY,
     CONSUMED_WATER_HEATING_TOTAL,
+    COOLING_MODE,
     ERROR_STATUS,
     HIGH_PRESSURE,
     HIGH_PRESSURE_WP1,
@@ -24,21 +26,50 @@ from .const import (
     HOT_GAS_TEMPERATURE,
     HOT_GAS_TEMPERATURE_WP1,
     HOT_GAS_TEMPERATURE_WP2,
+    IS_COOLING,
+    IS_SUMMER_MODE,
     LOW_PRESSURE,
     LOW_PRESSURE_WP1,
     LOW_PRESSURE_WP2,
     NHZ_STAGES_RUNNING,
+    PRODUCED_ELECTRICAL_BOOSTER_WATER_HEATING_TOTAL,
     PRODUCED_HEATING,
     PRODUCED_HEATING_TOTAL,
     PRODUCED_WATER_HEATING,
+    PRODUCED_WATER_HEATING_TODAY,
     PRODUCED_WATER_HEATING_TOTAL,
     SINGLE_HEAT_PUMP_DUPLICATES,
+    TARGET_TEMPERATURE_COOLING_CIRCUIT_1_HK1,
 )
 from .coordinator import StiebelEltronConfigEntry, StiebelEltronDataCoordinator
 from .value_sources import web_shown_modbus_keys
 
 # Shown whether or not the web interface lists them.
-_ALWAYS_ENABLED = frozenset({ACTIVE_ERROR, ERROR_STATUS, NHZ_STAGES_RUNNING})
+_ALWAYS_ENABLED = frozenset({
+    ACTIVE_ERROR,
+    ERROR_STATUS,
+    IS_SUMMER_MODE,
+    NHZ_STAGES_RUNNING,
+})
+
+# Values that only tell something on an installation with that function.
+_COOLING_KEYS = frozenset({
+    COOLING_MODE,
+    IS_COOLING,
+    TARGET_TEMPERATURE_COOLING_CIRCUIT_1_HK1,
+})
+_DHW_KEYS = frozenset({
+    CONSUMED_WATER_HEATING,
+    CONSUMED_WATER_HEATING_TODAY,
+    CONSUMED_WATER_HEATING_TODAY,
+    CONSUMED_WATER_HEATING_TOTAL,
+    PRODUCED_ELECTRICAL_BOOSTER_WATER_HEATING_TOTAL,
+    PRODUCED_WATER_HEATING_TODAY,
+    PRODUCED_ELECTRICAL_BOOSTER_WATER_HEATING_TOTAL,
+    PRODUCED_WATER_HEATING,
+    PRODUCED_WATER_HEATING_TODAY,
+    PRODUCED_WATER_HEATING_TOTAL,
+})
 
 # Refrigerant circuit values not every web interface shows: enabled when the
 # register holds a plausible value (bar, °C), since some controllers fill
@@ -223,10 +254,9 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
     coordinator = entry.runtime_data.modbus
     if coordinator is None:
         return
-    if (registers := getattr(coordinator, "registers", None)) is not None:
-        for description in descriptions:
-            registers[description.key] = description.modbus_register
-    if CONF_USE_MODBUS not in getattr(entry, "data", {}):
+    for description in descriptions:
+        coordinator.registers[description.key] = description.modbus_register
+    if CONF_USE_MODBUS not in entry.data:
         # Entries from before the web interface keep every entity, as the
         # releases they were created with did.
         async_add_entities([create_entity(description) for description in descriptions])
@@ -247,7 +277,7 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
         description = _single_heat_pump_default(coordinator, description)
         if web_decides:
             description = _web_shown_default(entry, coordinator, description)
-        return create_entity(description)
+        return create_entity(_function_default(coordinator, description))
 
     pending: list[D] = []
     ready: list[D] = []
@@ -297,7 +327,6 @@ def _single_heat_pump_default[D: DescriptionWithRegister](
     system_key = SINGLE_HEAT_PUMP_DUPLICATES.get(description.key)
     if (
         system_key is None
-        or not hasattr(coordinator, "registers")
         or coordinator.is_cascade
         or not coordinator.key_has_value(system_key)
         or not is_dataclass(description)
@@ -315,24 +344,40 @@ def _web_shown_default[D: DescriptionWithRegister](
 
     Without web data nothing is judged and the description stays as it is.
     """
-    http = getattr(entry.runtime_data, "http", None)
-    family = getattr(coordinator, "family", None)
+    http = entry.runtime_data.http
     if (
         http is None
-        or family is None
         or description.key in _ALWAYS_ENABLED
         or not is_dataclass(description)
         or not getattr(description, "entity_registry_enabled_default", True)
     ):
         return description
-    shown = web_shown_modbus_keys(http.coordinator.data, family.value)
+    shown = web_shown_modbus_keys(http.coordinator.data, coordinator.family.value)
     if (
         shown is None
         or description.key in _with_derived(shown)
         or _is_plausible(coordinator, description)
+        or (description.key in _COOLING_KEYS and coordinator.can_cool)
     ):
         return description
     return replace(description, entity_registry_enabled_default=False)
+
+
+def _function_default[D: DescriptionWithRegister](
+    coordinator: StiebelEltronDataCoordinator, description: D
+) -> D:
+    """Return the description, created disabled if the plant lacks the function.
+
+    Cooling values on a plant that cannot cool, and hot water counters on a
+    plant without hot water, would only ever show off or zero.
+    """
+    if not is_dataclass(description):
+        return description
+    if (description.key in _COOLING_KEYS and not coordinator.can_cool) or (
+        description.key in _DHW_KEYS and not coordinator.has_dhw
+    ):
+        return replace(description, entity_registry_enabled_default=False)
+    return description
 
 
 def _is_plausible(

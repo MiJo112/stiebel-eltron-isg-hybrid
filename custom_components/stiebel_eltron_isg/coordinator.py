@@ -10,7 +10,6 @@ from dataclasses import dataclass
 from datetime import timedelta
 from enum import Enum
 import logging
-from math import isfinite
 from typing import TYPE_CHECKING, Any, Protocol
 
 from homeassistant.config_entries import ConfigEntry
@@ -32,10 +31,24 @@ from custom_components.stiebel_eltron_isg.const import (
     DOMAIN,
 )
 
+from .values import is_measurement, valid_value
+
 if TYPE_CHECKING:
     from .http.coordinator import HttpRuntime
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
+
+
+# Setpoints only an installation that can cool has a value for.
+_COOLING_SETPOINT_FIELDS = (
+    "set_room_temperature_area",
+    "set_flow_temperature_area",
+    "set_room_temperature_fan",
+    "set_flow_temperature_fan",
+    "set_temperature_cc_1_hk_1",
+)
+# Setpoints only an installation with domestic hot water has a value for.
+_DHW_SETPOINT_FIELDS = ("comfort_temperature_dhw", "eco_temperature_dhw")
 
 
 @dataclass
@@ -82,32 +95,6 @@ def _component_rows(component: Component) -> dict[str, Any]:
         if any(group):
             rows[name] = group
     return rows
-
-
-# Raw register values the controller sends for "no value": 0x8000 and its
-# neighbours, signed and unsigned. The library decodes most of them to None,
-# but not every one: a WPE-I without fan cooling reports the fancoil actual
-# temperature as -32764, which arrives scaled as -3276.4. A WPM 3i also sends
-# 0x9000 (-28672 signed, -2867.2 scaled) for parameters it does not use.
-_UNAVAILABLE_RAW = frozenset({28672, 32764, 32765, 32766, 32767, 32768})
-_UNAVAILABLE_SCALES = (1, 10, 100)
-
-
-def is_unavailable_marker(value: float) -> bool:
-    """Return True if a decoded value is the controller's "no value" marker.
-
-    Only the exact marker values count, at the register scales the
-    controllers use. Unscaled positive values are left alone: energy counters
-    are decoded from register pairs (low + high * 1000) and do reach 32767 kWh.
-    """
-    magnitude = abs(value)
-    for scale in _UNAVAILABLE_SCALES:
-        if scale == 1 and value > 0:
-            continue
-        raw = magnitude * scale
-        if round(raw) in _UNAVAILABLE_RAW and abs(raw - round(raw)) < 1e-6:
-            return True
-    return False
 
 
 def coordinator_display_name(model: ControllerModel) -> str:
@@ -327,23 +314,13 @@ class StiebelEltronDataCoordinator(DataUpdateCoordinator[None]):
         self,
         value_reference: Callable[[Any], float | int | None],
     ) -> float | int | None:
-        """Return a value from a callable accessor.
+        """Return a value from a callable accessor, see :func:`valid_value`.
 
-        Accessors read the library's cache and raise nothing on their own; a
-        non-numeric result, such as the unavailable marker decoded to None, is
-        reported as no value, and so is ``nan`` or ``inf``. A ``bool`` stays a
-        value: the library decodes flags such as the fault status and the SG
-        Ready inputs to ``bool``. The client is passed untyped because accessors
-        reach model-specific attributes the shared protocol cannot express.
+        Accessors read the library's cache and raise nothing on their own. The
+        client is passed untyped because accessors reach model-specific
+        attributes the shared protocol cannot express.
         """
-        value = value_reference(self._api)
-        if not isinstance(value, (int, float)):
-            return None
-        if isinstance(value, bool):
-            return value
-        if not isfinite(value) or is_unavailable_marker(value):
-            return None
-        return value
+        return valid_value(value_reference(self._api))
 
     def has_value(
         self,
@@ -371,17 +348,36 @@ class StiebelEltronDataCoordinator(DataUpdateCoordinator[None]):
             "high_pressure",
             "wp_water_flow_rate",
         )
-        for heat_pump in heat_pumps[1:]:
-            for field in fields:
-                value = getattr(heat_pump, field, None)
-                if (
-                    isinstance(value, (int, float))
-                    and not isinstance(value, bool)
-                    and isfinite(value)
-                    and not is_unavailable_marker(value)
-                ):
-                    return True
-        return False
+        return any(
+            is_measurement(getattr(heat_pump, field, None))
+            for heat_pump in heat_pumps[1:]
+            for field in fields
+        )
+
+    @property
+    def can_cool(self) -> bool:
+        """Return True if the installation is set up for cooling."""
+        return self._has_setpoint(_COOLING_SETPOINT_FIELDS)
+
+    @property
+    def has_dhw(self) -> bool:
+        """Return True if the installation heats domestic hot water."""
+        return self._has_setpoint(_DHW_SETPOINT_FIELDS)
+
+    def _has_setpoint(self, fields: tuple[str, ...]) -> bool:
+        """Return True if one of the system parameter ``fields`` holds a value.
+
+        Setpoints of a function the installation lacks stay empty. A register
+        layout without these fields (LWZ) gives no answer, which counts as
+        True so nothing is hidden there.
+        """
+        parameters = getattr(self._api, "system_parameters", None)
+        if not any(hasattr(parameters, field) for field in fields):
+            return True
+        return any(
+            valid_value(getattr(parameters, field, None)) is not None
+            for field in fields
+        )
 
     def key_has_value(self, key: str) -> bool | None:
         """Return whether the register of an entity key holds a value.

@@ -13,11 +13,12 @@ from tests.runtime_helpers import modbus_runtime
 
 async def _select_descriptions(model: ControllerModel) -> list:
     entry = SimpleNamespace(
+        data={},
         runtime_data=modbus_runtime(
             model=model,
             family=CONTROLLER_FAMILIES[model],
             serves_component=lambda *_: False,
-        )
+        ),
     )
     created = MagicMock()
     original = select.StiebelEltronISGSelectEntity
@@ -31,12 +32,13 @@ async def _select_descriptions(model: ControllerModel) -> list:
 
 async def _number_descriptions(model: ControllerModel) -> list:
     entry = SimpleNamespace(
+        data={},
         runtime_data=modbus_runtime(
             model=model,
             family=CONTROLLER_FAMILIES[model],
             offers_component=lambda *_: False,
             serves_component=lambda *_: False,
-        )
+        ),
     )
     created = MagicMock()
     original = number_module.StiebelEltronISGNumberEntity

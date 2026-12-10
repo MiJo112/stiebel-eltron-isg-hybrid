@@ -1604,8 +1604,7 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
         self.modbus_register = description.modbus_register
         # The web interface key whose value this entity shows instead, see
         # value_sources.WEB_PREFERRED_MODBUS_KEYS.
-        runtime = getattr(config_entry, "runtime_data", None)
-        if getattr(runtime, "http", None) is not None:
+        if config_entry.runtime_data.http is not None:
             self._web_key = WEB_PREFERRED_MODBUS_KEYS.get(description.key)
 
     async def async_added_to_hass(self) -> None:

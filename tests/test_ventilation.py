@@ -117,6 +117,7 @@ class _Coordinator:
 def _entry(coordinator):
     unload: list = []
     return SimpleNamespace(
+        data={},
         runtime_data=runtime_of(coordinator),
         async_on_unload=unload.append,
         unload=unload,

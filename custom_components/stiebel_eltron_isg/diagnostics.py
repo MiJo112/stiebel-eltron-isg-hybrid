@@ -140,7 +140,7 @@ def _modbus_diagnostics(entry: StiebelEltronConfigEntry) -> dict[str, Any] | Non
         "model": coordinator.model.name,
         "model_id": coordinator.model.value,
         "family": None if family is None else family.value,
-        "last_update_success": getattr(coordinator, "last_update_success", None),
+        "last_update_success": coordinator.last_update_success,
         "data": async_redact_data(coordinator.get_raw_data(), DATA_FIELDS_TO_REDACT),
     }
 

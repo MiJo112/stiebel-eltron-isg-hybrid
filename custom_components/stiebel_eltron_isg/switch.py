@@ -109,16 +109,13 @@ class StiebelEltronISGSwitch(StiebelEltronISGEntity, SwitchEntity):
 
     def _web_state(self) -> bool | None:
         """Return the state the web interface shows for an SG Ready input."""
-        description = getattr(self, "entity_description", None)
-        entry = getattr(self, "config_entry", None)
+        key = self.entity_description.key
         if (
-            description is None
-            or entry is None
-            or description.key not in _WEB_READ_BACK
-            or (http := getattr(entry.runtime_data, "http", None)) is None
+            key not in _WEB_READ_BACK
+            or (http := self.config_entry.runtime_data.http) is None
         ):
             return None
-        value = (http.coordinator.data or {}).get(description.key)
+        value = (http.coordinator.data or {}).get(key)
         return value if isinstance(value, bool) else None
 
     @property

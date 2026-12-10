@@ -23,7 +23,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from ..const import DOMAIN
 from .const import HW_VERSION_KEY, SW_VERSION_KEY
-from .scrapper import (
+from .scraper import (
     StiebelEltronScrapingClient,
     StiebelEltronScrapingClientAuthenticationError,
     StiebelEltronScrapingClientError,

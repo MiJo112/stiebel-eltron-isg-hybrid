@@ -18,13 +18,14 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 import logging
-from math import isfinite
 from time import monotonic
 from typing import TYPE_CHECKING, Any
 
 from modbus_connection import ModbusError
 from modbus_connection.cli_helper import group_rows
 from modbus_connection.model import Component
+
+from .values import REGISTER_SCALES, UNAVAILABLE_RAW, is_finite_number
 
 if TYPE_CHECKING:
     from modbus_connection import ModbusUnit
@@ -46,11 +47,6 @@ MAX_REQUESTS = 1500
 MAX_GAP = 32
 # Input registers first: they hold the measurements the web interface shows.
 _SPACE_ORDER = {"input": 0, "holding": 1}
-# Raw values the controller sends for "no value". 0x9000 was seen on a WPM 3i
-# for parameters it does not use.
-MARKERS = frozenset({0x8000, 0x8001, 0x7FFC, 0x7FFD, 0x7FFE, 0x7FFF, 0x9000})
-# Scales the controllers use (documentation data types 6/8, 2 and 7).
-SCALES = (1, 10, 100)
 
 
 class ScanMode(StrEnum):
@@ -234,8 +230,8 @@ def _register_rows(
 ) -> list[dict[str, Any]]:
     rows = []
     for wire, raw in sorted(values.items()):
-        marker = raw in MARKERS
         signed = _signed(raw)
+        marker = abs(signed) in UNAVAILABLE_RAW
         rows.append({
             "space": space,
             "address": wire + 1,
@@ -264,16 +260,14 @@ def _web_matches(
     """
     matches: dict[str, dict[str, Any]] = {}
     for key, value in sorted(web_data.items()):
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            continue
-        if not isfinite(value) or value == 0:
+        if not is_finite_number(value) or value == 0:
             continue
         decimals = _decimals(value)
         candidates = []
         for row in rows:
             if row["marker"]:
                 continue
-            for scale in SCALES:
+            for scale in REGISTER_SCALES:
                 step = max(1 / scale, 10.0**-decimals)
                 for number in {row["raw"], row["signed"]}:
                     scaled = number / scale

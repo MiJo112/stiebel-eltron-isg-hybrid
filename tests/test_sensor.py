@@ -255,11 +255,12 @@ def test_runtime_sensors_use_duration_device_class() -> None:
 
 async def _setup_sensor_keys(model: ControllerModel) -> list[str]:
     entry = SimpleNamespace(
+        data={},
         runtime_data=modbus_runtime(
             model=model,
             family=CONTROLLER_FAMILIES[model],
             offers_component=lambda _: False,
-        )
+        ),
     )
     add_entities = MagicMock()
     with patch.object(
@@ -792,7 +793,9 @@ async def test_daily_energy_sensors_do_not_report_poll_time_as_reset(
         device_info={},
         offers_component=lambda _: False,
     )
-    entry = SimpleNamespace(runtime_data=runtime_of(coordinator), entry_id="test")
+    entry = SimpleNamespace(
+        data={}, runtime_data=runtime_of(coordinator), entry_id="test"
+    )
     entities = []
 
     await async_setup_entry(None, entry, entities.extend)

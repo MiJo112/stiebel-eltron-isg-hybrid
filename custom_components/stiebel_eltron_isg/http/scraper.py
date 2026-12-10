@@ -6,7 +6,6 @@ import asyncio
 import re
 import socket
 import time
-from typing import Any
 
 import aiohttp
 import bs4
@@ -18,8 +17,6 @@ from .const import (
     HW_VERSION_KEY,
     INFO_SYSTEM_PATH,
     LOGGER,
-    MAC_ADDRESS_KEY,
-    PROFILE_NETWORK_PATH,
     SW_VERSION_KEY,
 )
 from .isg_values import (
@@ -70,8 +67,6 @@ def _verify_response_or_raise(response: aiohttp.ClientResponse) -> None:
     response.raise_for_status()
 
 
-MAC_ADDRESS_PATTERN = re.compile(r"\b[0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5}\b")
-MAC_ADDRESS_PLAIN_PATTERN = re.compile(r"(?i)MAC.{0,40}?\b([0-9a-f]{12})\b")
 # The ISG answers every page with this login form while not logged in
 LOGIN_FORM_PATTERN = re.compile(
     r'id="loginscreen"|<input[^>]+name="pass"', re.IGNORECASE
@@ -127,10 +122,6 @@ class StiebelEltronScrapingClient:
             self._language_of(response),
         )
         return response
-
-    async def async_get_mac_address(self) -> dict[str, Any]:
-        """Retrieve the MAC address from the Profile > Network page."""
-        return self._extract_profile_network(await self._get(PROFILE_NETWORK_PATH))
 
     async def async_discover_pages(self) -> dict[str, str]:
         """Read the navigation menu to find the page ids of this controller.
@@ -285,33 +276,6 @@ class StiebelEltronScrapingClient:
             result[SW_VERSION_KEY] = version
         if hardware := extract_hardware_version(tables):
             result[HW_VERSION_KEY] = hardware
-        return result
-
-    def _extract_profile_network(self, response: str) -> dict[str, str]:
-        """Extract the interesting values from the Profile > Network page."""
-        soup = bs4.BeautifulSoup(response, "html.parser")
-        result = {}
-
-        # ISG connect pages carry a hidden, per-request session token of hex
-        # digits; it must not be mistaken for the MAC address (unstable
-        # unique_id). Drop hidden elements and only accept separated MACs.
-        for hidden in soup.select('[style*="display:none"], [style*="display: none"]'):
-            hidden.decompose()
-        for token in soup.select("#sessionToken, .sessionToken"):
-            token.decompose()
-        full_text = soup.get_text(" ")
-
-        found_mac_addresses = MAC_ADDRESS_PATTERN.findall(full_text)
-        if not found_mac_addresses:
-            # older firmware may print the MAC without separators
-            found_mac_addresses = MAC_ADDRESS_PLAIN_PATTERN.findall(full_text)
-        if found_mac_addresses:
-            result[MAC_ADDRESS_KEY] = found_mac_addresses[0]
-        else:
-            LOGGER.error("No MAC address found on Profile > Network page")
-
-        # return the scraped data
-        LOGGER.debug("Extracted data from Profile > Network page: %s", result)
         return result
 
     async def _api_wrapper(

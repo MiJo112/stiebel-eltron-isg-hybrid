@@ -61,7 +61,11 @@ but this installation hardly uses) are created disabled and can be enabled in
 Home Assistant when needed. The error state is always enabled, and values the
 web pages show in another form count as shown: the energy counters (web total)
 and, with a single heat pump, the system values that replace heat pump 1.
-"NHZ stages running" always starts enabled. High pressure, low pressure and hot
+"NHZ stages running" and "summer mode" always start enabled. Cooling states
+(cooling mode, cooling circuit setpoint) start enabled only on a plant that has a
+cooling setpoint (area, fan coil or cooling circuit), and the hot water energy
+counters only on a plant with a hot water setpoint; elsewhere they would only
+ever show off or zero. High pressure, low pressure and hot
 gas temperature start enabled when their register holds a plausible value
 (0.5–60 bar, −30–150 °C), even where the web pages do not show them. On the first
 start the integration waits for the first answer of the web interface to make

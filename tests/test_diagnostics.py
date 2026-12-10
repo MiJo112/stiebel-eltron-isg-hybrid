@@ -48,6 +48,7 @@ async def test_diagnostics_redact_host_and_preserve_useful_data(
     )
     mock_config_entry.runtime_data = modbus_runtime(
         model=ControllerModel.WPM_3,
+        last_update_success=True,
         get_raw_data=lambda: {
             "system_values": {"outside_temperature": "12.5 °C"},
             "energy_data": {"produced_heating_total": "12345 kWh"},
@@ -74,7 +75,7 @@ async def test_diagnostics_redact_host_and_preserve_useful_data(
         "model": "WPM_3",
         "model_id": 390,
         "family": "wpm",
-        "last_update_success": None,
+        "last_update_success": True,
         "data": {
             "system_values": {"outside_temperature": "12.5 °C"},
             "energy_data": {"produced_heating_total": "12345 kWh"},
@@ -118,6 +119,7 @@ async def test_diagnostics_with_real_library_components(
     coordinator = StiebelEltronDataCoordinator.__new__(StiebelEltronDataCoordinator)
     coordinator._api = api
     coordinator._model = model
+    coordinator.last_update_success = True
     entry = MockConfigEntry(
         domain=DOMAIN, data={CONF_HOST: "private.example", CONF_PORT: 502}
     )

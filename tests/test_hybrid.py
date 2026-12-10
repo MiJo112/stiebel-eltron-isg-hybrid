@@ -18,7 +18,6 @@ from custom_components.stiebel_eltron_isg.const import (
     CONF_USE_MODBUS,
     DOMAIN,
 )
-from custom_components.stiebel_eltron_isg.coordinator import is_unavailable_marker
 from custom_components.stiebel_eltron_isg.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -27,6 +26,7 @@ from custom_components.stiebel_eltron_isg.value_sources import (
     WPM_PAIRS,
     modbus_pair,
 )
+from custom_components.stiebel_eltron_isg.values import is_unavailable_marker
 
 ENTRY_ID = "stiebel_eltron_hybrid"
 # A web value Modbus also reads, and one only the web interface shows.
@@ -40,12 +40,12 @@ def mock_web_client() -> Generator[MagicMock]:
     """Answer every web interface read with ``WEB_DATA``."""
     with (
         patch(
-            "custom_components.stiebel_eltron_isg.http.scrapper."
+            "custom_components.stiebel_eltron_isg.http.scraper."
             "StiebelEltronScrapingClient.async_fetch_all",
             new=AsyncMock(return_value=WEB_DATA),
         ) as fetch_all,
         patch(
-            "custom_components.stiebel_eltron_isg.http.scrapper."
+            "custom_components.stiebel_eltron_isg.http.scraper."
             "StiebelEltronScrapingClient.versions",
             return_value={},
         ),
@@ -253,7 +253,7 @@ async def test_day_counters_show_the_web_value(hass: HomeAssistant) -> None:
         suggested_object_id="produced_heating_today",
     )
     with patch(
-        "custom_components.stiebel_eltron_isg.http.scrapper."
+        "custom_components.stiebel_eltron_isg.http.scraper."
         "StiebelEltronScrapingClient.async_fetch_all",
         new=AsyncMock(return_value={**WEB_DATA, "heating_energy": 11.174}),
     ):
@@ -406,7 +406,7 @@ async def test_sg_ready_switch_falls_back_to_the_web_state(
     entry = _entry(use_modbus=True, use_http=True)
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.stiebel_eltron_isg.http.scrapper."
+        "custom_components.stiebel_eltron_isg.http.scraper."
         "StiebelEltronScrapingClient.async_fetch_all",
         new=AsyncMock(return_value={**WEB_DATA, "sg_ready_input_2": True}),
     ):
@@ -561,3 +561,55 @@ def test_refrigerant_values_are_enabled_when_plausible(
     description = MagicMock(key="high_pressure")
     assert _is_plausible(coordinator, description) is enabled
     assert not _is_plausible(coordinator, MagicMock(key="outdoor_temperature"))
+
+
+@pytest.mark.parametrize(
+    ("parameters", "can_cool", "has_dhw"),
+    [
+        (
+            {"set_flow_temperature_area": 15.0, "comfort_temperature_dhw": 46.0},
+            True,
+            True,
+        ),
+        (
+            {"set_flow_temperature_area": None, "comfort_temperature_dhw": None},
+            False,
+            False,
+        ),
+    ],
+)
+async def test_functions_are_read_from_the_setpoints(
+    hass: HomeAssistant,
+    mock_wpm_api: MagicMock,
+    parameters: dict[str, float | None],
+    can_cool: bool,
+    has_dhw: bool,
+) -> None:
+    """Cooling and hot water entities start disabled on plants without them."""
+    for field in (
+        "set_room_temperature_area",
+        "set_room_temperature_fan",
+        "set_flow_temperature_fan",
+        "set_temperature_cc_1_hk_1",
+        "eco_temperature_dhw",
+    ):
+        setattr(mock_wpm_api.system_parameters, field, None)
+    for field, value in parameters.items():
+        setattr(mock_wpm_api.system_parameters, field, value)
+    mock_wpm_api.system_state.operating_status = 0
+    entry = _entry(use_modbus=True, use_http=False)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    coordinator = entry.runtime_data.modbus
+    assert coordinator.can_cool is can_cool
+    assert coordinator.has_dhw is has_dhw
+    registry = er.async_get(hass)
+    for domain, key, enabled in (
+        ("binary_sensor", "is_cooling", can_cool),
+        ("binary_sensor", "is_summer_mode", True),
+    ):
+        entity_id = registry.async_get_entity_id(domain, DOMAIN, f"{ENTRY_ID}_{key}")
+        assert entity_id is not None, key
+        assert (registry.async_get(entity_id).disabled_by is None) is enabled, key

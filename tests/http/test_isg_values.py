@@ -21,7 +21,7 @@ from custom_components.stiebel_eltron_isg.http.isg_values import (
     parse_number,
     parse_tables,
 )
-from custom_components.stiebel_eltron_isg.http.scrapper import (
+from custom_components.stiebel_eltron_isg.http.scraper import (
     StiebelEltronScrapingClient,
     StiebelEltronScrapingClientCommunicationError,
 )
@@ -302,27 +302,6 @@ class LanguageFallbackTests(TestCase):
         self.assertIsNone(detect_language("<html><body></body></html>"))
 
 
-class MacAddressTests(TestCase):
-    """The hidden session token of ISG connect must not become the MAC."""
-
-    def test_session_token_is_ignored(self) -> None:
-        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
-        html = (
-            '<html><body><div class="sessionToken" id="sessionToken" '
-            'style="display:none">6b1697b44a53deadbeef</div>'
-            "<table><tr><td>MAC-address</td><td>00:1A:2B:3C:4D:5E</td></tr>"
-            "</table></body></html>"
-        )
-        result = client._extract_profile_network(html)
-        self.assertEqual(result["mac_address"], "00:1A:2B:3C:4D:5E")
-
-    def test_plain_mac_next_to_label(self) -> None:
-        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
-        html = "<html><body><p>MAC Adresse: 001a2b3c4d5e</p></body></html>"
-        result = client._extract_profile_network(html)
-        self.assertEqual(result["mac_address"], "001a2b3c4d5e")
-
-
 class OriginalSensorTranslationTests(TestCase):
     """All entities, also the original ones, have translated names."""
 
@@ -456,7 +435,7 @@ class LoginTests(TestCase):
         self.assertEqual(len(client.posts), 1)
 
     def test_wrong_password(self) -> None:
-        from custom_components.stiebel_eltron_isg.http.scrapper import (  # noqa: PLC0415
+        from custom_components.stiebel_eltron_isg.http.scraper import (  # noqa: PLC0415
             StiebelEltronScrapingClientAuthenticationError,
         )
 
@@ -467,7 +446,7 @@ class LoginTests(TestCase):
             asyncio.run(client.async_fetch_all())
 
     def test_no_credentials(self) -> None:
-        from custom_components.stiebel_eltron_isg.http.scrapper import (  # noqa: PLC0415
+        from custom_components.stiebel_eltron_isg.http.scraper import (  # noqa: PLC0415
             StiebelEltronScrapingClientAuthenticationError,
         )
 

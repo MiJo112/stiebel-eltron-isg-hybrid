@@ -126,6 +126,7 @@ def _make_wpm_climate(operating_mode: int | None) -> StiebelEltronWPMClimateEnti
 async def test_setup_uses_wpm_3i_descriptions() -> None:
     """WPM 3i receives its narrower climate description set."""
     entry = SimpleNamespace(
+        data={},
         runtime_data=modbus_runtime(
             model=ControllerModel.WPM_3i,
             family=CONTROLLER_FAMILIES[ControllerModel.WPM_3i],

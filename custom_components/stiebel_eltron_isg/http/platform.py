@@ -24,7 +24,7 @@ from ..const import ATTR_MANUFACTURER, DOMAIN
 from ..entity import build_unique_id
 from ..value_sources import ValuePair, modbus_pair
 from .const import CREATE_KEYS_KEY, HW_VERSION_KEY, SW_VERSION_KEY
-from .coordinator import StiebelEltronHttpCoordinator
+from .coordinator import HttpRuntime, StiebelEltronHttpCoordinator
 from .isg_values import BINARY_SENSOR_DESCRIPTIONS, SENSOR_DESCRIPTIONS
 
 if TYPE_CHECKING:
@@ -138,17 +138,8 @@ class StiebelEltronHttpBinarySensor(StiebelEltronHttpEntity, BinarySensorEntity)
         self._attr_is_on = self.value_from_coordinator
 
 
-def _async_add_seen(  # noqa: C901, PLR0913, PLR0915
-    hass: HomeAssistant,
-    entry: StiebelEltronConfigEntry,
-    async_add_entities: AddEntitiesCallback,
-    descriptions: Iterable[EntityDescription],
-    factory: Callable[..., StiebelEltronHttpEntity],
-    *,
-    is_seen: Callable[[Any], bool] = lambda value: value is not None,
-    always_seen: Callable[[Any, dict[str, Any]], bool] = lambda *_: False,
-) -> None:
-    """Add an entity once its value has been seen.
+class _SeenAdder:
+    """Add the web entities of one platform once their value has been seen.
 
     What an ISG shows depends on model, controller and operating state, so an
     entity is created once its value was seen now, in an earlier run (it is in
@@ -159,30 +150,59 @@ def _async_add_seen(  # noqa: C901, PLR0913, PLR0915
     is only known once the Modbus entities have been added, so these values
     are decided from the first web update after setup on.
     """
-    if (http := entry.runtime_data.http) is None:
-        return
-    coordinator = http.coordinator
-    registry = er.async_get(hass)
-    known = {
-        entity.unique_id
-        for entity in er.async_entries_for_config_entry(registry, entry.entry_id)
-    }
-    family = modbus_family(entry)
-    pending = {description.key: description for description in descriptions}
 
-    def _modbus_serves(key: str) -> bool:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: StiebelEltronConfigEntry,
+        http: HttpRuntime,
+        async_add_entities: AddEntitiesCallback,
+        factory: Callable[..., StiebelEltronHttpEntity],
+    ) -> None:
+        self._hass = hass
+        self._entry = entry
+        self._coordinator = http.coordinator
+        self._async_add_entities = async_add_entities
+        self._factory = factory
+        self._registry = er.async_get(hass)
+        self._known = {
+            entity.unique_id
+            for entity in er.async_entries_for_config_entry(
+                self._registry, entry.entry_id
+            )
+        }
+        self._family = modbus_family(entry)
+        self._pending: dict[str, EntityDescription] = {}
+        # Paired values added as web stand-ins; checked again on every update,
+        # as the Modbus side may only start serving them later (a switch that
+        # shows the web state, a register that fills after a restart of the
+        # controller).
+        self._stand_ins: dict[str, EntityDescription] = {}
+        self.is_seen: Callable[[Any], bool] = lambda value: value is not None
+        self.always_seen: Callable[[Any, dict[str, Any]], bool] = lambda *_: False
+
+    def start(self, descriptions: Iterable[EntityDescription]) -> None:
+        """Add what is seen now and follow the web interface for the rest."""
+        self._pending = {description.key: description for description in descriptions}
+        self._async_add(initial=True)
+        self._entry.async_on_unload(
+            self._coordinator.async_add_listener(self._async_add)
+        )
+
+    def _modbus_serves(self, key: str) -> bool:
         """Return True if the paired Modbus entity exists and has a value."""
-        if (pair := modbus_pair(key, family)) is None:
+        if (pair := modbus_pair(key, self._family)) is None:
             return False
-        modbus = entry.runtime_data.modbus
-        if modbus is None:
+        if (modbus := self._entry.runtime_data.modbus) is None:
             return False
         if not modbus.last_update_success:
             # A Modbus outage says nothing about what the controller serves:
             # decide on a later update instead of adding a duplicate for good.
             return True
-        for modbus_key, entity_id in paired_modbus_entities(hass, entry, pair):
-            registry_entry = registry.async_get(entity_id)
+        for modbus_key, entity_id in paired_modbus_entities(
+            self._hass, self._entry, pair
+        ):
+            registry_entry = self._registry.async_get(entity_id)
             if registry_entry is not None and registry_entry.disabled_by:
                 # A disabled entity has no state. If its register holds a
                 # value, the entity was turned off on purpose: no web stand-in
@@ -191,64 +211,68 @@ def _async_add_seen(  # noqa: C901, PLR0913, PLR0915
                 if modbus.key_has_value(modbus_key):
                     return True
                 continue
-            state = hass.states.get(entity_id)
+            state = self._hass.states.get(entity_id)
             if state is not None and state.state not in UNSERVED_STATES:
                 return True
         return False
 
     @callback
-    def _async_remove_duplicate(unique_id: str) -> None:
+    def _async_remove_duplicate(self, unique_id: str) -> None:
         for domain in ("sensor", "binary_sensor"):
-            if entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id):
-                registry.async_remove(entity_id)
-        known.discard(unique_id)
-
-    # Paired values added as web stand-ins; checked again on every update, as
-    # the Modbus side may only start serving them later (a switch that shows
-    # the web state, a register that fills after a restart of the controller).
-    stand_ins: dict[str, EntityDescription] = {}
-
-    @callback
-    def _async_recheck_stand_ins() -> None:
-        for key, description in list(stand_ins.items()):
-            if _modbus_serves(key):
-                _async_remove_duplicate(http_unique_id(entry.entry_id, key))
-                del stand_ins[key]
-                pending[key] = description
-
-    @callback
-    def _async_add(*, initial: bool = False) -> None:
-        data = coordinator.data or {}
-        new_entities = []
-        if not initial:
-            _async_recheck_stand_ins()
-        for key, description in list(pending.items()):
-            unique_id = http_unique_id(entry.entry_id, key)
-            if modbus_pair(key, family) is not None:
-                if initial:
-                    continue
-                if _modbus_serves(key):
-                    if unique_id in known:
-                        # A web stand-in from an earlier release or a wrong
-                        # pair: Modbus reads the value, drop the duplicate.
-                        _async_remove_duplicate(unique_id)
-                        del pending[key]
-                    continue
-            value = data.get(key)
-            if (
-                is_seen(value)
-                or (value is not None and always_seen(description, data))
-                or unique_id in known
+            if entity_id := self._registry.async_get_entity_id(
+                domain, DOMAIN, unique_id
             ):
-                del pending[key]
-                if modbus_pair(key, family) is not None:
-                    stand_ins[key] = description
-                new_entities.append(factory(coordinator, entry, description))
-        if new_entities:
-            async_add_entities(new_entities)
+                self._registry.async_remove(entity_id)
+        self._known.discard(unique_id)
 
-    _async_add(initial=True)
-    entry.async_on_unload(coordinator.async_add_listener(_async_add))
+    @callback
+    def _async_recheck_stand_ins(self) -> None:
+        for key, description in list(self._stand_ins.items()):
+            if self._modbus_serves(key):
+                self._async_remove_duplicate(http_unique_id(self._entry.entry_id, key))
+                del self._stand_ins[key]
+                self._pending[key] = description
+
+    def _left_to_modbus(self, key: str, unique_id: str, *, initial: bool) -> bool:
+        """Return True if Modbus reads the value, or may once it is known."""
+        if modbus_pair(key, self._family) is None:
+            return False
+        if initial:
+            return True
+        if not self._modbus_serves(key):
+            return False
+        if unique_id in self._known:
+            # A web stand-in from an earlier release or a wrong pair: Modbus
+            # reads the value, drop the duplicate.
+            self._async_remove_duplicate(unique_id)
+            del self._pending[key]
+        return True
+
+    @callback
+    def _async_add(self, *, initial: bool = False) -> None:
+        data = self._coordinator.data or {}
+        if not initial:
+            self._async_recheck_stand_ins()
+        new_entities = []
+        for key, description in list(self._pending.items()):
+            unique_id = http_unique_id(self._entry.entry_id, key)
+            if self._left_to_modbus(key, unique_id, initial=initial):
+                continue
+            value = data.get(key)
+            if not (
+                self.is_seen(value)
+                or (value is not None and self.always_seen(description, data))
+                or unique_id in self._known
+            ):
+                continue
+            del self._pending[key]
+            if modbus_pair(key, self._family) is not None:
+                self._stand_ins[key] = description
+            new_entities.append(
+                self._factory(self._coordinator, self._entry, description)
+            )
+        if new_entities:
+            self._async_add_entities(new_entities)
 
 
 @callback
@@ -258,9 +282,10 @@ def async_add_http_sensors(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Add the sensors of the web interface."""
-    _async_add_seen(
-        hass, entry, async_add_entities, SENSOR_DESCRIPTIONS, StiebelEltronHttpSensor
-    )
+    if (http := entry.runtime_data.http) is not None:
+        _SeenAdder(
+            hass, entry, http, async_add_entities, StiebelEltronHttpSensor
+        ).start(SENSOR_DESCRIPTIONS)
 
 
 @callback
@@ -270,17 +295,15 @@ def async_add_http_binary_sensors(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Add the status items of the web interface."""
-    _async_add_seen(
-        hass,
-        entry,
-        async_add_entities,
-        BINARY_SENSOR_DESCRIPTIONS,
-        StiebelEltronHttpBinarySensor,
-        # status pages list "on" items only: an item that was never on (e.g.
-        # defrost on a brine heat pump) may not exist on this model at all
-        is_seen=lambda value: value is True,
-        always_seen=lambda description, data: (
-            description.always_create
-            or description.key in data.get(CREATE_KEYS_KEY, ())
-        ),
+    if (http := entry.runtime_data.http) is None:
+        return
+    adder = _SeenAdder(
+        hass, entry, http, async_add_entities, StiebelEltronHttpBinarySensor
     )
+    # status pages list "on" items only: an item that was never on (e.g.
+    # defrost on a brine heat pump) may not exist on this model at all
+    adder.is_seen = lambda value: value is True
+    adder.always_seen = lambda description, data: (
+        description.always_create or description.key in data.get(CREATE_KEYS_KEY, ())
+    )
+    adder.start(BINARY_SENSOR_DESCRIPTIONS)

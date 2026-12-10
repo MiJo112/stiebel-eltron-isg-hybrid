@@ -32,7 +32,7 @@ from pystiebeleltron import (
 from .const import CONF_USE_HTTP, CONF_USE_MODBUS, DEFAULT_PORT, DOMAIN, UNIT_ID
 from .coordinator import CONTROLLER_FAMILIES
 from .http.coordinator import create_scraping_client
-from .http.scrapper import (
+from .http.scraper import (
     StiebelEltronScrapingClientAuthenticationError,
     StiebelEltronScrapingClientCommunicationError,
     StiebelEltronScrapingClientError,

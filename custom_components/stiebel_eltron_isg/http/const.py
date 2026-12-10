@@ -18,7 +18,6 @@ INFO_HEATPUMP_PATH = "/?s=1,1"
 DIAGNOSIS_SYSTEM_STATUS_PATH = "/?s=2,0"
 DIAGNOSIS_HEAT_PUMP_STATUS_PATH = "/?s=2,2"
 DIAGNOSIS_ANALYSIS_PATH = "/?s=2,4"
-PROFILE_NETWORK_PATH = "/?s=5,0"
 
 # Sensor keys
 ROOM_TEMPERATURE_KEY = "room_temperature"
@@ -42,6 +41,7 @@ BOOSTER_HEATER_2_STATUS_KEY = "booster_heater_2_status"
 DEFROST_STATUS_KEY = "defrost_status"
 
 # Other keys
+# never read, but redacted from diagnostics should a page carry it
 MAC_ADDRESS_KEY = "mac_address"
 SW_VERSION_KEY = "sw_version"  # ISG software
 # status items to create before they were on (see isg_values.extract_values)

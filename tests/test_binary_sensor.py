@@ -43,7 +43,8 @@ async def test_circulation_pump_is_only_added_for_supported_models(
 ) -> None:
     """Only controllers exposing the register get the status entity."""
     entry = SimpleNamespace(
-        runtime_data=modbus_runtime(model=model, family=CONTROLLER_FAMILIES[model])
+        data={},
+        runtime_data=modbus_runtime(model=model, family=CONTROLLER_FAMILIES[model]),
     )
     async_add_entities = MagicMock()
 
