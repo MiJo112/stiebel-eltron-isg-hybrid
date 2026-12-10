@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -20,13 +21,19 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from ..const import ATTR_MANUFACTURER, DOMAIN
-from ..value_sources import Source, source_of
+from ..entity import build_unique_id
+from ..value_sources import Source, modbus_pair, source_of
 from .const import CREATE_KEYS_KEY, HW_VERSION_KEY, SW_VERSION_KEY
 from .coordinator import StiebelEltronHttpCoordinator
 from .isg_values import BINARY_SENSOR_DESCRIPTIONS, SENSOR_DESCRIPTIONS
 
 if TYPE_CHECKING:
     from ..coordinator import StiebelEltronConfigEntry
+
+# Platforms a paired Modbus value can live on.
+MODBUS_PAIR_DOMAINS = ("sensor", "binary_sensor", "switch")
+# States of a Modbus entity that does not get its value from this controller.
+UNSERVED_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 
 # a drop of a total_increasing value by less than this is noise, not a reset
 COUNTER_JITTER = 0.9
@@ -121,7 +128,7 @@ class StiebelEltronHttpBinarySensor(StiebelEltronHttpEntity, BinarySensorEntity)
         self._attr_is_on = self.value_from_coordinator
 
 
-def _async_add_seen(  # noqa: PLR0913
+def _async_add_seen(  # noqa: C901, PLR0913
     hass: HomeAssistant,
     entry: StiebelEltronConfigEntry,
     async_add_entities: AddEntitiesCallback,
@@ -136,6 +143,11 @@ def _async_add_seen(  # noqa: PLR0913
     What an ISG shows depends on model, controller and operating state, so an
     entity is created once its value was seen now, in an earlier run (it is in
     the entity registry) or later on.
+
+    A value Modbus also reads is left to Modbus, unless this controller does
+    not serve it there: the Modbus entity does not exist or has no value. That
+    is only known once the Modbus entities have been added, so these values
+    are decided from the first web update after setup on.
     """
     if (http := entry.runtime_data.http) is None:
         return
@@ -145,29 +157,51 @@ def _async_add_seen(  # noqa: PLR0913
         entity.unique_id
         for entity in er.async_entries_for_config_entry(registry, entry.entry_id)
     }
-    pending = {
-        description.key: description
-        for description in descriptions
-        if value_source(entry, description.key) is Source.HTTP
-    }
+    family = modbus_family(entry)
+    pending = {description.key: description for description in descriptions}
+
+    def _modbus_serves(key: str) -> bool:
+        """Return True if the paired Modbus entity exists and has a value."""
+        if (pair := modbus_pair(key, family)) is None:
+            return False
+        modbus = entry.runtime_data.modbus
+        if modbus is None:
+            return False
+        if not modbus.last_update_success:
+            # A Modbus outage says nothing about what the controller serves:
+            # decide on a later update instead of adding a duplicate for good.
+            return True
+        unique_id = build_unique_id(entry, pair.modbus_key)
+        for domain in MODBUS_PAIR_DOMAINS:
+            if entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id):
+                state = hass.states.get(entity_id)
+                return state is not None and state.state not in UNSERVED_STATES
+        return False
 
     @callback
-    def _async_add() -> None:
+    def _async_add(*, initial: bool = False) -> None:
         data = coordinator.data or {}
         new_entities = []
         for key, description in list(pending.items()):
+            unique_id = http_unique_id(entry.entry_id, key)
+            if (
+                unique_id not in known
+                and modbus_pair(key, family) is not None
+                and (initial or _modbus_serves(key))
+            ):
+                continue
             value = data.get(key)
             if (
                 is_seen(value)
                 or (value is not None and always_seen(description, data))
-                or http_unique_id(entry.entry_id, key) in known
+                or unique_id in known
             ):
                 del pending[key]
                 new_entities.append(factory(coordinator, entry, description))
         if new_entities:
             async_add_entities(new_entities)
 
-    _async_add()
+    _async_add(initial=True)
     entry.async_on_unload(coordinator.async_add_listener(_async_add))
 
 

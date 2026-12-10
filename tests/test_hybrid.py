@@ -202,3 +202,24 @@ async def test_config_flow_reports_wrong_web_login(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "invalid_auth"}
+
+
+async def test_web_value_stands_in_where_modbus_has_none(
+    hass: HomeAssistant, mock_wpm_api: MagicMock
+) -> None:
+    """A paired value this controller does not serve over Modbus comes from the web."""
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _platform_of(hass, f"http_{SHARED_KEY}") is None
+
+    # The Modbus entity exists but holds no value on this controller.
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{ENTRY_ID}_outdoor_temperature"
+    )
+    hass.states.async_set(entity_id, "unavailable")
+    await entry.runtime_data.http.coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert _platform_of(hass, f"http_{SHARED_KEY}") == "sensor"
