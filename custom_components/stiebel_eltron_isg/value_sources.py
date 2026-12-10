@@ -1,0 +1,148 @@
+"""Which interface delivers which value: Modbus first, the ISG web interface second.
+
+Every value the web interface (HTTP) shows is listed here under its HTTP key.
+If a Modbus entity of the WPM family reads the same quantity, its key is
+given: with Modbus available, that Modbus entity provides the value and no
+HTTP entity is created for it. Without Modbus (old ISGs, Modbus switched off),
+the HTTP entity is created instead.
+
+The pairs were matched by register and page names and must be confirmed on
+real installations before release: a pair is only trusted once both sides
+showed the same value (``confirmed=True``).
+
+Values only Modbus provides (setpoints, operating mode, SG Ready switches,
+heat pumps 2-6, heating circuits 2-5, ...) are not listed: they are never read
+over HTTP. Control is Modbus only.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class Source(StrEnum):
+    """The interface a value was read from, as shown in the diagnostics."""
+
+    MODBUS = "modbus"
+    HTTP = "http"
+
+
+@dataclass(frozen=True)
+class ValuePair:
+    """A quantity both interfaces read."""
+
+    modbus_key: str
+    # The two sides were seen with the same value on a real installation.
+    confirmed: bool = False
+    note: str = ""
+
+
+# HTTP key -> Modbus entity of the WPM / WPM 3i families reading the same value.
+# HTTP keys missing here have no Modbus counterpart and always come from HTTP.
+WPM_PAIRS: dict[str, ValuePair] = {
+    # --- system values ---------------------------------------------------
+    "room_temperature": ValuePair("actual_room_temperature_hk1"),
+    "room_relative_humidity": ValuePair("actual_humidity_hk1"),
+    "target_room_temperature": ValuePair("target_room_temperature_hk1"),
+    "dew_point_temperature": ValuePair("dew_point_temperature_hk1"),
+    "outside_temperature": ValuePair("outdoor_temperature"),
+    "dhw_temperature": ValuePair("actual_temperature_water"),
+    "target_dhw_temperature": ValuePair("target_temperature_water"),
+    "flow_temperature": ValuePair("flow_temperature"),
+    "target_flow_temperature": ValuePair(
+        "target_temperature_hk1",
+        note="HTTP 'Soll Vorlauftemperatur' may be the system setpoint, not HK1",
+    ),
+    "hp_flow_temperature_actual": ValuePair("flow_temperature_wp"),
+    "booster_flow_temperature_actual": ValuePair("flow_temperature_nhz"),
+    "return_temperature_actual": ValuePair("return_temperature"),
+    "buffer_temperature": ValuePair("actual_temperature_buffer"),
+    "target_buffer_temperature": ValuePair("target_temperature_buffer"),
+    "heating_pressure": ValuePair("heater_pressure"),
+    "heating_volume_flow": ValuePair("volume_stream"),
+    "source_temperature": ValuePair("source_temperature"),
+    "source_pressure": ValuePair("source_pressure"),
+    # --- heat pump 1 process data ----------------------------------------
+    "hp_flow_temperature": ValuePair("flow_temperature_wp1"),
+    "hp_return_temperature": ValuePair("return_temperature_wp1"),
+    "hot_gas_temperature": ValuePair("hot_gas_temperature_wp1"),
+    "low_pressure": ValuePair("low_pressure_wp1"),
+    "high_pressure": ValuePair("high_pressure_wp1"),
+    "hp_volume_flow": ValuePair("volume_stream_wp1"),
+    "inverter_power": ValuePair(
+        "current_power_consumption", note="Modbus: inverter_power_iws_1"
+    ),
+    # --- amount of heat / power consumption (day and total) --------------
+    "heating_energy": ValuePair("produced_heating_today"),
+    "total_heating_energy": ValuePair("produced_heating_total"),
+    "dhw_heating_energy": ValuePair("produced_water_heating_today"),
+    "total_dhw_heating_energy": ValuePair("produced_water_heating_total"),
+    "total_booster_heating_energy": ValuePair(
+        "produced_electrical_booster_heating_total"
+    ),
+    "total_booster_dhw_energy": ValuePair(
+        "produced_electrical_booster_water_heating_total"
+    ),
+    "power_consumption": ValuePair("consumed_heating_today"),
+    "power_consumption_dhw": ValuePair("consumed_water_heating_today"),
+    "total_power_consumption": ValuePair("consumed_heating_total"),
+    "total_power_consumption_dhw": ValuePair("consumed_water_heating_total"),
+    # --- runtimes ---------------------------------------------------------
+    "runtime_heating": ValuePair("compressor_heating"),
+    "runtime_dhw": ValuePair("compressor_heating_water"),
+    "runtime_passive_cooling": ValuePair(
+        "cooling_runtime", note="Modbus 'VD KÜHLEN', passive on brine systems"
+    ),
+    # --- energy balance (rolling windows) ---------------------------------
+    "heat_heating_24h": ValuePair("produced_heating_last_24h"),
+    "heat_heating_12m": ValuePair("produced_heating_12m"),
+    "heat_heating_prev_12m": ValuePair("produced_heating_prev_12m"),
+    "heat_dhw_24h": ValuePair("produced_water_heating_last_24h"),
+    "heat_dhw_12m": ValuePair("produced_water_heating_12m"),
+    "heat_dhw_prev_12m": ValuePair("produced_water_heating_prev_12m"),
+    "consumption_heating_24h": ValuePair("consumed_heating_last_24h"),
+    "consumption_heating_12m": ValuePair("consumed_heating_12m"),
+    "consumption_heating_prev_12m": ValuePair("consumed_heating_prev_12m"),
+    "consumption_dhw_24h": ValuePair("consumed_water_heating_last_24h"),
+    "consumption_dhw_12m": ValuePair("consumed_water_heating_12m"),
+    "consumption_dhw_prev_12m": ValuePair("consumed_water_heating_prev_12m"),
+    "efficiency_heating_24h": ValuePair("efficiency_heating_1_24_h"),
+    "efficiency_heating_12m": ValuePair("efficiency_heating_1_12_m"),
+    "efficiency_heating_prev_12m": ValuePair("efficiency_heating_13_24_m"),
+    "efficiency_dhw_24h": ValuePair("efficiency_dhw_1_24_h"),
+    "efficiency_dhw_12m": ValuePair("efficiency_dhw_1_12_m"),
+    "efficiency_dhw_prev_12m": ValuePair("efficiency_dhw_13_24_m"),
+    # --- status (binary sensors) ------------------------------------------
+    "compressor_status": ValuePair("compressor_on"),
+    "defrost_status": ValuePair("evaporator_defrost"),
+    "heating_mode": ValuePair("is_heating"),
+    "dhw_mode": ValuePair("is_heating_water"),
+    "heating_circuit_1_pump": ValuePair("heating_circuit_1_pump"),
+    "buffer_charging_pump_1": ValuePair("buffer_1_charging_pump"),
+    "dhw_charging_pump": ValuePair("dhw_charging_pump"),
+    "source_pump": ValuePair("source_pump"),
+    "booster_heater_1_status": ValuePair("emergency_heating_1"),
+    "booster_heater_2_status": ValuePair("emergency_heating_2"),
+    "fault": ValuePair("error_status"),
+    # --- energy management --------------------------------------------------
+    "sg_ready_state": ValuePair("sg_ready_state"),
+    "sg_ready_input_1": ValuePair(
+        "sg_ready_input_1", note="Modbus: a switch, HTTP: a binary sensor"
+    ),
+    "sg_ready_input_2": ValuePair(
+        "sg_ready_input_2", note="Modbus: a switch, HTTP: a binary sensor"
+    ),
+}
+
+
+def source_of(http_key: str, *, modbus_available: bool) -> Source:
+    """Return which interface provides the value of an HTTP key."""
+    if modbus_available and http_key in WPM_PAIRS:
+        return Source.MODBUS
+    return Source.HTTP
+
+
+def http_only_keys(http_keys: list[str]) -> list[str]:
+    """Return the HTTP keys that have no Modbus counterpart."""
+    return [key for key in http_keys if key not in WPM_PAIRS]

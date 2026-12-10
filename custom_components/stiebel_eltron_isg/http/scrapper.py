@@ -1,0 +1,360 @@
+"""Stiebel Eltron ISG scraping client."""
+
+from __future__ import annotations
+
+import asyncio
+import re
+import socket
+import time
+from typing import Any
+
+import aiohttp
+import bs4
+
+from .const import (
+    EXPECTED_HTML_TITLE,
+    EXPECTED_TECALOR_HTML_TITLE,
+    HTTP_CONNECTION_TIMEOUT,
+    HW_VERSION_KEY,
+    INFO_SYSTEM_PATH,
+    LOGGER,
+    MAC_ADDRESS_KEY,
+    PROFILE_NETWORK_PATH,
+    SW_VERSION_KEY,
+)
+from .isg_values import (
+    DEFAULT_PAGES,
+    PAGE_DIAGNOSIS_SYSTEM,
+    PAGE_INFO_HEATPUMP,
+    PAGE_INFO_SYSTEM,
+    PAGE_MESSAGES,
+    SLOW_PAGES,
+    PageTables,
+    detect_language,
+    discover_pages,
+    extract_hardware_version,
+    extract_values,
+    extract_version,
+    parse_message_list,
+    parse_tables,
+)
+
+# pages that change slowly (versions, energy balance, message list) are read
+# this often instead of on every update
+SLOW_PAGE_INTERVAL = 600  # seconds
+
+
+class StiebelEltronScrapingClientError(Exception):
+    """Exception to indicate a general scraping error."""
+
+
+class StiebelEltronScrapingClientCommunicationError(
+    StiebelEltronScrapingClientError,
+):
+    """Exception to indicate a communication error."""
+
+
+class StiebelEltronScrapingClientAuthenticationError(
+    StiebelEltronScrapingClientError,
+):
+    """Exception to indicate an authentication error."""
+
+
+def _verify_response_or_raise(response: aiohttp.ClientResponse) -> None:
+    """Verify that the response is valid."""
+    if response.status in (401, 403):
+        msg = "Invalid credentials"
+        raise StiebelEltronScrapingClientAuthenticationError(
+            msg,
+        )
+    response.raise_for_status()
+
+
+MAC_ADDRESS_PATTERN = re.compile(r"\b[0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5}\b")
+MAC_ADDRESS_PLAIN_PATTERN = re.compile(r"(?i)MAC.{0,40}?\b([0-9a-f]{12})\b")
+# The ISG answers every page with this login form while not logged in
+LOGIN_FORM_PATTERN = re.compile(
+    r'id="loginscreen"|<input[^>]+name="pass"', re.IGNORECASE
+)
+
+
+def is_login_page(page_content: str) -> bool:
+    """Return True if the ISG asks for a login instead of showing the page."""
+    return bool(LOGIN_FORM_PATTERN.search(page_content))
+
+
+class StiebelEltronScrapingClient:
+    """Scrape data from the Stiebel Eltron ISG web portal."""
+
+    def __init__(
+        self,
+        host: str,
+        session: aiohttp.ClientSession,
+        username: str | None = None,
+        password: str | None = None,
+    ) -> None:
+        """
+        Stiebel Eltron scraping client.
+
+        If the ISG is protected by a login, the session must keep cookies of
+        IP hosts (``aiohttp.CookieJar(unsafe=True)``): the login is a PHP
+        session cookie.
+        """
+        self._host = host
+        self._session = session
+        self._username = username
+        self._password = password
+        self._pages: dict[str, str] | None = None
+        # None: menu not read yet, False: read while incomplete (booting ISG)
+        self._pages_complete: bool | None = None
+        self._slow_tables: dict[str, PageTables] = {}
+        self._slow_read_at: float | None = None
+        # kept for diagnostics
+        self.language: str | None = None
+        self.last_tables: dict[str, PageTables] = {}
+
+    @property
+    def pages(self) -> dict[str, str] | None:
+        """Return the page ids in use (after the first fetch)."""
+        return self._pages
+
+    async def async_test_connect(self) -> str:
+        """Test that the host is an ISG; return the start page."""
+        response = await self._get("/")
+        self._check_title(response)
+        LOGGER.debug(
+            "Connection test to %s successful, found language '%s'",
+            self._host,
+            self._language_of(response),
+        )
+        return response
+
+    async def async_get_mac_address(self) -> dict[str, Any]:
+        """Retrieve the MAC address from the Profile > Network page."""
+        return self._extract_profile_network(await self._get(PROFILE_NETWORK_PATH))
+
+    async def async_discover_pages(self) -> dict[str, str]:
+        """
+        Read the navigation menu to find the page ids of this controller.
+
+        Menu ids differ between controller generations (WPM4 vs. WPM 3i), see
+        :func:`discover_pages`. Falls back to the WPM4 defaults on errors.
+        While the ISG or the heat pump manager is still booting the menu can be
+        incomplete; the menu is then read again on the next update.
+        """
+        try:
+            pages = discover_pages(await self._get(INFO_SYSTEM_PATH))
+        except StiebelEltronScrapingClientAuthenticationError:
+            raise
+        except StiebelEltronScrapingClientError as exception:
+            LOGGER.debug(
+                "Could not read ISG menu, using default page ids: %s", exception
+            )
+            pages = {}
+
+        self._pages_complete = PAGE_INFO_HEATPUMP in pages
+        if self._pages_complete:
+            self._pages = pages
+        else:
+            LOGGER.debug("ISG menu incomplete, reading it again on next update")
+            self._pages = self._pages or {**DEFAULT_PAGES, **pages}
+        LOGGER.debug("Using ISG pages: %s", self._pages)
+        return self._pages
+
+    async def async_fetch_all(self) -> dict[str, float | str | bool]:
+        """
+        Scrape all values from the ISG web portal.
+
+        Every page is fetched once; slow pages only every few minutes, their
+        last tables are used in between. A page that fails to load or parse
+        only drops its own values; the update fails only if no page could be
+        read.
+        """
+        if not self._pages_complete:
+            await self.async_discover_pages()
+        pages = self._pages or DEFAULT_PAGES
+        read_slow = (
+            self._slow_read_at is None
+            or time.monotonic() - self._slow_read_at >= SLOW_PAGE_INTERVAL
+        )
+
+        responses: dict[str, str] = {}
+        errors: list[str] = []
+        for page, path in pages.items():
+            if page in SLOW_PAGES and not read_slow:
+                continue
+            try:
+                responses[page] = await self._get(path)
+            except StiebelEltronScrapingClientAuthenticationError:
+                raise
+            except StiebelEltronScrapingClientError as exception:
+                errors.append(f"{page} ({path}): {exception}")
+
+        if not any(page not in SLOW_PAGES for page in responses):
+            msg = "No ISG page could be read: " + "; ".join(errors)
+            raise StiebelEltronScrapingClientCommunicationError(msg)
+        if errors:
+            LOGGER.debug("Some ISG pages could not be read: %s", errors)
+        if read_slow:
+            self._slow_read_at = time.monotonic()
+
+        tables: dict[str, PageTables] = {}
+        for page, response in responses.items():
+            try:
+                tables[page] = (
+                    parse_message_list(response)
+                    if page == PAGE_MESSAGES
+                    else parse_tables(response)
+                )
+            except Exception:  # noqa: BLE001 - one odd page must not break all
+                LOGGER.warning("Could not parse ISG page %s", page, exc_info=True)
+        if read_slow:
+            self._slow_tables = {
+                page: table for page, table in tables.items() if page in SLOW_PAGES
+            }
+        tables = {**self._slow_tables, **tables}
+
+        first_page = responses.get(PAGE_INFO_SYSTEM) or next(iter(responses.values()))
+        self.language = self._language_of(first_page)
+        self.last_tables = tables
+
+        result = extract_values(tables, self.language)
+        LOGGER.debug("Scraped data: %s", result)
+        return result
+
+    def defer_slow_pages(self, seconds: float) -> None:
+        """
+        Read the slow pages only after ``seconds``.
+
+        Used for the first update after setup: an ISG answers slowly, and
+        Home Assistant waits for that update before it finishes starting.
+        """
+        self._slow_read_at = time.monotonic() - SLOW_PAGE_INTERVAL + seconds
+
+    def versions(self) -> dict[str, str]:
+        """Return ISG and heat pump manager software of the last update."""
+        return self._versions_of(self.last_tables.get(PAGE_DIAGNOSIS_SYSTEM, {}))
+
+    async def _get(self, path: str) -> str:
+        """Fetch one page of the ISG, logging in first if it asks for it."""
+        url = f"http://{self._host}{path}"
+        response = await self._api_wrapper(method="GET", url=url)
+        if not is_login_page(response):
+            return response
+
+        await self._login(url)
+        response = await self._api_wrapper(method="GET", url=url)
+        if is_login_page(response):
+            msg = "Login to the ISG failed, check user name and password"
+            raise StiebelEltronScrapingClientAuthenticationError(msg)
+        return response
+
+    async def _login(self, url: str) -> None:
+        """Log in with the ISG login form (it posts to the page itself)."""
+        if not self._username or not self._password:
+            msg = "The ISG requires a login, but no user name and password are set"
+            raise StiebelEltronScrapingClientAuthenticationError(msg)
+        LOGGER.debug("Logging in to the ISG at %s", self._host)
+        await self._api_wrapper(
+            method="POST",
+            url=url,
+            form={"make": "send", "user": self._username, "pass": self._password},
+        )
+
+    def _check_title(self, response: str) -> None:
+        """Check if the title matches the expected."""
+        soup = bs4.BeautifulSoup(response, "html.parser")
+        title = soup.title.string if soup.title and soup.title.string else None
+        LOGGER.debug(
+            "Potential ISG replied with an HTML doc containing title: %s", title
+        )
+        if not title:
+            error_msg = "No title found, this does not look like an ISG device"
+            raise StiebelEltronScrapingClientError(error_msg)
+        if not (EXPECTED_HTML_TITLE in title or EXPECTED_TECALOR_HTML_TITLE in title):
+            raise StiebelEltronScrapingClientError(title)
+
+    @staticmethod
+    def _language_of(page_content: str) -> str:
+        """Return the ISG UI language of a page, defaulting to English."""
+        language = detect_language(page_content)
+        if language is None:
+            LOGGER.warning("Could not detect the ISG language, defaulting to English")
+            return "ENGLISH"
+        return language
+
+    def _versions_of(self, tables: PageTables) -> dict[str, str]:
+        result = {}
+        if version := extract_version(tables, self.language):
+            result[SW_VERSION_KEY] = version
+        if hardware := extract_hardware_version(tables):
+            result[HW_VERSION_KEY] = hardware
+        return result
+
+    def _extract_profile_network(self, response: str) -> dict[str, str]:
+        """Extract the interesting values from the Profile > Network page."""
+        soup = bs4.BeautifulSoup(response, "html.parser")
+        result = {}
+
+        # ISG connect pages carry a hidden, per-request session token of hex
+        # digits; it must not be mistaken for the MAC address (unstable
+        # unique_id). Drop hidden elements and only accept separated MACs.
+        for hidden in soup.select('[style*="display:none"], [style*="display: none"]'):
+            hidden.decompose()
+        for token in soup.select("#sessionToken, .sessionToken"):
+            token.decompose()
+        full_text = soup.get_text(" ")
+
+        found_mac_addresses = MAC_ADDRESS_PATTERN.findall(full_text)
+        if not found_mac_addresses:
+            # older firmware may print the MAC without separators
+            found_mac_addresses = MAC_ADDRESS_PLAIN_PATTERN.findall(full_text)
+        if found_mac_addresses:
+            result[MAC_ADDRESS_KEY] = found_mac_addresses[0]
+        else:
+            LOGGER.error("No MAC address found on Profile > Network page")
+
+        # return the scraped data
+        LOGGER.debug("Extracted data from Profile > Network page: %s", result)
+        return result
+
+    async def _api_wrapper(
+        self,
+        method: str,
+        url: str,
+        form: dict[str, str] | None = None,
+    ) -> str:
+        """Request a page of the ISG and return its HTML."""
+        try:
+            headers = {"User-Agent": "StiebelEltronScrapingClient/1.0"}
+
+            async with (
+                asyncio.timeout(HTTP_CONNECTION_TIMEOUT),
+                # context manager: the connection is released on errors too
+                self._session.request(
+                    method=method,
+                    url=url,
+                    headers=headers,
+                    data=form,
+                ) as response,
+            ):
+                _verify_response_or_raise(response)
+                return await response.text(encoding="utf-8", errors="replace")
+
+        except TimeoutError as exception:
+            msg = f"Timeout error fetching information - {exception}"
+            raise StiebelEltronScrapingClientCommunicationError(
+                msg,
+            ) from exception
+
+        except (aiohttp.ClientError, socket.gaierror) as exception:
+            msg = f"Error fetching information - {exception}"
+            raise StiebelEltronScrapingClientCommunicationError(
+                msg,
+            ) from exception
+
+        except Exception as exception:  # pylint: disable=broad-except
+            msg = f"Something really wrong happened! - {exception}"
+            raise StiebelEltronScrapingClientError(
+                msg,
+            ) from exception
