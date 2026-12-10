@@ -36,8 +36,13 @@ class ValuePair:
     # The two sides were seen with the same value on a real installation.
     confirmed: bool = False
     note: str = ""
+    # The web interface reads this value more precisely: the Modbus entity
+    # keeps its id and history but shows the web value while there is one.
+    prefer_web: bool = False
 
 
+# Day counters: Modbus reports whole kWh only (11 kWh), the web interface
+# three decimals (11.174 kWh), measured on a WPE-I in December 2026.
 # HTTP key -> Modbus entity of the WPM / WPM 3i families reading the same value.
 # HTTP keys missing here have no Modbus counterpart and always come from HTTP.
 WPM_PAIRS: dict[str, ValuePair] = {
@@ -74,9 +79,9 @@ WPM_PAIRS: dict[str, ValuePair] = {
         "current_power_consumption", note="Modbus: inverter_power_iws_1"
     ),
     # --- amount of heat / power consumption (day and total) --------------
-    "heating_energy": ValuePair("produced_heating_today"),
+    "heating_energy": ValuePair("produced_heating_today", prefer_web=True),
     "total_heating_energy": ValuePair("produced_heating_total"),
-    "dhw_heating_energy": ValuePair("produced_water_heating_today"),
+    "dhw_heating_energy": ValuePair("produced_water_heating_today", prefer_web=True),
     "total_dhw_heating_energy": ValuePair("produced_water_heating_total"),
     "total_booster_heating_energy": ValuePair(
         "produced_electrical_booster_heating_total"
@@ -84,8 +89,8 @@ WPM_PAIRS: dict[str, ValuePair] = {
     "total_booster_dhw_energy": ValuePair(
         "produced_electrical_booster_water_heating_total"
     ),
-    "power_consumption": ValuePair("consumed_heating_today"),
-    "power_consumption_dhw": ValuePair("consumed_water_heating_today"),
+    "power_consumption": ValuePair("consumed_heating_today", prefer_web=True),
+    "power_consumption_dhw": ValuePair("consumed_water_heating_today", prefer_web=True),
     "total_power_consumption": ValuePair("consumed_heating_total"),
     "total_power_consumption_dhw": ValuePair("consumed_water_heating_total"),
     # --- runtimes ---------------------------------------------------------
@@ -184,6 +189,15 @@ PAIRS_BY_FAMILY: dict[str, dict[str, ValuePair]] = {
     "wpm": WPM_PAIRS,
     "wpm_3i": WPM_PAIRS,
     "lwz": LWZ_PAIRS,
+}
+
+
+# Modbus keys whose entity shows the web value while the web interface is read.
+WEB_PREFERRED_MODBUS_KEYS: dict[str, str] = {
+    pair.modbus_key: http_key
+    for pairs in (WPM_PAIRS, LWZ_PAIRS)
+    for http_key, pair in pairs.items()
+    if pair.prefer_web
 }
 
 

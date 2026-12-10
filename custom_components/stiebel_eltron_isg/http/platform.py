@@ -174,6 +174,10 @@ def _async_add_seen(  # noqa: C901, PLR0913
         unique_id = build_unique_id(entry, pair.modbus_key)
         for domain in MODBUS_PAIR_DOMAINS:
             if entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id):
+                registry_entry = registry.async_get(entity_id)
+                if registry_entry is not None and registry_entry.disabled_by:
+                    # Turned off on purpose: no web stand-in either.
+                    return True
                 state = hass.states.get(entity_id)
                 return state is not None and state.state not in UNSERVED_STATES
         return False

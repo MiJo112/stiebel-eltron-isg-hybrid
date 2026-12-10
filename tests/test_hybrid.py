@@ -223,3 +223,33 @@ async def test_web_value_stands_in_where_modbus_has_none(
     await hass.async_block_till_done()
 
     assert _platform_of(hass, f"http_{SHARED_KEY}") == "sensor"
+
+
+async def test_day_counters_show_the_web_value(hass: HomeAssistant) -> None:
+    """A Modbus day counter keeps its entity but shows the precise web value."""
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    # Day counters are disabled by default; this installation turned it on.
+    registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{ENTRY_ID}_produced_heating_today",
+        config_entry=entry,
+        suggested_object_id="produced_heating_today",
+    )
+    with patch(
+        "custom_components.stiebel_eltron_isg.http.scrapper."
+        "StiebelEltronScrapingClient.async_fetch_all",
+        new=AsyncMock(return_value={**WEB_DATA, "heating_energy": 11.174}),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.produced_heating_today").state == "11.174"
+    assert _platform_of(hass, "http_heating_energy") is None
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert (
+        diagnostics["value_sources"]["sensor.produced_heating_today"]["source"]
+        == "http"
+    )

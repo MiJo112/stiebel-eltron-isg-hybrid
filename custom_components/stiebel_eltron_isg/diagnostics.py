@@ -24,7 +24,7 @@ from .http.const import MAC_ADDRESS_KEY
 from .http.isg_labels import SUPPORTED_LANGUAGES
 from .http.isg_values import ALL_DESCRIPTIONS, unknown_labels
 from .http.platform import http_unique_id, modbus_family
-from .value_sources import Source, modbus_pair
+from .value_sources import WEB_PREFERRED_MODBUS_KEYS, Source, modbus_pair
 
 CONFIG_FIELDS_TO_REDACT: Final[set[str]] = {CONF_HOST, CONF_USERNAME, CONF_PASSWORD}
 # async_redact_data also converts ConfigEntry.options from MappingProxyType to
@@ -89,8 +89,13 @@ def _value_sources(
         if entity.unique_id.startswith(http_prefix):
             source, key = Source.HTTP, entity.unique_id.removeprefix(http_prefix)
         else:
-            source = Source.MODBUS
             key = entity.unique_id.removeprefix(modbus_prefix)
+            # A Modbus entity that shows the more precise web value.
+            source = (
+                Source.HTTP
+                if key in WEB_PREFERRED_MODBUS_KEYS and entry.runtime_data.http
+                else Source.MODBUS
+            )
         sources[entity.entity_id] = {
             "source": source.value,
             "key": key,

@@ -191,6 +191,7 @@ from .coordinator import (
 from .entity import StiebelEltronISGEntity, ValueAccessor, async_add_when_served
 from .estimated_cop import estimated_water_inverter_cop
 from .http.platform import async_add_http_sensors
+from .value_sources import WEB_PREFERRED_MODBUS_KEYS
 from .values import is_finite_number
 
 PARALLEL_UPDATES = 1
@@ -1564,6 +1565,8 @@ def _fault_status(api: Any) -> bool | None:
 class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
     """stiebel_eltron_isg Sensor class."""
 
+    _web_key: str | None = None
+
     def __init__(
         self,
         coordinator: StiebelEltronDataCoordinator,
@@ -1574,6 +1577,29 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
         self.entity_description = description
         super().__init__(coordinator, config_entry)
         self.modbus_register = description.modbus_register
+        # The web interface key whose value this entity shows instead, see
+        # value_sources.WEB_PREFERRED_MODBUS_KEYS.
+        runtime = getattr(config_entry, "runtime_data", None)
+        if getattr(runtime, "http", None) is not None:
+            self._web_key = WEB_PREFERRED_MODBUS_KEYS.get(description.key)
+
+    async def async_added_to_hass(self) -> None:
+        """Also follow the web interface when this entity shows its value."""
+        await super().async_added_to_hass()
+        if self._web_key is not None and (http := self.config_entry.runtime_data.http):
+            self.async_on_remove(
+                http.coordinator.async_add_listener(self.async_write_ha_state)
+            )
+
+    def _web_value(self) -> float | None:
+        """Return the web interface value this entity prefers, None if none."""
+        if (
+            self._web_key is None
+            or (http := self.config_entry.runtime_data.http) is None
+        ):
+            return None
+        value = (http.coordinator.data or {}).get(self._web_key)
+        return value if isinstance(value, (int, float)) else None
 
     @property
     def available(self) -> bool:
@@ -1587,6 +1613,8 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
         """
         if self.entity_description.key == ACTIVE_ERROR:
             return self.coordinator.last_update_success
+        if self._web_value() is not None:
+            return True
         return super().available
 
     @property
@@ -1602,4 +1630,6 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
                     return None
                 return "no error"
             return f"error {int(error)}"
+        if (web_value := self._web_value()) is not None:
+            return web_value
         return self.coordinator.get_value(self.modbus_register)
