@@ -6,12 +6,16 @@
         "data": {
           "host": "L'adresse IP de votre ISG",
           "name": "Nom",
-          "port": "Le port TCP utilisé pour communiquer avec l'ISG"
+          "port": "Le port TCP utilisé pour communiquer avec l'ISG",
+          "username": "Nom d'utilisateur (interface web)",
+          "password": "Mot de passe (interface web)"
         },
         "data_description": {
           "host": "L'adresse IP ou le nom d'hôte du serveur web ISG Stiebel Eltron.",
           "name": "Nomme l'appareil et les identifiants d'entité, p. ex. « HS13 » donne sensor.hs13_…. Sans nom, l'appareil porte le nom du modèle de régulateur. L'entrée peut être renommée plus tard.",
-          "port": "Le port TCP Modbus de l'ISG (défaut : 502)."
+          "port": "Le port TCP Modbus de l'ISG (défaut : 502).",
+          "username": "Uniquement si l'interface web de l'ISG demande une connexion.",
+          "password": "Uniquement si l'interface web de l'ISG demande une connexion."
         }
       },
       "discovery_confirm": {
@@ -21,11 +25,22 @@
         "description": "Mettez à jour les détails de connexion pour votre pompe à chaleur Stiebel Eltron ISG.",
         "data": {
           "host": "L'adresse IP de votre ISG",
-          "port": "Le port TCP utilisé pour communiquer avec l'ISG"
+          "port": "Le port TCP utilisé pour communiquer avec l'ISG",
+          "username": "Nom d'utilisateur (interface web)",
+          "password": "Mot de passe (interface web)"
         },
         "data_description": {
           "host": "L'adresse IP ou le nom d'hôte du serveur web ISG Stiebel Eltron.",
-          "port": "Le port TCP Modbus de l'ISG (défaut : 502)."
+          "port": "Le port TCP Modbus de l'ISG (défaut : 502).",
+          "username": "Uniquement si l'interface web de l'ISG demande une connexion.",
+          "password": "Uniquement si l'interface web de l'ISG demande une connexion."
+        }
+      },
+      "reauth_confirm": {
+        "description": "L'interface web de l'ISG à {host} a refusé la connexion. Saisissez le nom d'utilisateur et le mot de passe actuels.",
+        "data": {
+          "username": "Nom d'utilisateur (interface web)",
+          "password": "Mot de passe (interface web)"
         }
       }
     },
@@ -33,7 +48,8 @@
       "cannot_connect": "Impossible de se connecter au périphérique. Veuillez vérifier l'hôte et le port.",
       "link_conflict": "Une autre intégration utilise déjà cet appareil Modbus avec des paramètres de connexion incompatibles. Reconfigurez cette intégration ou supprimez la connexion en conflit.",
       "unknown": "Erreur inattendue",
-      "unsupported_controller": "L'ISG signale l'ID de modèle de régulateur {model_id}, que cette version de l'intégration ne prend pas en charge. Vérifiez si une mise à jour de l'intégration est disponible. Si le modèle reste non pris en charge, signalez cet ID de modèle dans le suivi des tickets du projet."
+      "unsupported_controller": "L'ISG signale l'ID de modèle de régulateur {model_id}, que cette version de l'intégration ne prend pas en charge. Vérifiez si une mise à jour de l'intégration est disponible. Si le modèle reste non pris en charge, signalez cet ID de modèle dans le suivi des tickets du projet.",
+      "invalid_auth": "L'interface web de l'ISG a refusé le nom d'utilisateur ou le mot de passe."
     },
     "abort": {
       "already_configured": "Périphérique déjà configuré",
@@ -41,7 +57,9 @@
       "link_conflict": "Une autre intégration utilise déjà cet appareil Modbus avec des paramètres de connexion incompatibles. Reconfigurez cette intégration ou supprimez la connexion en conflit.",
       "reconfigure_successful": "Les détails de connexion ont été mis à jour avec succès.",
       "unknown": "Erreur inattendue",
-      "unsupported_controller": "L'ISG signale l'ID de modèle de régulateur {model_id}, que cette version de l'intégration ne prend pas en charge. Vérifiez si une mise à jour de l'intégration est disponible. Si le modèle reste non pris en charge, signalez cet ID de modèle dans le suivi des tickets du projet."
+      "unsupported_controller": "L'ISG signale l'ID de modèle de régulateur {model_id}, que cette version de l'intégration ne prend pas en charge. Vérifiez si une mise à jour de l'intégration est disponible. Si le modèle reste non pris en charge, signalez cet ID de modèle dans le suivi des tickets du projet.",
+      "invalid_auth": "L'interface web de l'ISG a refusé le nom d'utilisateur ou le mot de passe.",
+      "reauth_successful": "La connexion a été mise à jour."
     }
   },
   "exceptions": {
@@ -71,6 +89,15 @@
     },
     "operating_mode_unknown": {
       "message": "Ce réglage ne peut pas être modifié tant que le mode de fonctionnement de la pompe à chaleur est inconnu."
+    },
+    "scan_failed": {
+      "message": "L'analyse des registres a échoué : {error}"
+    },
+    "scan_no_modbus": {
+      "message": "L'entrée {entry} ne lit actuellement pas de Modbus, il n'y a donc rien à analyser."
+    },
+    "scan_not_loaded": {
+      "message": "L'entrée {entry} n'est pas chargée."
     }
   },
   "issues": {
@@ -115,7 +142,7 @@
         "name": "Humidité"
       },
       "actual_humidity_hk1": {
-        "name": "Humidité CC 1"
+        "name": "Humidité relative ambiante"
       },
       "actual_humidity_hk2": {
         "name": "Humidité CC 2"
@@ -151,10 +178,10 @@
         "name": "Température extérieure"
       },
       "actual_temperature_hk1": {
-        "name": "Température actuelle CC 1"
+        "name": "Température réelle circuit 1"
       },
       "target_temperature_hk1": {
-        "name": "Température cible CC 1"
+        "name": "Consigne circuit 1"
       },
       "actual_temperature_hk2": {
         "name": "Température actuelle CC 2"
@@ -202,10 +229,10 @@
         "name": "Durée de fonctionnement solaire"
       },
       "actual_room_temperature_hk1": {
-        "name": "Température ambiante actuelle CC 1"
+        "name": "Température ambiante"
       },
       "target_room_temperature_hk1": {
-        "name": "Température ambiante cible CC 1"
+        "name": "Consigne température ambiante"
       },
       "actual_room_temperature_hk2": {
         "name": "Température ambiante actuelle CC 2"
@@ -232,34 +259,34 @@
         "name": "Température ambiante cible CC 5"
       },
       "flow_temperature_wp": {
-        "name": "Température de départ PAC"
+        "name": "Température départ PAC réelle"
       },
       "flow_temperature_nhz": {
-        "name": "Température de départ NHZ"
+        "name": "Température départ appoint"
       },
       "flow_temperature": {
         "name": "Température de départ"
       },
       "return_temperature": {
-        "name": "Température de retour"
+        "name": "Température retour"
       },
       "actual_temperature_buffer": {
-        "name": "Température actuelle tampon"
+        "name": "Température ballon tampon"
       },
       "target_temperature_buffer": {
-        "name": "Température cible tampon"
+        "name": "Consigne ballon tampon"
       },
       "heater_pressure": {
-        "name": "Pression circuit chauffage"
+        "name": "Pression circuit de chauffage"
       },
       "volume_stream": {
-        "name": "Débit volumique"
+        "name": "Débit chauffage"
       },
       "actual_temperature_water": {
-        "name": "Température actuelle eau chaude"
+        "name": "Température ECS"
       },
       "target_temperature_water": {
-        "name": "Température cible eau chaude"
+        "name": "Consigne ECS"
       },
       "solar_collector_temperature": {
         "name": "Température capteur solaire"
@@ -283,22 +310,22 @@
         "name": "Basse pression"
       },
       "return_temperature_wp1": {
-        "name": "Température de retour PAC1"
+        "name": "Température retour PAC WP1"
       },
       "flow_temperature_wp1": {
-        "name": "Température de départ PAC1"
+        "name": "Température départ PAC WP1"
       },
       "hot_gas_temperature_wp1": {
-        "name": "Température gaz chaud PAC1"
+        "name": "Température gaz chaud WP1"
       },
       "low_pressure_wp1": {
-        "name": "Basse pression PAC1"
+        "name": "Basse pression WP1"
       },
       "high_pressure_wp1": {
-        "name": "Haute pression PAC1"
+        "name": "Haute pression WP1"
       },
       "volume_stream_wp1": {
-        "name": "Débit volumique PAC1"
+        "name": "Débit d'eau PAC WP1"
       },
       "return_temperature_wp2": {
         "name": "Température de retour PAC2"
@@ -322,40 +349,40 @@
         "name": "Erreur active"
       },
       "sg_ready_state": {
-        "name": "État SG Ready"
+        "name": "SG Ready"
       },
       "produced_heating_total": {
-        "name": "Chaleur produite chauffage total"
+        "name": "Chaleur chauffage totale"
       },
       "produced_heating": {
         "name": "Chaleur produite chauffage"
       },
       "produced_water_heating_total": {
-        "name": "Chaleur produite eau chaude total"
+        "name": "Chaleur ECS produite totale"
       },
       "produced_water_heating": {
         "name": "Chaleur produite eau chaude"
       },
       "consumed_heating_total": {
-        "name": "Énergie consommée chauffage total"
+        "name": "Consommation chauffage totale"
       },
       "consumed_heating": {
         "name": "Énergie consommée chauffage"
       },
       "consumed_water_heating_total": {
-        "name": "Énergie consommée eau chaude total"
+        "name": "Consommation ECS totale"
       },
       "consumed_water_heating": {
         "name": "Énergie consommée eau chaude"
       },
       "consumed_heating_last_24h": {
-        "name": "Consumed Heating Last 24h"
+        "name": "Consommation électrique chauffage dernières 24 h"
       },
       "consumed_heating_12m": {
-        "name": "Consumed Heating Last 12 Months"
+        "name": "Consommation électrique chauffage 12 derniers mois"
       },
       "consumed_heating_prev_12m": {
-        "name": "Consumed Heating Previous 12 Months"
+        "name": "Consommation électrique chauffage 12 mois précédents"
       },
       "consumed_cooling_last_24h": {
         "name": "Consumed Cooling Last 24h"
@@ -370,22 +397,22 @@
         "name": "Thermal Cooling Energy Total"
       },
       "consumed_water_heating_last_24h": {
-        "name": "Consumed Water Heating Last 24h"
+        "name": "Consommation électrique ECS dernières 24 h"
       },
       "consumed_water_heating_12m": {
-        "name": "Consumed Water Heating Last 12 Months"
+        "name": "Consommation électrique ECS 12 derniers mois"
       },
       "consumed_water_heating_prev_12m": {
-        "name": "Consumed Water Heating Previous 12 Months"
+        "name": "Consommation électrique ECS 12 mois précédents"
       },
       "produced_heating_last_24h": {
-        "name": "Produced Heating Last 24h"
+        "name": "Quantité de chaleur chauffage dernières 24 h"
       },
       "produced_heating_12m": {
-        "name": "Produced Heating Last 12 Months"
+        "name": "Quantité de chaleur chauffage 12 derniers mois"
       },
       "produced_heating_prev_12m": {
-        "name": "Produced Heating Previous 12 Months"
+        "name": "Quantité de chaleur chauffage 12 mois précédents"
       },
       "cooling_energy_last_24h": {
         "name": "Cooling Energy Last 24h"
@@ -397,22 +424,22 @@
         "name": "Cooling Energy Previous 12 Months"
       },
       "produced_water_heating_last_24h": {
-        "name": "Produced Water Heating Last 24h"
+        "name": "Quantité de chaleur ECS dernières 24 h"
       },
       "produced_water_heating_12m": {
-        "name": "Produced Water Heating Last 12 Months"
+        "name": "Quantité de chaleur ECS 12 derniers mois"
       },
       "produced_water_heating_prev_12m": {
-        "name": "Produced Water Heating Previous 12 Months"
+        "name": "Quantité de chaleur ECS 12 mois précédents"
       },
       "efficiency_heating_1_24_h": {
-        "name": "Efficiency Heating 1-24 h"
+        "name": "Efficacité chauffage dernières 24 h"
       },
       "efficiency_heating_1_12_m": {
-        "name": "Efficiency Heating 1-12 m"
+        "name": "Efficacité chauffage 12 derniers mois"
       },
       "efficiency_heating_13_24_m": {
-        "name": "Efficiency Heating 13-24 m"
+        "name": "Efficacité chauffage 12 mois précédents"
       },
       "efficiency_cooling_1_24_h": {
         "name": "Efficiency Cooling 1-24 h"
@@ -424,19 +451,19 @@
         "name": "Efficiency Cooling 13-24 m"
       },
       "efficiency_dhw_1_24_h": {
-        "name": "Efficiency DHW 1-24 h"
+        "name": "Efficacité ECS dernières 24 h"
       },
       "efficiency_dhw_1_12_m": {
-        "name": "Efficiency DHW 1-12 m"
+        "name": "Efficacité ECS 12 derniers mois"
       },
       "efficiency_dhw_13_24_m": {
-        "name": "Efficiency DHW 13-24 m"
+        "name": "Efficacité ECS 12 mois précédents"
       },
       "produced_electrical_booster_heating_total": {
-        "name": "Chaleur appoint électrique chauffage total"
+        "name": "Chaleur appoint chauffage totale"
       },
       "produced_electrical_booster_water_heating_total": {
-        "name": "Chaleur appoint électrique eau chaude total"
+        "name": "Chaleur appoint ECS totale"
       },
       "produced_recovery": {
         "name": "Chaleur récupérée"
@@ -457,16 +484,16 @@
         "name": "Chaleur solaire eau chaude"
       },
       "produced_heating_today": {
-        "name": "Chaleur produite chauffage aujourd'hui"
+        "name": "Chaleur chauffage aujourd'hui"
       },
       "produced_water_heating_today": {
-        "name": "Chaleur produite eau chaude aujourd'hui"
+        "name": "Chaleur ECS produite aujourd'hui"
       },
       "consumed_heating_today": {
-        "name": "Énergie consommée chauffage aujourd'hui"
+        "name": "Consommation chauffage aujourd'hui"
       },
       "consumed_water_heating_today": {
-        "name": "Énergie consommée eau chaude aujourd'hui"
+        "name": "Consommation ECS aujourd'hui"
       },
       "produced_recovery_today": {
         "name": "Chaleur récupérée aujourd'hui"
@@ -481,40 +508,40 @@
         "name": "Démarrages compresseur"
       },
       "compressor_speed": {
-        "name": "Fréquence compresseur"
+        "name": "Vitesse compresseur réelle"
       },
       "compressor_heating": {
-        "name": "Compresseur chauffage"
+        "name": "Durée compresseur chauffage"
       },
       "compressor_heating_water": {
-        "name": "Compresseur eau chaude"
+        "name": "Durée compresseur ECS"
       },
       "compressor_cooling": {
         "name": "Compressor Cooling"
       },
       "cooling_runtime": {
-        "name": "Cooling Runtime"
+        "name": "Durée rafraîchissement passif"
       },
       "compressor_heating_hp_1": {
-        "name": "Compresseur chauffage pompe à chaleur 1"
+        "name": "Durée compresseur chauffage WP1"
       },
       "compressor_heating_water_hp_1": {
-        "name": "Compresseur eau chaude pompe à chaleur 1"
+        "name": "Durée compresseur ECS WP1"
       },
       "cooling_runtime_hp_1": {
-        "name": "Durée refroidissement pompe à chaleur 1"
+        "name": "Durée rafraîchissement passif WP1"
       },
       "nhz_1_runtime": {
-        "name": "Durée NHZ 1"
+        "name": "Durée appoint 1"
       },
       "nhz_2_runtime": {
-        "name": "Durée NHZ 2"
+        "name": "Durée appoint 2"
       },
       "nhz_1_2_runtime": {
-        "name": "Durée NHZ 1/2"
+        "name": "Durée appoint 1/2"
       },
       "current_power_consumption": {
-        "name": "Inverter Power Consumption"
+        "name": "Puissance absorbée onduleur"
       },
       "electrical_booster_heating": {
         "name": "Appoint électrique chauffage"
@@ -870,10 +897,10 @@
         "name": "Étapes NHZ actives"
       },
       "is_heating": {
-        "name": "Mode chauffage"
+        "name": "Chauffage"
       },
       "is_heating_water": {
-        "name": "Mode eau chaude"
+        "name": "Production ECS"
       },
       "compressor_on": {
         "name": "Compresseur"
@@ -885,19 +912,19 @@
         "name": "Mode refroidissement"
       },
       "evaporator_defrost": {
-        "name": "Dégivrage évaporateur"
+        "name": "Dégivrage"
       },
       "power_off": {
         "name": "Coupure alimentation (EVU)"
       },
       "error_status": {
-        "name": "État d'erreur"
+        "name": "Défaut"
       },
       "cooling_mode": {
         "name": "Refroidissement actif"
       },
       "heating_circuit_1_pump": {
-        "name": "Pompe circuit chauffage 1"
+        "name": "Circulateur circuit de chauffage 1"
       },
       "heating_circuit_2_pump": {
         "name": "Pompe circuit chauffage 2"
@@ -912,7 +939,7 @@
         "name": "Pompe circuit chauffage 5"
       },
       "buffer_1_charging_pump": {
-        "name": "Pompe charge tampon 1"
+        "name": "Circulateur PAC-tampon 1"
       },
       "buffer_2_charging_pump": {
         "name": "Pompe charge tampon 2"
@@ -930,10 +957,10 @@
         "name": "Pompe charge tampon 6"
       },
       "dhw_charging_pump": {
-        "name": "Pompe charge eau chaude"
+        "name": "Circulateur charge ECS"
       },
       "source_pump": {
-        "name": "Pompe source"
+        "name": "Circulateur source"
       },
       "diff_controller_1_pump": {
         "name": "Pompe régulateur différentiel 1"
@@ -996,10 +1023,10 @@
         "name": "Mélangeur fermeture CC 5"
       },
       "emergency_heating_1": {
-        "name": "Chauffage d'urgence 1"
+        "name": "Appoint électrique niveau 1"
       },
       "emergency_heating_2": {
-        "name": "Chauffage d'urgence 2"
+        "name": "Appoint électrique niveau 2"
       },
       "emergency_heating_1_2": {
         "name": "Chauffage d'urgence 1 & 2"
@@ -1243,15 +1270,18 @@
         "name": "SG Ready actif"
       },
       "sg_ready_input_1": {
-        "name": "SG Ready entrée 1"
+        "name": "Entrée SG Ready 1"
       },
       "sg_ready_input_2": {
-        "name": "SG Ready entrée 2"
+        "name": "Entrée SG Ready 2"
       }
     },
     "button": {
       "reset_heatpump": {
         "name": "Réinitialiser la PAC"
+      },
+      "scan_registers": {
+        "name": "Analyser les registres Modbus"
       }
     },
     "select": {
@@ -1356,6 +1386,30 @@
               "manual": "Manuel"
             }
           }
+        }
+      }
+    }
+  },
+  "selector": {
+    "scan_mode": {
+      "options": {
+        "full": "Complète (avec les intervalles)",
+        "known": "Plages connues"
+      }
+    }
+  },
+  "services": {
+    "scan_registers": {
+      "name": "Analyser les registres Modbus",
+      "description": "Lit une fois chaque bloc de registres Modbus du régulateur, montre ce que contient chaque adresse et quels registres correspondent aux valeurs de l'interface web. Pour le débogage ; le résultat figure aussi dans le téléchargement des diagnostics.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Appareil",
+          "description": "L'entrée Stiebel Eltron ISG à analyser."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Connues : les plages de registres que lit la bibliothèque. Complète : aussi les intervalles entre elles, pour trouver des registres non documentés."
         }
       }
     }

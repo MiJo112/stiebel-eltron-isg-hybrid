@@ -142,7 +142,7 @@
         "name": "Luftfeuchtigkeit"
       },
       "actual_humidity_hk1": {
-        "name": "Luftfeuchtigkeit HK 1"
+        "name": "Raumluftfeuchte"
       },
       "actual_humidity_hk2": {
         "name": "Luftfeuchtigkeit HK 2"
@@ -178,10 +178,10 @@
         "name": "Außentemperatur"
       },
       "actual_temperature_hk1": {
-        "name": "Ist-Temperatur HK 1"
+        "name": "Isttemperatur Heizkreis 1"
       },
       "target_temperature_hk1": {
-        "name": "Soll-Temperatur HK 1"
+        "name": "Solltemperatur Heizkreis 1"
       },
       "actual_temperature_hk2": {
         "name": "Ist-Temperatur HK 2"
@@ -229,10 +229,10 @@
         "name": "Solarlaufzeit"
       },
       "actual_room_temperature_hk1": {
-        "name": "Ist-Raumtemperatur HK 1"
+        "name": "Raumtemperatur"
       },
       "target_room_temperature_hk1": {
-        "name": "Soll-Raumtemperatur HK 1"
+        "name": "Raum-Solltemperatur"
       },
       "actual_room_temperature_hk2": {
         "name": "Ist-Raumtemperatur HK 2"
@@ -259,34 +259,34 @@
         "name": "Soll-Raumtemperatur HK 5"
       },
       "flow_temperature_wp": {
-        "name": "Vorlauftemperatur WP"
+        "name": "Vorlauf-Isttemperatur WP"
       },
       "flow_temperature_nhz": {
-        "name": "Vorlauftemperatur NHZ"
+        "name": "Vorlauf-Isttemperatur NHZ"
       },
       "flow_temperature": {
         "name": "Vorlauftemperatur"
       },
       "return_temperature": {
-        "name": "Rücklauftemperatur"
+        "name": "Rücklauf-Isttemperatur"
       },
       "actual_temperature_buffer": {
-        "name": "Ist-Temperatur Puffer"
+        "name": "Puffer-Isttemperatur"
       },
       "target_temperature_buffer": {
-        "name": "Soll-Temperatur Puffer"
+        "name": "Puffer-Solltemperatur"
       },
       "heater_pressure": {
-        "name": "Heizdruck"
+        "name": "Heizungsdruck"
       },
       "volume_stream": {
-        "name": "Volumenstrom"
+        "name": "Volumenstrom Heizung"
       },
       "actual_temperature_water": {
-        "name": "Ist-Temperatur Warmwasser"
+        "name": "Warmwassertemperatur"
       },
       "target_temperature_water": {
-        "name": "Soll-Temperatur Warmwasser"
+        "name": "Warmwasser-Solltemperatur"
       },
       "solar_collector_temperature": {
         "name": "Solarkollektortemperatur"
@@ -298,7 +298,7 @@
         "name": "Min. Quellentemperatur"
       },
       "source_pressure": {
-        "name": "Quellendruck"
+        "name": "Wärmequellendruck"
       },
       "hot_gas_temperature": {
         "name": "Heißgastemperatur"
@@ -310,10 +310,10 @@
         "name": "Niederdruck"
       },
       "return_temperature_wp1": {
-        "name": "Rücklauftemperatur WP1"
+        "name": "Rücklauftemperatur Wärmepumpe WP1"
       },
       "flow_temperature_wp1": {
-        "name": "Vorlauftemperatur WP1"
+        "name": "Vorlauftemperatur Wärmepumpe WP1"
       },
       "hot_gas_temperature_wp1": {
         "name": "Heißgastemperatur WP1"
@@ -325,7 +325,7 @@
         "name": "Hochdruck WP1"
       },
       "volume_stream_wp1": {
-        "name": "Volumenstrom WP1"
+        "name": "Wasservolumenstrom Wärmepumpe WP1"
       },
       "return_temperature_wp2": {
         "name": "Rücklauftemperatur WP2"
@@ -349,40 +349,40 @@
         "name": "Aktiver Fehler"
       },
       "sg_ready_state": {
-        "name": "SG Ready Status"
+        "name": "SG Ready"
       },
       "produced_heating_total": {
-        "name": "Erzeugte Heizwärme gesamt"
+        "name": "Wärmemenge Heizen gesamt"
       },
       "produced_heating": {
         "name": "Erzeugte Heizwärme"
       },
       "produced_water_heating_total": {
-        "name": "Erzeugte Warmwasserwärme gesamt"
+        "name": "Wärmemenge Warmwasser gesamt"
       },
       "produced_water_heating": {
         "name": "Erzeugte Warmwasserwärme"
       },
       "consumed_heating_total": {
-        "name": "Verbrauchte Heizenergie gesamt"
+        "name": "Stromaufnahme Heizen gesamt"
       },
       "consumed_heating": {
         "name": "Verbrauchte Heizenergie"
       },
       "consumed_water_heating_total": {
-        "name": "Verbrauchte Warmwasserenergie gesamt"
+        "name": "Stromaufnahme Warmwasser gesamt"
       },
       "consumed_water_heating": {
         "name": "Verbrauchte Warmwasserenergie"
       },
       "consumed_heating_last_24h": {
-        "name": "Verbrauchte Heizenergie letzte 24 h"
+        "name": "Stromverbrauch Heizen letzte 24 h"
       },
       "consumed_heating_12m": {
-        "name": "Verbrauchte Heizenergie letzte 12 Monate"
+        "name": "Stromverbrauch Heizen letzte 12 Monate"
       },
       "consumed_heating_prev_12m": {
-        "name": "Verbrauchte Heizenergie vorherige 12 Monate"
+        "name": "Stromverbrauch Heizen vorherige 12 Monate"
       },
       "consumed_cooling_last_24h": {
         "name": "Verbrauchte Kühlenergie letzte 24 h"
@@ -397,22 +397,22 @@
         "name": "Abgeführte Kühlenergie gesamt"
       },
       "consumed_water_heating_last_24h": {
-        "name": "Verbrauchte Warmwasserenergie letzte 24 h"
+        "name": "Stromverbrauch Warmwasser letzte 24 h"
       },
       "consumed_water_heating_12m": {
-        "name": "Verbrauchte Warmwasserenergie letzte 12 Monate"
+        "name": "Stromverbrauch Warmwasser letzte 12 Monate"
       },
       "consumed_water_heating_prev_12m": {
-        "name": "Verbrauchte Warmwasserenergie vorherige 12 Monate"
+        "name": "Stromverbrauch Warmwasser vorherige 12 Monate"
       },
       "produced_heating_last_24h": {
-        "name": "Erzeugte Heizwärme letzte 24 h"
+        "name": "Wärmemenge Heizen letzte 24 h"
       },
       "produced_heating_12m": {
-        "name": "Erzeugte Heizwärme letzte 12 Monate"
+        "name": "Wärmemenge Heizen letzte 12 Monate"
       },
       "produced_heating_prev_12m": {
-        "name": "Erzeugte Heizwärme vorherige 12 Monate"
+        "name": "Wärmemenge Heizen vorherige 12 Monate"
       },
       "cooling_energy_last_24h": {
         "name": "Abgeführte Kühlenergie letzte 24 h"
@@ -424,22 +424,22 @@
         "name": "Abgeführte Kühlenergie vorherige 12 Monate"
       },
       "produced_water_heating_last_24h": {
-        "name": "Erzeugte Warmwasserwärme letzte 24 h"
+        "name": "Wärmemenge Warmwasser letzte 24 h"
       },
       "produced_water_heating_12m": {
-        "name": "Erzeugte Warmwasserwärme letzte 12 Monate"
+        "name": "Wärmemenge Warmwasser letzte 12 Monate"
       },
       "produced_water_heating_prev_12m": {
-        "name": "Erzeugte Warmwasserwärme vorherige 12 Monate"
+        "name": "Wärmemenge Warmwasser vorherige 12 Monate"
       },
       "efficiency_heating_1_24_h": {
-        "name": "Effizienz Heizung letzte 24 h"
+        "name": "Effizienz Heizen letzte 24 h"
       },
       "efficiency_heating_1_12_m": {
-        "name": "Effizienz Heizung letzte 12 Monate"
+        "name": "Effizienz Heizen letzte 12 Monate"
       },
       "efficiency_heating_13_24_m": {
-        "name": "Effizienz Heizung vorherige 12 Monate"
+        "name": "Effizienz Heizen vorherige 12 Monate"
       },
       "efficiency_cooling_1_24_h": {
         "name": "Effizienz Kühlung letzte 24 h"
@@ -460,10 +460,10 @@
         "name": "Effizienz Warmwasser vorherige 12 Monate"
       },
       "produced_electrical_booster_heating_total": {
-        "name": "Erzeugte Elektroheizung Heizung gesamt"
+        "name": "Wärmemenge NHZ Heizen gesamt"
       },
       "produced_electrical_booster_water_heating_total": {
-        "name": "Erzeugte Elektroheizung Warmwasser gesamt"
+        "name": "Wärmemenge NHZ Warmwasser gesamt"
       },
       "produced_recovery": {
         "name": "Erzeugte Wärmerückgewinnung"
@@ -484,16 +484,16 @@
         "name": "Erzeugte Solar-Warmwasserwärme"
       },
       "produced_heating_today": {
-        "name": "Erzeugte Heizwärme heute"
+        "name": "Wärmemenge Heizen heute"
       },
       "produced_water_heating_today": {
-        "name": "Erzeugte Warmwasserwärme heute"
+        "name": "Wärmemenge Warmwasser heute"
       },
       "consumed_heating_today": {
-        "name": "Verbrauchte Heizenergie heute"
+        "name": "Stromaufnahme Heizen heute"
       },
       "consumed_water_heating_today": {
-        "name": "Verbrauchte Warmwasserenergie heute"
+        "name": "Stromaufnahme Warmwasser heute"
       },
       "produced_recovery_today": {
         "name": "Erzeugte Wärmerückgewinnung heute"
@@ -508,37 +508,37 @@
         "name": "Verdichterstarts"
       },
       "compressor_speed": {
-        "name": "Verdichterfrequenz"
+        "name": "Verdichterdrehzahl Ist"
       },
       "compressor_heating": {
-        "name": "Verdichter Heizung"
+        "name": "Laufzeit Verdichter Heizen"
       },
       "compressor_heating_water": {
-        "name": "Verdichter Warmwasser"
+        "name": "Laufzeit Verdichter Warmwasser"
       },
       "compressor_cooling": {
         "name": "Verdichter Kühlung"
       },
       "cooling_runtime": {
-        "name": "Kühlbetrieb Laufzeit"
+        "name": "Laufzeit Passivkühlung"
       },
       "compressor_heating_hp_1": {
-        "name": "Verdichter Heizung Wärmepumpe 1"
+        "name": "Laufzeit Verdichter Heizen WP1"
       },
       "compressor_heating_water_hp_1": {
-        "name": "Verdichter Warmwasser Wärmepumpe 1"
+        "name": "Laufzeit Verdichter Warmwasser WP1"
       },
       "cooling_runtime_hp_1": {
-        "name": "Kühlbetrieb Laufzeit Wärmepumpe 1"
+        "name": "Laufzeit Passivkühlung WP1"
       },
       "nhz_1_runtime": {
-        "name": "NHZ 1 Laufzeit"
+        "name": "Laufzeit NHZ 1"
       },
       "nhz_2_runtime": {
-        "name": "NHZ 2 Laufzeit"
+        "name": "Laufzeit NHZ 2"
       },
       "nhz_1_2_runtime": {
-        "name": "NHZ 1/2 Laufzeit"
+        "name": "Laufzeit NHZ 1/2"
       },
       "current_power_consumption": {
         "name": "Inverter Aufnahmeleistung"
@@ -912,19 +912,19 @@
         "name": "Kühlbetrieb"
       },
       "evaporator_defrost": {
-        "name": "Verdampferabtauung"
+        "name": "Abtauen"
       },
       "power_off": {
         "name": "Sperrzeit (EVU)"
       },
       "error_status": {
-        "name": "Fehlerstatus"
+        "name": "Störung"
       },
       "cooling_mode": {
         "name": "Kühlung aktiv"
       },
       "heating_circuit_1_pump": {
-        "name": "Heizkreis 1 Pumpe"
+        "name": "Heizkreispumpe 1"
       },
       "heating_circuit_2_pump": {
         "name": "Heizkreis 2 Pumpe"
@@ -939,7 +939,7 @@
         "name": "Heizkreis 5 Pumpe"
       },
       "buffer_1_charging_pump": {
-        "name": "Puffer 1 Ladepumpe"
+        "name": "Pufferladepumpe 1"
       },
       "buffer_2_charging_pump": {
         "name": "Puffer 2 Ladepumpe"
@@ -957,10 +957,10 @@
         "name": "Puffer 6 Ladepumpe"
       },
       "dhw_charging_pump": {
-        "name": "Warmwasser Ladepumpe"
+        "name": "Warmwasserladepumpe"
       },
       "source_pump": {
-        "name": "Quellenpumpe"
+        "name": "Wärmequellenpumpe"
       },
       "diff_controller_1_pump": {
         "name": "Differenzregler 1 Pumpe"
@@ -1023,10 +1023,10 @@
         "name": "Mischer schließt HK 5"
       },
       "emergency_heating_1": {
-        "name": "Notheizung 1"
+        "name": "NHZ Stufe 1"
       },
       "emergency_heating_2": {
-        "name": "Notheizung 2"
+        "name": "NHZ Stufe 2"
       },
       "emergency_heating_1_2": {
         "name": "Notheizung 1 & 2"
@@ -1270,10 +1270,10 @@
         "name": "SG Ready aktiv"
       },
       "sg_ready_input_1": {
-        "name": "SG Ready Eingang 1"
+        "name": "SG-Ready-Eingang 1"
       },
       "sg_ready_input_2": {
-        "name": "SG Ready Eingang 2"
+        "name": "SG-Ready-Eingang 2"
       }
     },
     "button": {

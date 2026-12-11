@@ -142,7 +142,7 @@
         "name": "Humidity"
       },
       "actual_humidity_hk1": {
-        "name": "Humidity HK 1"
+        "name": "Room relative humidity"
       },
       "actual_humidity_hk2": {
         "name": "Humidity HK 2"
@@ -175,13 +175,13 @@
         "name": "Dew Point Temperature HK 5"
       },
       "outdoor_temperature": {
-        "name": "Outdoor Temperature"
+        "name": "Outside temperature"
       },
       "actual_temperature_hk1": {
-        "name": "Actual Temperature HK 1"
+        "name": "Flow temperature"
       },
       "target_temperature_hk1": {
-        "name": "Target Temperature HK 1"
+        "name": "Target flow temperature"
       },
       "actual_temperature_hk2": {
         "name": "Actual Temperature HK 2"
@@ -229,10 +229,10 @@
         "name": "Solar Runtime"
       },
       "actual_room_temperature_hk1": {
-        "name": "Actual Room Temperature HK 1"
+        "name": "Room temperature"
       },
       "target_room_temperature_hk1": {
-        "name": "Target Room Temperature HK 1"
+        "name": "Room target temperature"
       },
       "actual_room_temperature_hk2": {
         "name": "Actual Room Temperature HK 2"
@@ -259,73 +259,73 @@
         "name": "Target Room Temperature HK 5"
       },
       "flow_temperature_wp": {
-        "name": "Flow Temperature WP"
+        "name": "Flow temperature heat pump"
       },
       "flow_temperature_nhz": {
-        "name": "Flow Temperature NHZ"
+        "name": "Flow temperature booster heater"
       },
       "flow_temperature": {
         "name": "Flow Temperature"
       },
       "return_temperature": {
-        "name": "Return Temperature"
+        "name": "Return temperature"
       },
       "actual_temperature_buffer": {
-        "name": "Actual Temperature Buffer"
+        "name": "Buffer temperature"
       },
       "target_temperature_buffer": {
-        "name": "Target Temperature Buffer"
+        "name": "Buffer target temperature"
       },
       "heater_pressure": {
-        "name": "Heater Pressure"
+        "name": "Heating circuit pressure"
       },
       "volume_stream": {
-        "name": "Volume Stream"
+        "name": "Heating circuit flow"
       },
       "actual_temperature_water": {
-        "name": "Actual Temperature Water"
+        "name": "DHW temperature"
       },
       "target_temperature_water": {
-        "name": "Target Temperature Water"
+        "name": "Target DHW temperature"
       },
       "solar_collector_temperature": {
         "name": "Solar Collector Temperature"
       },
       "source_temperature": {
-        "name": "Source Temperature"
+        "name": "Heat source temperature"
       },
       "min_source_temperature": {
         "name": "Min Source Temperature"
       },
       "source_pressure": {
-        "name": "Source Pressure"
+        "name": "Heat source pressure"
       },
       "hot_gas_temperature": {
-        "name": "Hot Gas Temperature"
+        "name": "Hot gas temperature"
       },
       "high_pressure": {
-        "name": "High Pressure"
+        "name": "High pressure"
       },
       "low_pressure": {
-        "name": "Low Pressure"
+        "name": "Low pressure"
       },
       "return_temperature_wp1": {
-        "name": "Return Temperature WP1"
+        "name": "Heat pump return temperature WP1"
       },
       "flow_temperature_wp1": {
-        "name": "Flow Temperature WP1"
+        "name": "Heat pump flow temperature WP1"
       },
       "hot_gas_temperature_wp1": {
-        "name": "Hot Gas Temperature WP1"
+        "name": "Hot gas temperature WP1"
       },
       "low_pressure_wp1": {
-        "name": "Low Pressure WP1"
+        "name": "Low pressure WP1"
       },
       "high_pressure_wp1": {
-        "name": "High Pressure WP1"
+        "name": "High pressure WP1"
       },
       "volume_stream_wp1": {
-        "name": "Volume Stream WP1"
+        "name": "Heat pump water flow WP1"
       },
       "return_temperature_wp2": {
         "name": "Return Temperature WP2"
@@ -349,40 +349,40 @@
         "name": "Active Error"
       },
       "sg_ready_state": {
-        "name": "SG Ready State"
+        "name": "SG Ready"
       },
       "produced_heating_total": {
-        "name": "Produced Heating Total"
+        "name": "Total heating"
       },
       "produced_heating": {
         "name": "Produced Heating"
       },
       "produced_water_heating_total": {
-        "name": "Produced Water Heating Total"
+        "name": "DHW heat produced total"
       },
       "produced_water_heating": {
         "name": "Produced Water Heating"
       },
       "consumed_heating_total": {
-        "name": "Consumed Heating Total"
+        "name": "Total energy consumption"
       },
       "consumed_heating": {
         "name": "Consumed Heating"
       },
       "consumed_water_heating_total": {
-        "name": "Consumed Water Heating Total"
+        "name": "Total energy consumption DHW"
       },
       "consumed_water_heating": {
         "name": "Consumed Water Heating"
       },
       "consumed_heating_last_24h": {
-        "name": "Consumed Heating Last 24h"
+        "name": "Power consumption heating last 24 h"
       },
       "consumed_heating_12m": {
-        "name": "Consumed Heating Last 12 Months"
+        "name": "Power consumption heating last 12 months"
       },
       "consumed_heating_prev_12m": {
-        "name": "Consumed Heating Previous 12 Months"
+        "name": "Power consumption heating previous 12 months"
       },
       "consumed_cooling_last_24h": {
         "name": "Consumed Cooling Last 24h"
@@ -397,22 +397,22 @@
         "name": "Thermal Cooling Energy Total"
       },
       "consumed_water_heating_last_24h": {
-        "name": "Consumed Water Heating Last 24h"
+        "name": "Power consumption DHW last 24 h"
       },
       "consumed_water_heating_12m": {
-        "name": "Consumed Water Heating Last 12 Months"
+        "name": "Power consumption DHW last 12 months"
       },
       "consumed_water_heating_prev_12m": {
-        "name": "Consumed Water Heating Previous 12 Months"
+        "name": "Power consumption DHW previous 12 months"
       },
       "produced_heating_last_24h": {
-        "name": "Produced Heating Last 24h"
+        "name": "Heat heating last 24 h"
       },
       "produced_heating_12m": {
-        "name": "Produced Heating Last 12 Months"
+        "name": "Heat heating last 12 months"
       },
       "produced_heating_prev_12m": {
-        "name": "Produced Heating Previous 12 Months"
+        "name": "Heat heating previous 12 months"
       },
       "cooling_energy_last_24h": {
         "name": "Cooling Energy Last 24h"
@@ -424,22 +424,22 @@
         "name": "Cooling Energy Previous 12 Months"
       },
       "produced_water_heating_last_24h": {
-        "name": "Produced Water Heating Last 24h"
+        "name": "Heat DHW last 24 h"
       },
       "produced_water_heating_12m": {
-        "name": "Produced Water Heating Last 12 Months"
+        "name": "Heat DHW last 12 months"
       },
       "produced_water_heating_prev_12m": {
-        "name": "Produced Water Heating Previous 12 Months"
+        "name": "Heat DHW previous 12 months"
       },
       "efficiency_heating_1_24_h": {
-        "name": "Efficiency Heating 1-24 h"
+        "name": "Efficiency heating last 24 h"
       },
       "efficiency_heating_1_12_m": {
-        "name": "Efficiency Heating 1-12 m"
+        "name": "Efficiency heating last 12 months"
       },
       "efficiency_heating_13_24_m": {
-        "name": "Efficiency Heating 13-24 m"
+        "name": "Efficiency heating previous 12 months"
       },
       "efficiency_cooling_1_24_h": {
         "name": "Efficiency Cooling 1-24 h"
@@ -451,19 +451,19 @@
         "name": "Efficiency Cooling 13-24 m"
       },
       "efficiency_dhw_1_24_h": {
-        "name": "Efficiency DHW 1-24 h"
+        "name": "Efficiency DHW last 24 h"
       },
       "efficiency_dhw_1_12_m": {
-        "name": "Efficiency DHW 1-12 m"
+        "name": "Efficiency DHW last 12 months"
       },
       "efficiency_dhw_13_24_m": {
-        "name": "Efficiency DHW 13-24 m"
+        "name": "Efficiency DHW previous 12 months"
       },
       "produced_electrical_booster_heating_total": {
-        "name": "Produced Electrical Booster Heating Total"
+        "name": "Booster heater heat total"
       },
       "produced_electrical_booster_water_heating_total": {
-        "name": "Produced Electrical Booster Water Heating Total"
+        "name": "Booster heater DHW heat total"
       },
       "produced_recovery": {
         "name": "Produced Recovery"
@@ -484,16 +484,16 @@
         "name": "Produced Solar Water Heating"
       },
       "produced_heating_today": {
-        "name": "Produced Heating Today"
+        "name": "Heating"
       },
       "produced_water_heating_today": {
-        "name": "Produced Water Heating Today"
+        "name": "DHW heat produced today"
       },
       "consumed_heating_today": {
-        "name": "Consumed Heating Today"
+        "name": "Energy consumption"
       },
       "consumed_water_heating_today": {
-        "name": "Consumed Water Heating Today"
+        "name": "Energy consumption DHW"
       },
       "produced_recovery_today": {
         "name": "Produced Recovery Today"
@@ -505,43 +505,43 @@
         "name": "Produced Solar Water Heating Today"
       },
       "compressor_starts": {
-        "name": "Compressor Starts"
+        "name": "Compressor starts"
       },
       "compressor_speed": {
-        "name": "Compressor Frequency"
+        "name": "Compressor speed actual"
       },
       "compressor_heating": {
-        "name": "Compressor Heating"
+        "name": "Compressor runtime heating"
       },
       "compressor_heating_water": {
-        "name": "Compressor Heating Water"
+        "name": "Compressor runtime DHW"
       },
       "compressor_cooling": {
         "name": "Compressor Cooling"
       },
       "cooling_runtime": {
-        "name": "Cooling Runtime"
+        "name": "Passive cooling runtime"
       },
       "compressor_heating_hp_1": {
-        "name": "Compressor Heating Heat Pump 1"
+        "name": "Compressor runtime heating WP1"
       },
       "compressor_heating_water_hp_1": {
-        "name": "Compressor Heating Water Heat Pump 1"
+        "name": "Compressor runtime DHW WP1"
       },
       "cooling_runtime_hp_1": {
-        "name": "Cooling Runtime Heat Pump 1"
+        "name": "Passive cooling runtime WP1"
       },
       "nhz_1_runtime": {
-        "name": "NHZ 1 Runtime"
+        "name": "Booster heater 1 runtime"
       },
       "nhz_2_runtime": {
-        "name": "NHZ 2 Runtime"
+        "name": "Booster heater 2 runtime"
       },
       "nhz_1_2_runtime": {
-        "name": "NHZ 1/2 Runtime"
+        "name": "Booster heater 1/2 runtime"
       },
       "current_power_consumption": {
-        "name": "Inverter Power Consumption"
+        "name": "Inverter power input"
       },
       "electrical_booster_heating": {
         "name": "Electrical Booster Heating"
@@ -897,13 +897,13 @@
         "name": "NHZ Stages Running"
       },
       "is_heating": {
-        "name": "Is Heating"
+        "name": "Heating"
       },
       "is_heating_water": {
-        "name": "Is Heating Boiler"
+        "name": "DHW heating"
       },
       "compressor_on": {
-        "name": "Compressor"
+        "name": "Compressor status"
       },
       "is_summer_mode": {
         "name": "Is in Summer Mode"
@@ -912,19 +912,19 @@
         "name": "Is Cooling"
       },
       "evaporator_defrost": {
-        "name": "Evaporator Defrost"
+        "name": "Defrost status"
       },
       "power_off": {
         "name": "Power Off (EVU)"
       },
       "error_status": {
-        "name": "Error Status"
+        "name": "Fault"
       },
       "cooling_mode": {
         "name": "Cooling Active"
       },
       "heating_circuit_1_pump": {
-        "name": "Heating Circuit 1 Pump"
+        "name": "Heating circuit 1 pump"
       },
       "heating_circuit_2_pump": {
         "name": "Heating Circuit 2 Pump"
@@ -939,7 +939,7 @@
         "name": "Heating Circuit 5 Pump"
       },
       "buffer_1_charging_pump": {
-        "name": "Buffer 1 Charging Pump"
+        "name": "Buffer charging pump 1"
       },
       "buffer_2_charging_pump": {
         "name": "Buffer 2 Charging Pump"
@@ -957,10 +957,10 @@
         "name": "Buffer 6 Charging Pump"
       },
       "dhw_charging_pump": {
-        "name": "DHW Charging Pump"
+        "name": "DHW charging pump"
       },
       "source_pump": {
-        "name": "Source Pump"
+        "name": "Heat source pump"
       },
       "diff_controller_1_pump": {
         "name": "Diff. Controller 1 Pump"
@@ -1023,10 +1023,10 @@
         "name": "Mixer Closing Heating Circuit 5"
       },
       "emergency_heating_1": {
-        "name": "Emergency Heating 1"
+        "name": "Booster heater stage 1 status"
       },
       "emergency_heating_2": {
-        "name": "Emergency Heating 2"
+        "name": "Booster heater stage 2 status"
       },
       "emergency_heating_1_2": {
         "name": "Emergency Heating 1 & 2"
@@ -1270,10 +1270,10 @@
         "name": "SG Ready Active"
       },
       "sg_ready_input_1": {
-        "name": "SG Ready Input 1"
+        "name": "SG Ready input 1"
       },
       "sg_ready_input_2": {
-        "name": "SG Ready Input 2"
+        "name": "SG Ready input 2"
       }
     },
     "button": {

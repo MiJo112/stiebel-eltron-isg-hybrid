@@ -89,6 +89,15 @@
     },
     "operating_mode_unknown": {
       "message": "This setting cannot be changed while the operating mode of the heat pump is unknown."
+    },
+    "scan_failed": {
+      "message": "De registerscan is mislukt: {error}"
+    },
+    "scan_no_modbus": {
+      "message": "De vermelding {entry} leest op dit moment geen Modbus, er valt dus niets te scannen."
+    },
+    "scan_not_loaded": {
+      "message": "De vermelding {entry} is niet geladen."
     }
   },
   "issues": {
@@ -401,6 +410,474 @@
       },
       "http_message_count": {
         "name": "Meldingen in de lijst"
+      },
+      "actual_room_temperature_hk1": {
+        "name": "Ruimtetemperatuur"
+      },
+      "actual_humidity_hk1": {
+        "name": "Relatieve luchtvochtigheid ruimte"
+      },
+      "target_room_temperature_hk1": {
+        "name": "Gewenste ruimtetemperatuur"
+      },
+      "dew_point_temperature_hk1": {
+        "name": "Dauwpunttemperatuur verwarmingscircuit 1"
+      },
+      "outdoor_temperature": {
+        "name": "Buitentemperatuur"
+      },
+      "actual_temperature_water": {
+        "name": "Tapwatertemperatuur"
+      },
+      "target_temperature_water": {
+        "name": "Gewenste tapwatertemperatuur"
+      },
+      "actual_temperature_hk1": {
+        "name": "Werkelijke temperatuur verwarmingscircuit 1"
+      },
+      "target_temperature_hk1": {
+        "name": "Gewenste temperatuur verwarmingscircuit 1"
+      },
+      "flow_temperature_wp": {
+        "name": "Aanvoertemperatuur WP"
+      },
+      "flow_temperature_nhz": {
+        "name": "Aanvoertemperatuur bijverwarming"
+      },
+      "return_temperature": {
+        "name": "Retourtemperatuur"
+      },
+      "actual_temperature_buffer": {
+        "name": "Buffertemperatuur"
+      },
+      "target_temperature_buffer": {
+        "name": "Gewenste buffertemperatuur"
+      },
+      "heater_pressure": {
+        "name": "Druk verwarmingscircuit"
+      },
+      "volume_stream": {
+        "name": "Debiet verwarming"
+      },
+      "source_temperature": {
+        "name": "Brontemperatuur"
+      },
+      "source_pressure": {
+        "name": "Brondruk"
+      },
+      "flow_temperature_wp1": {
+        "name": "Aanvoertemperatuur warmtepomp WP1"
+      },
+      "return_temperature_wp1": {
+        "name": "Retourtemperatuur warmtepomp WP1"
+      },
+      "hot_gas_temperature_wp1": {
+        "name": "Heetgastemperatuur WP1"
+      },
+      "low_pressure_wp1": {
+        "name": "Lage druk WP1"
+      },
+      "high_pressure_wp1": {
+        "name": "Hoge druk WP1"
+      },
+      "volume_stream_wp1": {
+        "name": "Waterdebiet warmtepomp WP1"
+      },
+      "current_power_consumption": {
+        "name": "Opgenomen vermogen omvormer"
+      },
+      "produced_heating_today": {
+        "name": "Warmtehoeveelheid verwarmen vandaag"
+      },
+      "produced_heating_total": {
+        "name": "Warmtehoeveelheid verwarmen totaal"
+      },
+      "produced_water_heating_today": {
+        "name": "Warmtehoeveelheid tapwater vandaag"
+      },
+      "produced_water_heating_total": {
+        "name": "Warmtehoeveelheid tapwater totaal"
+      },
+      "produced_electrical_booster_heating_total": {
+        "name": "Warmtehoeveelheid bijverwarming verwarmen totaal"
+      },
+      "produced_electrical_booster_water_heating_total": {
+        "name": "Warmtehoeveelheid bijverwarming tapwater totaal"
+      },
+      "consumed_heating_today": {
+        "name": "Stroomverbruik verwarmen vandaag"
+      },
+      "consumed_water_heating_today": {
+        "name": "Stroomverbruik tapwater vandaag"
+      },
+      "consumed_heating_total": {
+        "name": "Stroomverbruik verwarmen totaal"
+      },
+      "consumed_water_heating_total": {
+        "name": "Stroomverbruik tapwater totaal"
+      },
+      "compressor_heating": {
+        "name": "Looptijd compressor verwarmen"
+      },
+      "compressor_heating_hp_1": {
+        "name": "Looptijd compressor verwarmen WP1"
+      },
+      "compressor_heating_water": {
+        "name": "Looptijd compressor tapwater"
+      },
+      "compressor_heating_water_hp_1": {
+        "name": "Looptijd compressor tapwater WP1"
+      },
+      "cooling_runtime": {
+        "name": "Looptijd passieve koeling"
+      },
+      "cooling_runtime_hp_1": {
+        "name": "Looptijd passieve koeling WP1"
+      },
+      "nhz_1_runtime": {
+        "name": "Looptijd bijverwarming 1"
+      },
+      "nhz_2_runtime": {
+        "name": "Looptijd bijverwarming 2"
+      },
+      "nhz_1_2_runtime": {
+        "name": "Looptijd bijverwarming 1/2"
+      },
+      "produced_heating_last_24h": {
+        "name": "Warmtehoeveelheid verwarmen laatste 24 u"
+      },
+      "produced_heating_12m": {
+        "name": "Warmtehoeveelheid verwarmen laatste 12 maanden"
+      },
+      "produced_heating_prev_12m": {
+        "name": "Warmtehoeveelheid verwarmen vorige 12 maanden"
+      },
+      "produced_water_heating_last_24h": {
+        "name": "Warmtehoeveelheid warm water laatste 24 u"
+      },
+      "produced_water_heating_12m": {
+        "name": "Warmtehoeveelheid warm water laatste 12 maanden"
+      },
+      "produced_water_heating_prev_12m": {
+        "name": "Warmtehoeveelheid warm water vorige 12 maanden"
+      },
+      "consumed_heating_last_24h": {
+        "name": "Stroomverbruik verwarmen laatste 24 u"
+      },
+      "consumed_heating_12m": {
+        "name": "Stroomverbruik verwarmen laatste 12 maanden"
+      },
+      "consumed_heating_prev_12m": {
+        "name": "Stroomverbruik verwarmen vorige 12 maanden"
+      },
+      "consumed_water_heating_last_24h": {
+        "name": "Stroomverbruik warm water laatste 24 u"
+      },
+      "consumed_water_heating_12m": {
+        "name": "Stroomverbruik warm water laatste 12 maanden"
+      },
+      "consumed_water_heating_prev_12m": {
+        "name": "Stroomverbruik warm water vorige 12 maanden"
+      },
+      "efficiency_heating_1_24_h": {
+        "name": "Efficiëntie verwarmen laatste 24 u"
+      },
+      "efficiency_heating_1_12_m": {
+        "name": "Efficiëntie verwarmen laatste 12 maanden"
+      },
+      "efficiency_heating_13_24_m": {
+        "name": "Efficiëntie verwarmen vorige 12 maanden"
+      },
+      "efficiency_dhw_1_24_h": {
+        "name": "Efficiëntie warm water laatste 24 u"
+      },
+      "efficiency_dhw_1_12_m": {
+        "name": "Efficiëntie warm water laatste 12 maanden"
+      },
+      "efficiency_dhw_13_24_m": {
+        "name": "Efficiëntie warm water vorige 12 maanden"
+      },
+      "sg_ready_state": {
+        "name": "SG Ready"
+      },
+      "actual_humidity": {
+        "name": "Luchtvochtigheid"
+      },
+      "flow_temperature": {
+        "name": "Aanvoertemperatuur"
+      },
+      "hot_gas_temperature": {
+        "name": "Heetgastemperatuur"
+      },
+      "high_pressure": {
+        "name": "Hoge druk"
+      },
+      "low_pressure": {
+        "name": "Lage druk"
+      },
+      "compressor_starts": {
+        "name": "Compressorstarts"
+      },
+      "compressor_speed": {
+        "name": "Compressortoerental actueel"
+      },
+      "actual_temperature": {
+        "name": "Werkelijke temperatuur"
+      },
+      "target_temperature": {
+        "name": "Gewenste temperatuur"
+      },
+      "actual_temperature_fek": {
+        "name": "Werkelijke temperatuur FEK"
+      },
+      "target_temperature_fek": {
+        "name": "Gewenste temperatuur FEK"
+      },
+      "actual_humidity_hk2": {
+        "name": "Relatieve luchtvochtigheid ruimte verwarmingscircuit 2"
+      },
+      "actual_humidity_hk3": {
+        "name": "Relatieve luchtvochtigheid ruimte verwarmingscircuit 3"
+      },
+      "actual_humidity_hk4": {
+        "name": "Relatieve luchtvochtigheid ruimte verwarmingscircuit 4"
+      },
+      "actual_humidity_hk5": {
+        "name": "Relatieve luchtvochtigheid ruimte verwarmingscircuit 5"
+      },
+      "dew_point_temperature": {
+        "name": "Dauwpunttemperatuur"
+      },
+      "dew_point_temperature_hk2": {
+        "name": "Dauwpunttemperatuur verwarmingscircuit 2"
+      },
+      "dew_point_temperature_hk3": {
+        "name": "Dauwpunttemperatuur verwarmingscircuit 3"
+      },
+      "dew_point_temperature_hk4": {
+        "name": "Dauwpunttemperatuur verwarmingscircuit 4"
+      },
+      "dew_point_temperature_hk5": {
+        "name": "Dauwpunttemperatuur verwarmingscircuit 5"
+      },
+      "actual_temperature_hk2": {
+        "name": "Werkelijke temperatuur verwarmingscircuit 2"
+      },
+      "target_temperature_hk2": {
+        "name": "Gewenste temperatuur verwarmingscircuit 2"
+      },
+      "actual_temperature_hk3": {
+        "name": "Werkelijke temperatuur verwarmingscircuit 3"
+      },
+      "target_temperature_hk3": {
+        "name": "Gewenste temperatuur verwarmingscircuit 3"
+      },
+      "actual_temperature_hk4": {
+        "name": "Werkelijke temperatuur verwarmingscircuit 4"
+      },
+      "target_temperature_hk4": {
+        "name": "Gewenste temperatuur verwarmingscircuit 4"
+      },
+      "actual_temperature_hk5": {
+        "name": "Werkelijke temperatuur verwarmingscircuit 5"
+      },
+      "target_temperature_hk5": {
+        "name": "Gewenste temperatuur verwarmingscircuit 5"
+      },
+      "actual_temperature_cooling_fancoil": {
+        "name": "Werkelijke temperatuur koeling ventilatorconvector"
+      },
+      "target_temperature_cooling_fancoil": {
+        "name": "Gewenste temperatuur koeling ventilatorconvector"
+      },
+      "actual_temperature_cooling_surface": {
+        "name": "Werkelijke temperatuur vlakkoeling"
+      },
+      "target_temperature_cooling_surface": {
+        "name": "Gewenste temperatuur vlakkoeling"
+      },
+      "target_temperature_cooling_circuit_1_hk1": {
+        "name": "Gewenste temperatuur koelcircuit 1 / verwarmingscircuit 1"
+      },
+      "solar_cylinder_temperature": {
+        "name": "Temperatuur zonneboiler"
+      },
+      "solar_runtime": {
+        "name": "Looptijd zonne-energie"
+      },
+      "actual_room_temperature_hk2": {
+        "name": "Ruimtetemperatuur verwarmingscircuit 2"
+      },
+      "target_room_temperature_hk2": {
+        "name": "Gewenste ruimtetemperatuur verwarmingscircuit 2"
+      },
+      "actual_room_temperature_hk3": {
+        "name": "Ruimtetemperatuur verwarmingscircuit 3"
+      },
+      "actual_room_temperature_hk4": {
+        "name": "Ruimtetemperatuur verwarmingscircuit 4"
+      },
+      "actual_room_temperature_hk5": {
+        "name": "Ruimtetemperatuur verwarmingscircuit 5"
+      },
+      "target_room_temperature_hk3": {
+        "name": "Gewenste ruimtetemperatuur verwarmingscircuit 3"
+      },
+      "target_room_temperature_hk4": {
+        "name": "Gewenste ruimtetemperatuur verwarmingscircuit 4"
+      },
+      "target_room_temperature_hk5": {
+        "name": "Gewenste ruimtetemperatuur verwarmingscircuit 5"
+      },
+      "solar_collector_temperature": {
+        "name": "Collectortemperatuur"
+      },
+      "min_source_temperature": {
+        "name": "Minimale brontemperatuur"
+      },
+      "return_temperature_wp2": {
+        "name": "Retourtemperatuur warmtepomp WP2"
+      },
+      "flow_temperature_wp2": {
+        "name": "Aanvoertemperatuur warmtepomp WP2"
+      },
+      "hot_gas_temperature_wp2": {
+        "name": "Heetgastemperatuur WP2"
+      },
+      "low_pressure_wp2": {
+        "name": "Lage druk WP2"
+      },
+      "high_pressure_wp2": {
+        "name": "Hoge druk WP2"
+      },
+      "volume_stream_wp2": {
+        "name": "Waterdebiet warmtepomp WP2"
+      },
+      "active_error": {
+        "name": "Actieve fout"
+      },
+      "produced_heating": {
+        "name": "Warmtehoeveelheid verwarmen"
+      },
+      "produced_water_heating": {
+        "name": "Warmtehoeveelheid tapwater"
+      },
+      "consumed_heating": {
+        "name": "Stroomverbruik verwarmen"
+      },
+      "consumed_water_heating": {
+        "name": "Stroomverbruik tapwater"
+      },
+      "consumed_cooling_last_24h": {
+        "name": "Stroomverbruik koelen laatste 24 u"
+      },
+      "consumed_cooling_12m": {
+        "name": "Stroomverbruik koelen laatste 12 maanden"
+      },
+      "consumed_cooling_prev_12m": {
+        "name": "Stroomverbruik koelen vorige 12 maanden"
+      },
+      "produced_cooling_total": {
+        "name": "Koudehoeveelheid totaal"
+      },
+      "cooling_energy_last_24h": {
+        "name": "Koudehoeveelheid laatste 24 u"
+      },
+      "cooling_energy_12m": {
+        "name": "Koudehoeveelheid laatste 12 maanden"
+      },
+      "cooling_energy_prev_12m": {
+        "name": "Koudehoeveelheid vorige 12 maanden"
+      },
+      "efficiency_cooling_1_24_h": {
+        "name": "Efficiëntie koelen laatste 24 u"
+      },
+      "efficiency_cooling_1_12_m": {
+        "name": "Efficiëntie koelen laatste 12 maanden"
+      },
+      "efficiency_cooling_13_24_m": {
+        "name": "Efficiëntie koelen vorige 12 maanden"
+      },
+      "produced_recovery": {
+        "name": "Warmteterugwinning"
+      },
+      "produced_recovery_total": {
+        "name": "Warmteterugwinning totaal"
+      },
+      "produced_solar_heating": {
+        "name": "Zonne-energie verwarmen"
+      },
+      "produced_solar_heating_total": {
+        "name": "Zonne-energie verwarmen totaal"
+      },
+      "produced_solar_water_heating_total": {
+        "name": "Zonne-energie tapwater totaal"
+      },
+      "produced_solar_water_heating": {
+        "name": "Zonne-energie tapwater"
+      },
+      "produced_recovery_today": {
+        "name": "Warmteterugwinning vandaag"
+      },
+      "produced_solar_heating_today": {
+        "name": "Zonne-energie verwarmen vandaag"
+      },
+      "produced_solar_water_heating_today": {
+        "name": "Zonne-energie tapwater vandaag"
+      },
+      "compressor_cooling": {
+        "name": "Looptijd compressor koelen"
+      },
+      "electrical_booster_heating": {
+        "name": "Looptijd bijverwarming verwarmen"
+      },
+      "electrical_booster_heating_water": {
+        "name": "Looptijd bijverwarming tapwater"
+      },
+      "ventilation_air_actual_fan_speed": {
+        "name": "Ventilatielucht actueel ventilatortoerental"
+      },
+      "ventilation_air_target_flow_rate": {
+        "name": "Ventilatielucht gewenst debiet"
+      },
+      "extract_air_actual": {
+        "name": "Afvoerlucht actueel ventilatortoerental"
+      },
+      "extract_air_target_flowrate": {
+        "name": "Afvoerlucht gewenst debiet"
+      },
+      "extract_air_dew_point": {
+        "name": "Dauwpunt afvoerlucht"
+      },
+      "extract_air_humidity": {
+        "name": "Luchtvochtigheid afvoerlucht"
+      },
+      "extract_air_temperature": {
+        "name": "Temperatuur afvoerlucht"
+      },
+      "outside_air_temperature": {
+        "name": "Temperatuur buitenlucht"
+      },
+      "supply_air_temperature": {
+        "name": "Temperatuur toevoerlucht"
+      },
+      "supply_air_flow_rate": {
+        "name": "Debiet toevoerlucht"
+      },
+      "exhaust_air_flow_rate": {
+        "name": "Debiet uitblaaslucht"
+      },
+      "supply_air_fan_control": {
+        "name": "Sturing ventilator toevoerlucht"
+      },
+      "exhaust_air_fan_control": {
+        "name": "Sturing ventilator uitblaaslucht"
+      },
+      "estimated_water_inverter_cop_heating_hp_1": {
+        "name": "Geschatte water/omvormer-COP verwarmen WP1"
+      },
+      "estimated_water_inverter_cop_dhw_hp_1": {
+        "name": "Geschatte water/omvormer-COP tapwater WP1"
       }
     },
     "binary_sensor": {
@@ -466,6 +943,474 @@
       },
       "http_fault": {
         "name": "Storing"
+      },
+      "compressor_on": {
+        "name": "Compressor"
+      },
+      "evaporator_defrost": {
+        "name": "Ontdooien"
+      },
+      "is_heating": {
+        "name": "Verwarmen"
+      },
+      "is_heating_water": {
+        "name": "Warmwaterbedrijf"
+      },
+      "heating_circuit_1_pump": {
+        "name": "Pomp verwarmingscircuit 1"
+      },
+      "buffer_1_charging_pump": {
+        "name": "Bufferpomp 1"
+      },
+      "dhw_charging_pump": {
+        "name": "Laadpomp warm water"
+      },
+      "source_pump": {
+        "name": "Bronpomp"
+      },
+      "emergency_heating_1": {
+        "name": "Elektrische bijverwarming trap 1"
+      },
+      "emergency_heating_2": {
+        "name": "Elektrische bijverwarming trap 2"
+      },
+      "error_status": {
+        "name": "Storing"
+      },
+      "circulation_pump": {
+        "name": "Circulatiepomp"
+      },
+      "pump_on_hk1": {
+        "name": "Pomp VC 1"
+      },
+      "pump_on_hk2": {
+        "name": "Pomp VC 2"
+      },
+      "heat_up_program": {
+        "name": "Opwarmprogramma"
+      },
+      "nhz_stages_running": {
+        "name": "Bijverwarmingstrappen actief"
+      },
+      "is_summer_mode": {
+        "name": "Zomerbedrijf"
+      },
+      "is_cooling": {
+        "name": "Koelbedrijf"
+      },
+      "power_off": {
+        "name": "Blokkeringstijd energiebedrijf"
+      },
+      "cooling_mode": {
+        "name": "Koeling actief"
+      },
+      "heating_circuit_2_pump": {
+        "name": "Pomp verwarmingscircuit 2"
+      },
+      "heating_circuit_3_pump": {
+        "name": "Pomp verwarmingscircuit 3"
+      },
+      "heating_circuit_4_pump": {
+        "name": "Pomp verwarmingscircuit 4"
+      },
+      "heating_circuit_5_pump": {
+        "name": "Pomp verwarmingscircuit 5"
+      },
+      "buffer_2_charging_pump": {
+        "name": "Bufferpomp 2"
+      },
+      "buffer_3_charging_pump": {
+        "name": "Bufferpomp 3"
+      },
+      "buffer_4_charging_pump": {
+        "name": "Bufferpomp 4"
+      },
+      "buffer_5_charging_pump": {
+        "name": "Bufferpomp 5"
+      },
+      "buffer_6_charging_pump": {
+        "name": "Bufferpomp 6"
+      },
+      "diff_controller_1_pump": {
+        "name": "Pomp differentieelregelaar 1"
+      },
+      "diff_controller_2_pump": {
+        "name": "Pomp differentieelregelaar 2"
+      },
+      "pool_primary_pump": {
+        "name": "Primaire pomp zwembad"
+      },
+      "pool_secondary_pump": {
+        "name": "Secundaire pomp zwembad"
+      },
+      "heat_pump_1_on": {
+        "name": "Warmtepomp 1 aan"
+      },
+      "heat_pump_2_on": {
+        "name": "Warmtepomp 2 aan"
+      },
+      "heat_pump_3_on": {
+        "name": "Warmtepomp 3 aan"
+      },
+      "heat_pump_4_on": {
+        "name": "Warmtepomp 4 aan"
+      },
+      "heat_pump_5_on": {
+        "name": "Warmtepomp 5 aan"
+      },
+      "heat_pump_6_on": {
+        "name": "Warmtepomp 6 aan"
+      },
+      "second_generator_dhw": {
+        "name": "Tweede warmteopwekker tapwater"
+      },
+      "second_generator_heating": {
+        "name": "Tweede warmteopwekker verwarmen"
+      },
+      "mixer_open_htg_circuit_2": {
+        "name": "Mengklep open verwarmingscircuit 2"
+      },
+      "mixer_open_htg_circuit_3": {
+        "name": "Mengklep open verwarmingscircuit 3"
+      },
+      "mixer_open_htg_circuit_4": {
+        "name": "Mengklep open verwarmingscircuit 4"
+      },
+      "mixer_open_htg_circuit_5": {
+        "name": "Mengklep open verwarmingscircuit 5"
+      },
+      "mixer_close_htg_circuit_2": {
+        "name": "Mengklep dicht verwarmingscircuit 2"
+      },
+      "mixer_close_htg_circuit_3": {
+        "name": "Mengklep dicht verwarmingscircuit 3"
+      },
+      "mixer_close_htg_circuit_4": {
+        "name": "Mengklep dicht verwarmingscircuit 4"
+      },
+      "mixer_close_htg_circuit_5": {
+        "name": "Mengklep dicht verwarmingscircuit 5"
+      },
+      "emergency_heating_1_2": {
+        "name": "Elektrische bijverwarming trap 1 & 2"
+      },
+      "switching_program_enabled": {
+        "name": "Schakelprogramma actief"
+      },
+      "electric_reheating": {
+        "name": "Elektrische naverwarming"
+      },
+      "service": {
+        "name": "Service"
+      },
+      "filter": {
+        "name": "Filter"
+      },
+      "ventilation": {
+        "name": "Ventilatie"
+      },
+      "filter_extract_air": {
+        "name": "Filter afvoerlucht"
+      },
+      "filter_ventilation_air": {
+        "name": "Filter ventilatielucht"
+      }
+    },
+    "switch": {
+      "sg_ready_input_1": {
+        "name": "SG Ready-ingang 1"
+      },
+      "sg_ready_input_2": {
+        "name": "SG Ready-ingang 2"
+      },
+      "sg_ready_active": {
+        "name": "SG Ready actief"
+      }
+    },
+    "number": {
+      "comfort_temperature_target_hk1": {
+        "name": "Comfort gewenste temperatuur verwarmingscircuit 1"
+      },
+      "eco_temperature_target_hk1": {
+        "name": "ECO gewenste temperatuur verwarmingscircuit 1"
+      },
+      "comfort_temperature_target_hk2": {
+        "name": "Comfort gewenste temperatuur verwarmingscircuit 2"
+      },
+      "eco_temperature_target_hk2": {
+        "name": "ECO gewenste temperatuur verwarmingscircuit 2"
+      },
+      "comfort_temperature_target_hk3": {
+        "name": "Comfort gewenste temperatuur verwarmingscircuit 3"
+      },
+      "comfort_temperature_target_hk4": {
+        "name": "Comfort gewenste temperatuur verwarmingscircuit 4"
+      },
+      "comfort_temperature_target_hk5": {
+        "name": "Comfort gewenste temperatuur verwarmingscircuit 5"
+      },
+      "eco_temperature_target_hk3": {
+        "name": "ECO gewenste temperatuur verwarmingscircuit 3"
+      },
+      "eco_temperature_target_hk4": {
+        "name": "ECO gewenste temperatuur verwarmingscircuit 4"
+      },
+      "eco_temperature_target_hk5": {
+        "name": "ECO gewenste temperatuur verwarmingscircuit 5"
+      },
+      "dualmode_temperature_hzg": {
+        "name": "Bivalentietemperatuur verwarmen"
+      },
+      "comfort_water_temperature_target": {
+        "name": "Comfort gewenste tapwatertemperatuur"
+      },
+      "eco_water_temperature_target": {
+        "name": "ECO gewenste tapwatertemperatuur"
+      },
+      "manual_water_temperature_target": {
+        "name": "Handmatige gewenste tapwatertemperatuur"
+      },
+      "manual_hc_set_hk1": {
+        "name": "Handmatige gewenste waarde verwarmingscircuit 1"
+      },
+      "manual_hc_set_hk2": {
+        "name": "Handmatige gewenste waarde verwarmingscircuit 2"
+      },
+      "dualmode_temperature_ww": {
+        "name": "Bivalentietemperatuur tapwater"
+      },
+      "area_cooling_target_room_temperature": {
+        "name": "Vlakkoeling gewenste ruimtetemperatuur"
+      },
+      "area_cooling_target_flow_temperature": {
+        "name": "Vlakkoeling gewenste aanvoertemperatuur"
+      },
+      "area_cooling_flow_temperature_hysteresis": {
+        "name": "Vlakkoeling hysterese aanvoertemperatuur"
+      },
+      "fan_cooling_target_room_temperature": {
+        "name": "Ventilatorkoeling gewenste ruimtetemperatuur"
+      },
+      "fan_cooling_target_flow_temperature": {
+        "name": "Ventilatorkoeling gewenste aanvoertemperatuur"
+      },
+      "fan_cooling_flow_temperature_hysteresis": {
+        "name": "Ventilatorkoeling hysterese aanvoertemperatuur"
+      },
+      "heating_curve_rise_hk1": {
+        "name": "Stookcurve helling verwarmingscircuit 1"
+      },
+      "heating_curve_rise_hk2": {
+        "name": "Stookcurve helling verwarmingscircuit 2"
+      },
+      "heating_curve_rise_hk3": {
+        "name": "Stookcurve helling verwarmingscircuit 3"
+      },
+      "heating_curve_rise_hk4": {
+        "name": "Stookcurve helling verwarmingscircuit 4"
+      },
+      "heating_curve_rise_hk5": {
+        "name": "Stookcurve helling verwarmingscircuit 5"
+      },
+      "fan_level_comfort": {
+        "name": "Ventilatortrap dag"
+      },
+      "fan_level_eco": {
+        "name": "Ventilatortrap nacht"
+      },
+      "fan_level_party": {
+        "name": "Ventilatortrap party"
+      },
+      "fan_level_manual": {
+        "name": "Ventilatortrap handmatig"
+      },
+      "ventilation_stage_comfort": {
+        "name": "Ventilatietrap comfortbedrijf"
+      },
+      "ventilation_stage_eco": {
+        "name": "Ventilatietrap ECO-bedrijf"
+      },
+      "ventilation_stage_standby": {
+        "name": "Ventilatietrap stand-by"
+      },
+      "comfort_cooling_temperature_target_hk1": {
+        "name": "Comfort gewenste koeltemperatuur verwarmingscircuit 1"
+      },
+      "eco_cooling_temperature_target_hk1": {
+        "name": "ECO gewenste koeltemperatuur verwarmingscircuit 1"
+      },
+      "comfort_cooling_temperature_target_hk2": {
+        "name": "Comfort gewenste koeltemperatuur verwarmingscircuit 2"
+      },
+      "eco_cooling_temperature_target_hk2": {
+        "name": "ECO gewenste koeltemperatuur verwarmingscircuit 2"
+      },
+      "heating_curve_low_end_hk1": {
+        "name": "Stookcurve voetpunt verwarmingscircuit 1"
+      },
+      "heating_curve_low_end_hk2": {
+        "name": "Stookcurve voetpunt verwarmingscircuit 2"
+      },
+      "comfort_temperature_target_hk1_thz": {
+        "name": "Comfort gewenste temperatuur verwarmingscircuit 1"
+      },
+      "eco_temperature_target_hk1_thz": {
+        "name": "ECO gewenste temperatuur verwarmingscircuit 1"
+      },
+      "comfort_temperature_target_hk2_thz": {
+        "name": "Comfort gewenste temperatuur verwarmingscircuit 2"
+      },
+      "eco_temperature_target_hk2_thz": {
+        "name": "ECO gewenste temperatuur verwarmingscircuit 2"
+      },
+      "comfort_temperature_target_hk3_thz": {
+        "name": "Comfort gewenste temperatuur verwarmingscircuit 3"
+      },
+      "eco_temperature_target_hk3_thz": {
+        "name": "ECO gewenste temperatuur verwarmingscircuit 3"
+      },
+      "comfort_water_temperature_target_thz": {
+        "name": "Comfort gewenste tapwatertemperatuur"
+      },
+      "eco_water_temperature_target_thz": {
+        "name": "ECO gewenste tapwatertemperatuur"
+      }
+    },
+    "button": {
+      "reset_heatpump": {
+        "name": "Warmtepomp resetten"
+      },
+      "scan_registers": {
+        "name": "Modbus-registers scannen"
+      }
+    },
+    "select": {
+      "operation_mode": {
+        "name": "Bedrijfsmodus",
+        "state": {
+          "automatic": "Automatisch",
+          "comfort": "Comfort",
+          "eco": "ECO",
+          "emergency": "Noodbedrijf",
+          "manual": "Handmatig",
+          "program": "Programmabedrijf",
+          "ready": "Stand-by",
+          "water_heating": "Tapwaterbedrijf"
+        }
+      },
+      "operation_mode_thz": {
+        "name": "Bedrijfsmodus",
+        "state": {
+          "automatic": "Automatisch",
+          "comfort": "Comfort",
+          "eco": "ECO",
+          "emergency": "Noodbedrijf",
+          "manual": "Handmatig",
+          "program": "Programmabedrijf",
+          "ready": "Stand-by",
+          "water_heating": "Tapwaterbedrijf"
+        }
+      }
+    },
+    "climate": {
+      "climate_hk_1": {
+        "name": "Verwarmingscircuit 1",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Automatisch",
+              "emergency": "Noodbedrijf",
+              "manual": "Handmatig",
+              "program": "Programmabedrijf",
+              "ready": "Stand-by",
+              "water_heating": "Tapwaterbedrijf"
+            }
+          }
+        }
+      },
+      "climate_hk_2": {
+        "name": "Verwarmingscircuit 2",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Automatisch",
+              "emergency": "Noodbedrijf",
+              "manual": "Handmatig",
+              "program": "Programmabedrijf",
+              "ready": "Stand-by",
+              "water_heating": "Tapwaterbedrijf"
+            }
+          }
+        }
+      },
+      "climate_hk_3": {
+        "name": "Verwarmingscircuit 3",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Automatisch",
+              "emergency": "Noodbedrijf",
+              "manual": "Handmatig",
+              "program": "Programmabedrijf",
+              "ready": "Stand-by",
+              "water_heating": "Tapwaterbedrijf"
+            }
+          }
+        }
+      },
+      "climate_hk_4": {
+        "name": "Verwarmingscircuit 4",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Automatisch",
+              "emergency": "Noodbedrijf",
+              "manual": "Handmatig",
+              "program": "Programmabedrijf",
+              "ready": "Stand-by",
+              "water_heating": "Tapwaterbedrijf"
+            }
+          }
+        }
+      },
+      "climate_hk_5": {
+        "name": "Verwarmingscircuit 5",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Automatisch",
+              "emergency": "Noodbedrijf",
+              "manual": "Handmatig",
+              "program": "Programmabedrijf",
+              "ready": "Stand-by",
+              "water_heating": "Tapwaterbedrijf"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "scan_mode": {
+      "options": {
+        "full": "Volledig (met tussenruimtes)",
+        "known": "Bekende bereiken"
+      }
+    }
+  },
+  "services": {
+    "scan_registers": {
+      "name": "Modbus-registers scannen",
+      "description": "Leest elk Modbus-registerblok van de regelaar één keer, toont wat elk adres bevat en welke registers overeenkomen met de waarden van de webinterface. Voor foutopsporing; het resultaat staat ook in de diagnosedownload.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apparaat",
+          "description": "De Stiebel Eltron ISG-vermelding die gescand wordt."
+        },
+        "mode": {
+          "name": "Modus",
+          "description": "Bekend: de registerbereiken die de bibliotheek leest. Volledig: ook de tussenruimtes, om ongedocumenteerde registers te vinden."
+        }
       }
     }
   }
