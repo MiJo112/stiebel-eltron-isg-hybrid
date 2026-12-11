@@ -25,7 +25,13 @@ from pystiebeleltron.lwz import LwzStiebelEltronAPI
 from pystiebeleltron.wpm import WpmStiebelEltronAPI
 from pystiebeleltron.wpm3i import Wpm3iStiebelEltronAPI
 
-from .const import ATTR_MANUFACTURER, DEFAULT_SCAN_INTERVAL, DEFAULT_TITLE, DOMAIN
+from .const import (
+    ATTR_MANUFACTURER,
+    DEFAULT_SCAN_INTERVAL,
+    DEFAULT_TITLE,
+    DOMAIN,
+    LEGACY_DEFAULT_TITLE,
+)
 from .values import is_measurement, valid_value
 
 if TYPE_CHECKING:
@@ -93,15 +99,16 @@ def _component_rows(component: Component) -> dict[str, Any]:
 
 
 def device_name(entry: StiebelEltronConfigEntry, model: ControllerModel | None) -> str:
-    """Return the device name: the entry's name, else the model's name.
+    """Return the device name: the entry's name.
 
     Renaming the entry renames the device (and new entity ids) on the next
-    reload, as the web integration did.
+    reload, as the web integration did. An entry an earlier release left
+    unnamed keeps the model's name its device has had so far.
     """
     title = entry.title.strip()
-    if title and title != DEFAULT_TITLE:
-        return title
-    return coordinator_display_name(model) if model is not None else DEFAULT_TITLE
+    if title == LEGACY_DEFAULT_TITLE and model is not None:
+        return coordinator_display_name(model)
+    return title or DEFAULT_TITLE
 
 
 def coordinator_display_name(model: ControllerModel) -> str:

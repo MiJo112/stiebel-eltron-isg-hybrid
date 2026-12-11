@@ -62,7 +62,7 @@ async def test_full_flow(hass: HomeAssistant) -> None:
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Stiebel Eltron"
+    assert result["title"] == "ISG"
     assert result["data"] == USER_INPUT | MODBUS_ONLY
 
 
@@ -180,7 +180,7 @@ async def test_form_cannot_connect(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "cannot_connect"}
-    assert_suggested_values(result, USER_INPUT)
+    assert_suggested_values(result, USER_INPUT | {CONF_NAME: "ISG"})
 
     failing_mock.side_effect = None
 
@@ -215,7 +215,7 @@ async def test_form_cannot_acquire_shared_connection(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "link_conflict"}
-    assert_suggested_values(result, USER_INPUT)
+    assert_suggested_values(result, USER_INPUT | {CONF_NAME: "ISG"})
 
 
 async def test_form_unknown_exception(
@@ -236,7 +236,7 @@ async def test_form_unknown_exception(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "unknown"}
-    assert_suggested_values(result, USER_INPUT)
+    assert_suggested_values(result, USER_INPUT | {CONF_NAME: "ISG"})
 
     mock_get_controller_model.side_effect = None
     mock_get_controller_model.return_value = ControllerModel.LWZ  # Valid model (LWZ)
@@ -268,7 +268,7 @@ async def test_form_reports_unsupported_controller(
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "unsupported_controller"}
     assert result["description_placeholders"] == {"model_id": "165"}
-    assert_suggested_values(result, USER_INPUT)
+    assert_suggested_values(result, USER_INPUT | {CONF_NAME: "ISG"})
     assert hass.config_entries.async_entries(DOMAIN) == []
     assert mock_modbus_connection.connected is False
     mock_modbus_connection_class.assert_called_once_with(
@@ -488,7 +488,7 @@ async def test_dhcp_discovery_flow(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Stiebel Eltron"
+    assert result["title"] == "ISG"
     assert result["data"] == {CONF_HOST: "1.1.1.2", CONF_PORT: 502} | MODBUS_ONLY
     assert result["result"].unique_id == "00:00:00:00:00:01"
 

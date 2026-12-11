@@ -10,7 +10,7 @@
         },
         "data_description": {
           "host": "IP adresa nebo název hostitele webového serveru Stiebel Eltron ISG.",
-          "name": "Pojmenuje zařízení a ID entit, např. „HS13“ dá sensor.hs13_…. Bez názvu se zařízení jmenuje podle modelu regulátoru. Položku lze později přejmenovat.",
+          "name": "Pojmenuje zařízení a ID entit, např. „ISG“ dá sensor.isg_…. Bez názvu se použije „ISG“. Položku lze později přejmenovat.",
           "port": "Modbus TCP port ISG (výchozí: 502)."
         }
       },

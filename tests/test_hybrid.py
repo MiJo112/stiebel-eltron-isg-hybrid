@@ -222,18 +222,43 @@ async def test_web_value_stands_in_where_modbus_has_none(
     await hass.async_block_till_done()
     assert _platform_of(hass, f"http_{SHARED_KEY}") is None
 
-    # The Modbus entity exists but holds no value on this controller.
+    # The Modbus entity exists but its register holds no value on this
+    # controller.
     entity_id = er.async_get(hass).async_get_entity_id(
         "sensor", DOMAIN, f"{ENTRY_ID}_outdoor_temperature"
     )
-    hass.states.async_set(entity_id, "unavailable")
-    await entry.runtime_data.http.coordinator.async_refresh()
-    await hass.async_block_till_done()
+    modbus = entry.runtime_data.modbus
+    with patch.object(modbus, "key_has_value", return_value=False):
+        hass.states.async_set(entity_id, "unavailable")
+        await entry.runtime_data.http.coordinator.async_refresh()
+        await hass.async_block_till_done()
 
     assert _platform_of(hass, f"http_{SHARED_KEY}") == "sensor"
 
     # Once Modbus serves the value, the stand-in goes again.
     hass.states.async_set(entity_id, "4.5")
+    await entry.runtime_data.http.coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert _platform_of(hass, f"http_{SHARED_KEY}") is None
+
+
+async def test_no_web_duplicate_before_the_modbus_state(
+    hass: HomeAssistant, mock_wpm_api: MagicMock
+) -> None:
+    """A filled register keeps the web value out, even before Modbus has a state.
+
+    On a new entry the Modbus entities are added with the first web update, so
+    the web side may look before their first state is written.
+    """
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{ENTRY_ID}_outdoor_temperature"
+    )
+    hass.states.async_remove(entity_id)
     await entry.runtime_data.http.coordinator.async_refresh()
     await hass.async_block_till_done()
 

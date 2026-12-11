@@ -202,17 +202,18 @@ class _SeenAdder:
             # A Modbus outage says nothing about what the controller serves:
             # decide on a later update instead of adding a duplicate for good.
             return True
-        for modbus_key, entity_id in paired_modbus_entities(
+        if any(modbus.key_has_value(modbus_key) for modbus_key in pair.modbus_keys):
+            # The register holds the value: the Modbus entity exists or is
+            # about to be added, even if it has no state yet.
+            return True
+        for _modbus_key, entity_id in paired_modbus_entities(
             self._hass, self._entry, pair
         ):
             registry_entry = self._registry.async_get(entity_id)
             if registry_entry is not None and registry_entry.disabled_by:
-                # A disabled entity has no state. If its register holds a
-                # value, the entity was turned off on purpose: no web stand-in
-                # either. An empty register (or one no platform declared) is
-                # not served, whoever disabled the entity.
-                if modbus.key_has_value(modbus_key):
-                    return True
+                # A disabled entity has no state; its register is empty (or no
+                # platform declared it), checked above: not served, whoever
+                # disabled the entity.
                 continue
             state = self._hass.states.get(entity_id)
             if state is not None and state.state not in UNSERVED_STATES:

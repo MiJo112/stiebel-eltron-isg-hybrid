@@ -10,7 +10,7 @@
         },
         "data_description": {
           "host": "L'indirizzo IP o il nome host del server web ISG Stiebel Eltron.",
-          "name": "Assegna il nome al dispositivo e agli ID delle entità, ad es. \"HS13\" dà sensor.hs13_…. Senza nome il dispositivo prende il nome del modello del regolatore. La voce può essere rinominata in seguito.",
+          "name": "Assegna il nome al dispositivo e agli ID delle entità, ad es. \"ISG\" dà sensor.isg_…. Senza nome viene usato \"ISG\". La voce può essere rinominata in seguito.",
           "port": "La porta TCP Modbus dell'ISG (predefinita: 502)."
         }
       },

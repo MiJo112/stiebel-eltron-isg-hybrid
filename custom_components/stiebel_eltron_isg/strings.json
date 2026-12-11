@@ -12,7 +12,7 @@
         },
         "data_description": {
           "host": "The IP address or hostname of the Stiebel Eltron ISG web server.",
-          "name": "Names the device and the entity ids, e.g. \"HS13\" gives sensor.hs13_…. Without a name the device is named after the controller model. You can rename the entry later.",
+          "name": "Names the device and the entity ids, e.g. \"ISG\" gives sensor.isg_…. Without a name \"ISG\" is used. You can rename the entry later.",
           "port": "The Modbus TCP port of the ISG (default: 502). Leave it as it is on ISGs without Modbus.",
           "username": "Only if the ISG web interface asks for a login.",
           "password": "Only if the ISG web interface asks for a login."

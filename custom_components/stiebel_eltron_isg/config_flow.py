@@ -68,8 +68,8 @@ _CONNECTION_FIELDS = {
 }
 STEP_USER_DATA_SCHEMA = probatio.Schema({
     probatio.Required(CONF_HOST): TextSelector(),
-    # Names the device and so the entity ids, e.g. "HS13" -> sensor.hs13_...
-    probatio.Optional(CONF_NAME): TextSelector(),
+    # Names the device and so the entity ids, e.g. "ISG" -> sensor.isg_...
+    probatio.Optional(CONF_NAME, default=DEFAULT_TITLE): TextSelector(),
     **_CONNECTION_FIELDS,
 })
 # The name only names a new entry; an existing one is renamed in its menu.
