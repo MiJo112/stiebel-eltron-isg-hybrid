@@ -21,6 +21,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from ..const import ATTR_MANUFACTURER, DOMAIN
+from ..coordinator import device_name
 from ..entity import build_unique_id
 from ..value_sources import ValuePair, modbus_pair
 from .const import CREATE_KEYS_KEY, HW_VERSION_KEY, SW_VERSION_KEY
@@ -87,8 +88,10 @@ class StiebelEltronHttpEntity(CoordinatorEntity[StiebelEltronHttpCoordinator]):
         self._attr_unique_id = http_unique_id(entry.entry_id, description.key)
         # The same device as the Modbus entities. The MAC address is left out
         # on purpose: the manufacturer identifies an installation by it.
+        modbus = entry.runtime_data.modbus
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
+            name=device_name(entry, modbus.model if modbus is not None else None),
             manufacturer=ATTR_MANUFACTURER,
             sw_version=coordinator.device_data.get(SW_VERSION_KEY),
             hw_version=coordinator.device_data.get(HW_VERSION_KEY),

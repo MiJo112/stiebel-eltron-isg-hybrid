@@ -4,9 +4,10 @@ from unittest.mock import MagicMock, patch
 
 from homeassistant.components.modbus import async_get_temporary_unit
 from homeassistant.config_entries import SOURCE_DHCP, SOURCE_RECONFIGURE, SOURCE_USER
-from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from modbus_connection import ModbusTcpParams, ModbusTlsParams
 from modbus_connection.mock import MockModbusConnection
@@ -63,6 +64,27 @@ async def test_full_flow(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Stiebel Eltron"
     assert result["data"] == USER_INPUT | MODBUS_ONLY
+
+
+async def test_user_flow_names_the_entry(hass: HomeAssistant) -> None:
+    """A name becomes the entry title, which names the device, not entry data."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], USER_INPUT | {CONF_NAME: " HS13 "}
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "HS13"
+    assert result["data"] == USER_INPUT | MODBUS_ONLY
+    await hass.async_block_till_done()
+    entry_id = result["result"].entry_id
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, entry_id), entry_id
+    )
+    assert device is not None
+    assert device.name == "HS13"
 
 
 async def test_user_flow_strips_the_host(

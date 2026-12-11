@@ -7,7 +7,13 @@ from typing import Any, override
 
 from homeassistant.components.modbus import async_get_temporary_unit
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
+from homeassistant.const import (
+    CONF_HOST,
+    CONF_NAME,
+    CONF_PASSWORD,
+    CONF_PORT,
+    CONF_USERNAME,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.exceptions import HomeAssistantError
@@ -29,7 +35,14 @@ from pystiebeleltron import (
     get_controller_model,
 )
 
-from .const import CONF_USE_HTTP, CONF_USE_MODBUS, DEFAULT_PORT, DOMAIN, UNIT_ID
+from .const import (
+    CONF_USE_HTTP,
+    CONF_USE_MODBUS,
+    DEFAULT_PORT,
+    DEFAULT_TITLE,
+    DOMAIN,
+    UNIT_ID,
+)
 from .coordinator import CONTROLLER_FAMILIES
 from .http.coordinator import create_scraping_client
 from .http.scraper import (
@@ -42,6 +55,8 @@ _LOGGER = logging.getLogger(__name__)
 
 STEP_USER_DATA_SCHEMA = probatio.Schema({
     probatio.Required(CONF_HOST): TextSelector(),
+    # Names the device and so the entity ids, e.g. "HS13" -> sensor.hs13_...
+    probatio.Optional(CONF_NAME): TextSelector(),
     probatio.Required(CONF_PORT, default=DEFAULT_PORT): probatio.All(
         NumberSelector(
             NumberSelectorConfig(min=1, max=65535, mode=NumberSelectorMode.BOX)
@@ -268,7 +283,7 @@ class StiebelEltronConfigFlow(ConfigFlow, domain=DOMAIN):
         """Allow the user to confirm adding the discovered device."""
         if user_input is not None:
             return self.async_create_entry(
-                title="Stiebel Eltron", data=self._discovered_data
+                title=DEFAULT_TITLE, data=self._discovered_data
             )
 
         self._set_confirm_only()
@@ -295,7 +310,8 @@ class StiebelEltronConfigFlow(ConfigFlow, domain=DOMAIN):
                 description_placeholders = check_result.description_placeholders
             else:
                 return self.async_create_entry(
-                    title="Stiebel Eltron", data=check_result.data
+                    title=(user_input.get(CONF_NAME) or "").strip() or DEFAULT_TITLE,
+                    data=check_result.data,
                 )
 
         return self.async_show_form(

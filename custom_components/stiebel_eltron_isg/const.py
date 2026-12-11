@@ -3,6 +3,8 @@
 # Base component constants
 ATTR_MANUFACTURER = "Stiebel Eltron"
 DOMAIN = "stiebel_eltron_isg"
+# Entry title when no name was given; the device is then named after the model.
+DEFAULT_TITLE = "Stiebel Eltron"
 DEFAULT_SCAN_INTERVAL = 30
 DEFAULT_PORT = 502
 UNIT_ID = 1

@@ -5,10 +5,12 @@
         "description": "Inserire i dettagli di connessione per la pompa di calore Stiebel Eltron ISG.",
         "data": {
           "host": "L'indirizzo IP del tuo ISG",
+          "name": "Nome",
           "port": "La porta TCP a cui connettersi all'ISG"
         },
         "data_description": {
           "host": "L'indirizzo IP o il nome host del server web ISG Stiebel Eltron.",
+          "name": "Assegna il nome al dispositivo e agli ID delle entità, ad es. \"HS13\" dà sensor.hs13_…. Senza nome il dispositivo prende il nome del modello del regolatore. La voce può essere rinominata in seguito.",
           "port": "La porta TCP Modbus dell'ISG (predefinita: 502)."
         }
       },

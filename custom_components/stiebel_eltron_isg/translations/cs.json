@@ -5,10 +5,12 @@
         "description": "Zadejte přihlašovací údaje pro vaše tepelné čerpadlo Stiebel Eltron ISG.",
         "data": {
           "host": "IP adresa Vašeho Stiebel Eltron ISG",
+          "name": "Název",
           "port": "TCP port Vašeho Stiebel Eltron ISG (např. 502)"
         },
         "data_description": {
           "host": "IP adresa nebo název hostitele webového serveru Stiebel Eltron ISG.",
+          "name": "Pojmenuje zařízení a ID entit, např. „HS13“ dá sensor.hs13_…. Bez názvu se zařízení jmenuje podle modelu regulátoru. Položku lze později přejmenovat.",
           "port": "Modbus TCP port ISG (výchozí: 502)."
         }
       },

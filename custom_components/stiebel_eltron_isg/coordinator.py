@@ -25,12 +25,7 @@ from pystiebeleltron.lwz import LwzStiebelEltronAPI
 from pystiebeleltron.wpm import WpmStiebelEltronAPI
 from pystiebeleltron.wpm3i import Wpm3iStiebelEltronAPI
 
-from custom_components.stiebel_eltron_isg.const import (
-    ATTR_MANUFACTURER,
-    DEFAULT_SCAN_INTERVAL,
-    DOMAIN,
-)
-
+from .const import ATTR_MANUFACTURER, DEFAULT_SCAN_INTERVAL, DEFAULT_TITLE, DOMAIN
 from .values import is_measurement, valid_value
 
 if TYPE_CHECKING:
@@ -95,6 +90,18 @@ def _component_rows(component: Component) -> dict[str, Any]:
         if any(group):
             rows[name] = group
     return rows
+
+
+def device_name(entry: StiebelEltronConfigEntry, model: ControllerModel | None) -> str:
+    """Return the device name: the entry's name, else the model's name.
+
+    Renaming the entry renames the device (and new entity ids) on the next
+    reload, as the web integration did.
+    """
+    title = entry.title.strip()
+    if title and title != DEFAULT_TITLE:
+        return title
+    return coordinator_display_name(model) if model is not None else DEFAULT_TITLE
 
 
 def coordinator_display_name(model: ControllerModel) -> str:
@@ -205,7 +212,7 @@ class StiebelEltronDataCoordinator(DataUpdateCoordinator[None]):
         self.device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             configuration_url=f"http://{self._host}",
-            name=self.name,
+            name=device_name(entry, self._model),
             model=self._model.name,
             model_id=str(self._model.value),
             manufacturer=ATTR_MANUFACTURER,

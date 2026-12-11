@@ -5,12 +5,14 @@
         "description": "Geben Sie die Verbindungsdaten für Ihre Stiebel Eltron ISG Wärmepumpe ein. Wo das ISG Modbus bietet, wird Modbus genutzt; die Weboberfläche ergänzt die Werte, die Modbus nicht liefert, und übernimmt allein bei ISGs ohne Modbus.",
         "data": {
           "host": "Die IP-Adresse des Stiebel Eltron ISG",
+          "name": "Name",
           "port": "Der TCP Port des Stiebel Eltron ISG (z.B. 502)",
           "username": "Benutzername (Weboberfläche)",
           "password": "Passwort (Weboberfläche)"
         },
         "data_description": {
           "host": "Die IP-Adresse oder der Hostname des Stiebel Eltron ISG Webservers.",
+          "name": "Benennt das Gerät und die Entitäts-IDs, z. B. „HS13“ ergibt sensor.hs13_…. Ohne Namen heißt das Gerät nach dem Reglermodell. Der Eintrag kann später umbenannt werden.",
           "port": "Der Modbus-TCP-Port des ISG (Standard: 502). Bei ISGs ohne Modbus unverändert lassen.",
           "username": "Nur nötig, wenn die Weboberfläche des ISG eine Anmeldung verlangt.",
           "password": "Nur nötig, wenn die Weboberfläche des ISG eine Anmeldung verlangt."

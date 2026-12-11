@@ -5,10 +5,12 @@
         "description": "Introduza os dados de ligação para a sua bomba de calor Stiebel Eltron ISG.",
         "data": {
           "host": "O endereço IP do ISG",
+          "name": "Nome",
           "port": "Porta TCP para ligação ao ISG"
         },
         "data_description": {
           "host": "O endereço IP ou nome de host do servidor web ISG Stiebel Eltron.",
+          "name": "Dá nome ao dispositivo e aos IDs das entidades, p. ex. \"HS13\" dá sensor.hs13_…. Sem nome, o dispositivo recebe o nome do modelo do controlador. A entrada pode ser renomeada mais tarde.",
           "port": "A porta TCP Modbus do ISG (predefinição: 502)."
         }
       },

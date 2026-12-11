@@ -191,6 +191,7 @@ discovered automatically.
 | Field | Meaning |
 |---|---|
 | Host | IP address or host name of the ISG |
+| Name | Optional. Names the device and the entity ids, e.g. `HS13` gives `sensor.hs13_…`. Without a name the device is named after the controller model. Renaming the entry renames the device on the next reload; existing entity ids stay. |
 | Port | Modbus TCP port, normally `502`. Leave it as it is on ISGs without Modbus. |
 | Username / Password | Only if the ISG web interface asks for a login |
 
