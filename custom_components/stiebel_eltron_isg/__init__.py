@@ -165,7 +165,9 @@ async def async_setup_entry(
             await http.coordinator.async_config_entry_first_refresh()
         elif not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
             # First start with both interfaces: the web interface decides
-            # which Modbus entities start enabled, so wait for its answer.
+            # which Modbus entities start enabled, so wait for its answer,
+            # including the slow pages with the energy values.
+            http.coordinator.client.defer_slow_pages(0)
             await http.coordinator.async_refresh()
         else:
             # Modbus works. Reading the web pages can take a minute on a busy

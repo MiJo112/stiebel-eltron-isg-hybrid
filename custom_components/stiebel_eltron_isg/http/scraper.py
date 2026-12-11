@@ -215,6 +215,7 @@ class StiebelEltronScrapingClient:
 
         Used for the first update after setup: an ISG answers slowly, and
         Home Assistant waits for that update before it finishes starting.
+        Zero reads them with the next update.
         """
         self._slow_read_at = time.monotonic() - SLOW_PAGE_INTERVAL + seconds
 

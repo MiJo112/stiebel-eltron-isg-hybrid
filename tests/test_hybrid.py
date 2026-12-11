@@ -613,3 +613,47 @@ async def test_functions_are_read_from_the_setpoints(
         entity_id = registry.async_get_entity_id(domain, DOMAIN, f"{ENTRY_ID}_{key}")
         assert entity_id is not None, key
         assert (registry.async_get(entity_id).disabled_by is None) is enabled, key
+
+
+async def test_empty_setpoints_get_no_heating_circuit_or_number(
+    hass: HomeAssistant, mock_wpm_api: MagicMock
+) -> None:
+    """A heating circuit the plant lacks keeps its setpoints empty: no entity."""
+    mock_wpm_api.system_parameters.comfort_temperature_hk_1 = 20.0
+    mock_wpm_api.system_parameters.eco_temperature_hk_1 = 18.0
+    mock_wpm_api.system_parameters.comfort_temperature_hk_2 = None
+    mock_wpm_api.system_parameters.eco_temperature_hk_2 = None
+    entry = _entry(use_modbus=True, use_http=False)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    registry = er.async_get(hass)
+
+    def _exists(domain: str, key: str) -> bool:
+        return (
+            registry.async_get_entity_id(domain, DOMAIN, f"{ENTRY_ID}_{key}")
+            is not None
+        )
+
+    assert _exists("climate", "climate_hk_1")
+    assert _exists("number", "comfort_temperature_target_hk1")
+    assert not _exists("climate", "climate_hk_2")
+    assert not _exists("number", "comfort_temperature_target_hk2")
+
+
+async def test_first_setup_reads_the_slow_pages_at_once(hass: HomeAssistant) -> None:
+    """The energy pages decide what starts enabled, so a new entry reads them."""
+    deferrals: list[float] = []
+    with patch(
+        "custom_components.stiebel_eltron_isg.http.scraper."
+        "StiebelEltronScrapingClient.defer_slow_pages",
+        side_effect=deferrals.append,
+        autospec=False,
+    ):
+        entry = _entry(use_modbus=True, use_http=True)
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert deferrals[-1] == 0
