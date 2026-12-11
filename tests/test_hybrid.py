@@ -657,3 +657,28 @@ async def test_first_setup_reads_the_slow_pages_at_once(hass: HomeAssistant) -> 
         await hass.async_block_till_done()
 
     assert deferrals[-1] == 0
+
+
+async def test_day_counter_starts_enabled_when_the_web_shows_it(
+    hass: HomeAssistant, mock_wpm_api: MagicMock, mock_web_client: AsyncMock
+) -> None:
+    """A day counter shows the web value, so it is no longer opt-in there."""
+    mock_web_client.return_value = WEB_DATA | {"heating_energy": 12.5}
+    mock_wpm_api.energy_data.vd_heating_day = 12
+    mock_wpm_api.energy_data.vd_heating_day_consumed = 3
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    registry = er.async_get(hass)
+    shown = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{ENTRY_ID}_produced_heating_today"
+    )
+    hidden = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{ENTRY_ID}_consumed_heating_today"
+    )
+    assert shown is not None
+    assert hidden is not None
+    assert registry.async_get(shown).disabled_by is None
+    assert registry.async_get(hidden).disabled_by is not None

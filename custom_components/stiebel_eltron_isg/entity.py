@@ -42,7 +42,7 @@ from .const import (
     TARGET_TEMPERATURE_COOLING_CIRCUIT_1_HK1,
 )
 from .coordinator import StiebelEltronConfigEntry, StiebelEltronDataCoordinator
-from .value_sources import web_shown_modbus_keys
+from .value_sources import WEB_PREFERRED_MODBUS_KEYS, web_shown_modbus_keys
 
 # Shown whether or not the web interface lists them.
 _ALWAYS_ENABLED = frozenset({
@@ -340,22 +340,29 @@ def _web_shown_default[D: DescriptionWithRegister](
     coordinator: StiebelEltronDataCoordinator,
     description: D,
 ) -> D:
-    """Return the description, created disabled if the web interface lacks it.
+    """Return the description, enabled as far as the web interface shows it.
 
-    Without web data nothing is judged and the description stays as it is.
+    A value the web pages do not show starts disabled. A day counter, opt-in
+    on its own because its register is imprecise, starts enabled when the web
+    interface shows it: the entity then shows the web value. Without web data
+    nothing is judged and the description stays as it is.
     """
     http = entry.runtime_data.http
     if (
         http is None
         or description.key in _ALWAYS_ENABLED
         or not is_dataclass(description)
-        or not getattr(description, "entity_registry_enabled_default", True)
     ):
         return description
     shown = web_shown_modbus_keys(http.coordinator.data, coordinator.family.value)
+    if shown is None:
+        return description
+    if not getattr(description, "entity_registry_enabled_default", True):
+        if description.key in WEB_PREFERRED_MODBUS_KEYS and description.key in shown:
+            return replace(description, entity_registry_enabled_default=True)
+        return description
     if (
-        shown is None
-        or description.key in _with_derived(shown)
+        description.key in _with_derived(shown)
         or _is_plausible(coordinator, description)
         or (description.key in _COOLING_KEYS and coordinator.can_cool)
     ):
