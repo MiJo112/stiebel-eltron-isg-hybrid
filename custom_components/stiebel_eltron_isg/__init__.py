@@ -163,13 +163,15 @@ async def async_setup_entry(
         if modbus is None:
             # Web only: nothing to show until the web interface answered.
             await http.coordinator.async_config_entry_first_refresh()
-        elif not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
-            # First start with both interfaces: the web interface decides
-            # which Modbus entities start enabled, so wait for its answer,
-            # including the slow pages with the energy values.
-            http.coordinator.client.defer_slow_pages(0)
-            await http.coordinator.async_refresh()
         else:
+            if not er.async_entries_for_config_entry(
+                er.async_get(hass), entry.entry_id
+            ):
+                # First start: the web interface decides which Modbus
+                # entities start enabled, and the energy values are on the
+                # slow pages, so the first read takes them too. The Modbus
+                # entities wait for that answer; the setup does not.
+                http.coordinator.client.defer_slow_pages(0)
             # Modbus works. Reading the web pages can take a minute on a busy
             # or remote ISG, so it does not hold up the start of Home
             # Assistant: the web entities follow with the first answer.

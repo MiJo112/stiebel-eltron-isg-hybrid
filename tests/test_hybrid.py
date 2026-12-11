@@ -1,5 +1,6 @@
 """Modbus first, the ISG web interface for the rest and as the fallback."""
 
+import asyncio
 from collections.abc import Generator
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -682,3 +683,30 @@ async def test_day_counter_starts_enabled_when_the_web_shows_it(
     assert hidden is not None
     assert registry.async_get(shown).disabled_by is None
     assert registry.async_get(hidden).disabled_by is not None
+
+
+async def test_setup_does_not_wait_for_the_web_interface(
+    hass: HomeAssistant, mock_wpm_api: MagicMock, mock_web_client: AsyncMock
+) -> None:
+    """A new entry sets up at once; its Modbus sensors follow the web answer."""
+    answer = asyncio.Event()
+
+    async def _slow_fetch(*_args: object, **_kwargs: object) -> dict[str, object]:
+        await answer.wait()
+        return WEB_DATA
+
+    mock_web_client.side_effect = _slow_fetch
+    mock_wpm_api.system_values.outside_temperature = 4.5
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=False)
+
+    registry = er.async_get(hass)
+    unique_id = f"{ENTRY_ID}_outdoor_temperature"
+    assert entry.state is ConfigEntryState.LOADED
+    assert registry.async_get_entity_id("sensor", DOMAIN, unique_id) is None
+
+    answer.set()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert registry.async_get_entity_id("sensor", DOMAIN, unique_id) is not None

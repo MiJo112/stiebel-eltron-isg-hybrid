@@ -249,7 +249,8 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
 
     With ``web_decides``, a new entity whose value the web interface does not
     show is created disabled: the web interface lists what the installation
-    really has, Modbus reads it, and the rest can be enabled when needed.
+    really has, Modbus reads it, and the rest can be enabled when needed. New
+    entities are then added once the web interface has answered.
     """
     coordinator = entry.runtime_data.modbus
     if coordinator is None:
@@ -279,13 +280,30 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
             description = _web_shown_default(entry, coordinator, description)
         return create_entity(_function_default(coordinator, description))
 
+    http = entry.runtime_data.http if web_decides else None
+
+    def _web_answered() -> bool:
+        """Return True once the web interface can tell what it shows.
+
+        A failed first read counts too: the entities are then added as if
+        there were no web interface, rather than not at all.
+        """
+        return (
+            http is None
+            or http.coordinator.data is not None
+            or http.coordinator.last_exception is not None
+        )
+
     pending: list[D] = []
     ready: list[D] = []
     for description in descriptions:
         if (
-            always(description)
-            or build_unique_id(entry, description.key) in known
-            or coordinator.has_value(description.modbus_register)
+            build_unique_id(entry, description.key) in known
+            or _web_answered()
+            and (
+                always(description)
+                or coordinator.has_value(description.modbus_register)
+            )
         ):
             ready.append(description)
         else:
@@ -297,12 +315,14 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
 
     @callback
     def _add_valued() -> None:
-        if not coordinator.last_update_success:
+        # New entities wait for the first web answer, which decides whether
+        # they start enabled; the setup itself does not wait for it.
+        if not coordinator.last_update_success or not _web_answered():
             return
         valued = [
             description
             for description in pending
-            if coordinator.has_value(description.modbus_register)
+            if always(description) or coordinator.has_value(description.modbus_register)
         ]
         if not valued:
             return
@@ -310,10 +330,14 @@ def async_add_when_valued[D: DescriptionWithRegister](  # noqa: C901, PLR0913
             pending.remove(description)
         async_add_entities([_create(description) for description in valued])
         if not pending:
-            remove_listener()
+            for remove in removers:
+                remove()
 
-    remove_listener = coordinator.async_add_listener(_add_valued)
-    entry.async_on_unload(remove_listener)
+    removers = [coordinator.async_add_listener(_add_valued)]
+    if http is not None:
+        removers.append(http.coordinator.async_add_listener(_add_valued))
+    for remove in removers:
+        entry.async_on_unload(remove)
 
 
 def _single_heat_pump_default[D: DescriptionWithRegister](

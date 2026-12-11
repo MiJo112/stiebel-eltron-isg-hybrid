@@ -53,8 +53,7 @@ from .http.scraper import (
 
 _LOGGER = logging.getLogger(__name__)
 
-STEP_RECONFIGURE_DATA_SCHEMA = probatio.Schema({
-    probatio.Required(CONF_HOST): TextSelector(),
+_CONNECTION_FIELDS = {
     probatio.Required(CONF_PORT, default=DEFAULT_PORT): probatio.All(
         NumberSelector(
             NumberSelectorConfig(min=1, max=65535, mode=NumberSelectorMode.BOX)
@@ -66,11 +65,17 @@ STEP_RECONFIGURE_DATA_SCHEMA = probatio.Schema({
     probatio.Optional(CONF_PASSWORD): TextSelector(
         TextSelectorConfig(type=TextSelectorType.PASSWORD)
     ),
-})
-# The name only names a new entry; an existing one is renamed in its menu.
-STEP_USER_DATA_SCHEMA = STEP_RECONFIGURE_DATA_SCHEMA.extend({
+}
+STEP_USER_DATA_SCHEMA = probatio.Schema({
+    probatio.Required(CONF_HOST): TextSelector(),
     # Names the device and so the entity ids, e.g. "HS13" -> sensor.hs13_...
     probatio.Optional(CONF_NAME): TextSelector(),
+    **_CONNECTION_FIELDS,
+})
+# The name only names a new entry; an existing one is renamed in its menu.
+STEP_RECONFIGURE_DATA_SCHEMA = probatio.Schema({
+    probatio.Required(CONF_HOST): TextSelector(),
+    **_CONNECTION_FIELDS,
 })
 
 STEP_LOGIN_DATA_SCHEMA = probatio.Schema({
