@@ -736,3 +736,14 @@ async def test_reconfigure_onto_another_portless_entry_is_a_duplicate(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
     assert config_entry.data == RECONFIGURE_INPUT
+
+
+async def test_reconfigure_form_has_no_name(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """The name only names a new entry; reconfigure changes the connection."""
+    mock_config_entry.add_to_hass(hass)
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+
+    assert result["type"] is FlowResultType.FORM
+    assert CONF_NAME not in {key.schema for key in result["data_schema"].schema}

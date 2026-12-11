@@ -53,10 +53,8 @@ from .http.scraper import (
 
 _LOGGER = logging.getLogger(__name__)
 
-STEP_USER_DATA_SCHEMA = probatio.Schema({
+STEP_RECONFIGURE_DATA_SCHEMA = probatio.Schema({
     probatio.Required(CONF_HOST): TextSelector(),
-    # Names the device and so the entity ids, e.g. "HS13" -> sensor.hs13_...
-    probatio.Optional(CONF_NAME): TextSelector(),
     probatio.Required(CONF_PORT, default=DEFAULT_PORT): probatio.All(
         NumberSelector(
             NumberSelectorConfig(min=1, max=65535, mode=NumberSelectorMode.BOX)
@@ -68,6 +66,11 @@ STEP_USER_DATA_SCHEMA = probatio.Schema({
     probatio.Optional(CONF_PASSWORD): TextSelector(
         TextSelectorConfig(type=TextSelectorType.PASSWORD)
     ),
+})
+# The name only names a new entry; an existing one is renamed in its menu.
+STEP_USER_DATA_SCHEMA = STEP_RECONFIGURE_DATA_SCHEMA.extend({
+    # Names the device and so the entity ids, e.g. "HS13" -> sensor.hs13_...
+    probatio.Optional(CONF_NAME): TextSelector(),
 })
 
 STEP_LOGIN_DATA_SCHEMA = probatio.Schema({
@@ -349,7 +352,7 @@ class StiebelEltronConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
-                STEP_USER_DATA_SCHEMA,
+                STEP_RECONFIGURE_DATA_SCHEMA,
                 user_input if user_input is not None else config_entry.data,
             ),
             errors=errors,
