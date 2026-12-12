@@ -6,26 +6,41 @@
         "data": {
           "host": "O endereço IP do ISG",
           "name": "Nome",
-          "port": "Porta TCP para ligação ao ISG"
+          "port": "Porta TCP para ligação ao ISG",
+          "username": "Nome de utilizador (interface web)",
+          "password": "Palavra-passe (interface web)"
         },
         "data_description": {
           "host": "O endereço IP ou nome de host do servidor web ISG Stiebel Eltron.",
           "name": "Dá nome ao dispositivo e aos IDs das entidades, p. ex. \"ISG\" dá sensor.isg_…. Sem nome, é usado \"ISG\". A entrada pode ser renomeada mais tarde.",
-          "port": "A porta TCP Modbus do ISG (predefinição: 502)."
+          "port": "A porta TCP Modbus do ISG (predefinição: 502).",
+          "username": "Apenas se a interface web do ISG pedir um início de sessão.",
+          "password": "Apenas se a interface web do ISG pedir um início de sessão."
         }
       },
       "discovery_confirm": {
-        "description": "Do you want to set up the Stiebel Eltron ISG at {host}?"
+        "description": "Pretende configurar o ISG Stiebel Eltron em {host}?"
       },
       "reconfigure": {
         "description": "Atualize os dados de ligação para a sua bomba de calor Stiebel Eltron ISG.",
         "data": {
           "host": "O endereço IP do ISG",
-          "port": "Porta TCP para ligação ao ISG"
+          "port": "Porta TCP para ligação ao ISG",
+          "username": "Nome de utilizador (interface web)",
+          "password": "Palavra-passe (interface web)"
         },
         "data_description": {
           "host": "O endereço IP ou nome de host do servidor web ISG Stiebel Eltron.",
-          "port": "A porta TCP Modbus do ISG (predefinição: 502)."
+          "port": "A porta TCP Modbus do ISG (predefinição: 502).",
+          "username": "Apenas se a interface web do ISG pedir um início de sessão.",
+          "password": "Apenas se a interface web do ISG pedir um início de sessão."
+        }
+      },
+      "reauth_confirm": {
+        "description": "A interface web do ISG em {host} recusou o início de sessão. Introduza o nome de utilizador e a palavra-passe atuais.",
+        "data": {
+          "username": "Nome de utilizador (interface web)",
+          "password": "Palavra-passe (interface web)"
         }
       }
     },
@@ -33,7 +48,8 @@
       "cannot_connect": "Não foi possível ligar ao dispositivo. Por favor verifique o host e a porta.",
       "link_conflict": "Outra integração já está a utilizar este dispositivo Modbus com definições de ligação incompatíveis. Reconfigure essa integração ou remova a ligação em conflito.",
       "unknown": "Erro inesperado",
-      "unsupported_controller": "O ISG reporta o ID de modelo de controlador {model_id}, que esta versão da integração não suporta. Verifique se existe uma actualização da integração. Se o modelo continuar sem suporte, comunique este ID de modelo no issue tracker do projecto."
+      "unsupported_controller": "O ISG reporta o ID de modelo de controlador {model_id}, que esta versão da integração não suporta. Verifique se existe uma actualização da integração. Se o modelo continuar sem suporte, comunique este ID de modelo no issue tracker do projecto.",
+      "invalid_auth": "A interface web do ISG recusou o nome de utilizador ou a palavra-passe."
     },
     "abort": {
       "already_configured": "Equipamento já se encontra configurado.",
@@ -41,7 +57,9 @@
       "link_conflict": "Outra integração já está a utilizar este dispositivo Modbus com definições de ligação incompatíveis. Reconfigure essa integração ou remova a ligação em conflito.",
       "reconfigure_successful": "Detalhes de conexão atualizados com sucesso.",
       "unknown": "Erro inesperado",
-      "unsupported_controller": "O ISG reporta o ID de modelo de controlador {model_id}, que esta versão da integração não suporta. Verifique se existe uma actualização da integração. Se o modelo continuar sem suporte, comunique este ID de modelo no issue tracker do projecto."
+      "unsupported_controller": "O ISG reporta o ID de modelo de controlador {model_id}, que esta versão da integração não suporta. Verifique se existe uma actualização da integração. Se o modelo continuar sem suporte, comunique este ID de modelo no issue tracker do projecto.",
+      "reauth_successful": "O início de sessão foi atualizado.",
+      "invalid_auth": "A interface web do ISG recusou o nome de utilizador ou a palavra-passe."
     }
   },
   "exceptions": {
@@ -58,19 +76,28 @@
       "message": "Não foi possível ler os dados iniciais do dispositivo: {error}"
     },
     "write_unsupported": {
-      "message": "The setting {field} cannot be written on the connected controller."
+      "message": "A definição {field} não pode ser escrita no controlador ligado."
     },
     "invalid_write_value": {
-      "message": "The value {value} is not valid for the setting {field}."
+      "message": "O valor {value} não é válido para a definição {field}."
     },
     "invalid_write_step": {
       "message": "O valor {value} não é válido para a definição {field}. Utilize incrementos de {step}."
     },
     "write_failed": {
-      "message": "The setting {field} could not be written because communication with the heat pump failed."
+      "message": "A definição {field} não pôde ser escrita porque a comunicação com a bomba de calor falhou."
     },
     "operating_mode_unknown": {
       "message": "Esta definição não pode ser alterada enquanto o modo de funcionamento da bomba de calor for desconhecido."
+    },
+    "scan_not_loaded": {
+      "message": "A entrada {entry} não está carregada."
+    },
+    "scan_no_modbus": {
+      "message": "A entrada {entry} não está a ler Modbus neste momento, por isso não há nada para analisar."
+    },
+    "scan_failed": {
+      "message": "A análise dos registos falhou: {error}"
     }
   },
   "issues": {
@@ -89,8 +116,8 @@
       }
     },
     "unsupported_controller": {
-      "title": "Unsupported controller model",
-      "description": "The ISG reports controller model ID {model_id}, which this version of the integration does not support. Update the integration and reload the entry. If it remains unavailable, support has not yet been released in both the device library and this integration; report the model ID in the project issue tracker."
+      "title": "Modelo de controlador não suportado",
+      "description": "O ISG indica o ID de modelo de controlador {model_id}, que esta versão da integração não suporta. Atualize a integração e recarregue a entrada. Se continuar indisponível, o suporte ainda não foi publicado tanto na biblioteca do dispositivo como nesta integração; comunique o ID do modelo no issue tracker do projeto."
     },
     "modbus_unreachable": {
       "title": "O Modbus de {title} não está acessível",
@@ -193,7 +220,7 @@
         "name": "Temperatura alvo arrefecimento superficial"
       },
       "target_temperature_cooling_circuit_1_hk1": {
-        "name": "Cooling Circuit 1 / HK1 Target Temperature"
+        "name": "Temperatura alvo circuito de arrefecimento 1 / CC 1"
       },
       "solar_cylinder_temperature": {
         "name": "Temperatura do depósito solar"
@@ -349,88 +376,88 @@
         "name": "Energia consumida AQS"
       },
       "consumed_heating_last_24h": {
-        "name": "Consumed Heating Last 24h"
+        "name": "Energia consumida aquecimento últimas 24 h"
       },
       "consumed_heating_12m": {
-        "name": "Consumed Heating Last 12 Months"
+        "name": "Energia consumida aquecimento últimos 12 meses"
       },
       "consumed_heating_prev_12m": {
-        "name": "Consumed Heating Previous 12 Months"
+        "name": "Energia consumida aquecimento 12 meses anteriores"
       },
       "consumed_cooling_last_24h": {
-        "name": "Consumed Cooling Last 24h"
+        "name": "Energia consumida arrefecimento últimas 24 h"
       },
       "consumed_cooling_12m": {
-        "name": "Consumed Cooling Last 12 Months"
+        "name": "Energia consumida arrefecimento últimos 12 meses"
       },
       "consumed_cooling_prev_12m": {
-        "name": "Consumed Cooling Previous 12 Months"
+        "name": "Energia consumida arrefecimento 12 meses anteriores"
       },
       "produced_cooling_total": {
-        "name": "Thermal Cooling Energy Total"
+        "name": "Energia de arrefecimento total"
       },
       "consumed_water_heating_last_24h": {
-        "name": "Consumed Water Heating Last 24h"
+        "name": "Energia consumida AQS últimas 24 h"
       },
       "consumed_water_heating_12m": {
-        "name": "Consumed Water Heating Last 12 Months"
+        "name": "Energia consumida AQS últimos 12 meses"
       },
       "consumed_water_heating_prev_12m": {
-        "name": "Consumed Water Heating Previous 12 Months"
+        "name": "Energia consumida AQS 12 meses anteriores"
       },
       "produced_heating_last_24h": {
-        "name": "Produced Heating Last 24h"
+        "name": "Calor produzido aquecimento últimas 24 h"
       },
       "produced_heating_12m": {
-        "name": "Produced Heating Last 12 Months"
+        "name": "Calor produzido aquecimento últimos 12 meses"
       },
       "produced_heating_prev_12m": {
-        "name": "Produced Heating Previous 12 Months"
+        "name": "Calor produzido aquecimento 12 meses anteriores"
       },
       "cooling_energy_last_24h": {
-        "name": "Cooling Energy Last 24h"
+        "name": "Energia de arrefecimento últimas 24 h"
       },
       "cooling_energy_12m": {
-        "name": "Cooling Energy Last 12 Months"
+        "name": "Energia de arrefecimento últimos 12 meses"
       },
       "cooling_energy_prev_12m": {
-        "name": "Cooling Energy Previous 12 Months"
+        "name": "Energia de arrefecimento 12 meses anteriores"
       },
       "produced_water_heating_last_24h": {
-        "name": "Produced Water Heating Last 24h"
+        "name": "Calor produzido AQS últimas 24 h"
       },
       "produced_water_heating_12m": {
-        "name": "Produced Water Heating Last 12 Months"
+        "name": "Calor produzido AQS últimos 12 meses"
       },
       "produced_water_heating_prev_12m": {
-        "name": "Produced Water Heating Previous 12 Months"
+        "name": "Calor produzido AQS 12 meses anteriores"
       },
       "efficiency_heating_1_24_h": {
-        "name": "Efficiency Heating 1-24 h"
+        "name": "Eficiência aquecimento últimas 24 h"
       },
       "efficiency_heating_1_12_m": {
-        "name": "Efficiency Heating 1-12 m"
+        "name": "Eficiência aquecimento últimos 12 meses"
       },
       "efficiency_heating_13_24_m": {
-        "name": "Efficiency Heating 13-24 m"
+        "name": "Eficiência aquecimento 12 meses anteriores"
       },
       "efficiency_cooling_1_24_h": {
-        "name": "Efficiency Cooling 1-24 h"
+        "name": "Eficiência arrefecimento últimas 24 h"
       },
       "efficiency_cooling_1_12_m": {
-        "name": "Efficiency Cooling 1-12 m"
+        "name": "Eficiência arrefecimento últimos 12 meses"
       },
       "efficiency_cooling_13_24_m": {
-        "name": "Efficiency Cooling 13-24 m"
+        "name": "Eficiência arrefecimento 12 meses anteriores"
       },
       "efficiency_dhw_1_24_h": {
-        "name": "Efficiency DHW 1-24 h"
+        "name": "Eficiência AQS últimas 24 h"
       },
       "efficiency_dhw_1_12_m": {
-        "name": "Efficiency DHW 1-12 m"
+        "name": "Eficiência AQS últimos 12 meses"
       },
       "efficiency_dhw_13_24_m": {
-        "name": "Efficiency DHW 13-24 m"
+        "name": "Eficiência AQS 12 meses anteriores"
       },
       "produced_electrical_booster_heating_total": {
         "name": "Calor resistência eléctrica aquecimento total"
@@ -490,10 +517,10 @@
         "name": "Compressor AQS"
       },
       "compressor_cooling": {
-        "name": "Compressor Cooling"
+        "name": "Compressor arrefecimento"
       },
       "cooling_runtime": {
-        "name": "Cooling Runtime"
+        "name": "Tempo arrefecimento passivo"
       },
       "compressor_heating_hp_1": {
         "name": "Compressor aquecimento bomba de calor 1"
@@ -514,7 +541,7 @@
         "name": "Tempo NHZ 1/2"
       },
       "current_power_consumption": {
-        "name": "Inverter Power Consumption"
+        "name": "Potência absorvida inversor"
       },
       "electrical_booster_heating": {
         "name": "Resistência eléctrica aquecimento"
@@ -562,10 +589,295 @@
         "name": "Controlo ventilador ar de exaustão"
       },
       "estimated_water_inverter_cop_heating_hp_1": {
-        "name": "Estimated water/inverter COP heating HP1"
+        "name": "COP estimado água/inversor aquecimento BC1"
       },
       "estimated_water_inverter_cop_dhw_hp_1": {
-        "name": "Estimated water/inverter COP hot water HP1"
+        "name": "COP estimado água/inversor AQS BC1"
+      },
+      "http_room_temperature": {
+        "name": "Temperatura ambiente actual CC 1"
+      },
+      "http_room_relative_humidity": {
+        "name": "Humidade CC 1"
+      },
+      "http_outside_temperature": {
+        "name": "Temperatura exterior"
+      },
+      "http_dhw_temperature": {
+        "name": "Temperatura actual AQS"
+      },
+      "http_target_dhw_temperature": {
+        "name": "Temperatura alvo AQS"
+      },
+      "http_heating_energy": {
+        "name": "Calor produzido aquecimento hoje"
+      },
+      "http_total_heating_energy": {
+        "name": "Calor produzido aquecimento total"
+      },
+      "http_power_consumption": {
+        "name": "Energia consumida aquecimento hoje"
+      },
+      "http_power_consumption_dhw": {
+        "name": "Energia consumida AQS hoje"
+      },
+      "http_total_power_consumption": {
+        "name": "Energia consumida aquecimento total"
+      },
+      "http_total_power_consumption_dhw": {
+        "name": "Energia consumida AQS total"
+      },
+      "http_flow_temperature": {
+        "name": "Temperatura actual CC 1"
+      },
+      "http_target_flow_temperature": {
+        "name": "Temperatura alvo CC 1"
+      },
+      "http_compressor_starts": {
+        "name": "Arranques do compressor"
+      },
+      "http_compressor_speed_actual": {
+        "name": "Frequência do compressor"
+      },
+      "http_compressor_speed_target": {
+        "name": "Frequência do compressor alvo"
+      },
+      "http_source_flow_temperature": {
+        "name": "Temperatura de saída da fonte"
+      },
+      "http_source_return_temperature": {
+        "name": "Temperatura de retorno da fonte"
+      },
+      "http_source_pump_power": {
+        "name": "Potência da bomba da fonte"
+      },
+      "http_source_pressure": {
+        "name": "Pressão da fonte"
+      },
+      "http_source_temperature": {
+        "name": "Temperatura da fonte"
+      },
+      "http_hp_flow_temperature": {
+        "name": "Temperatura de saída BC1"
+      },
+      "http_hp_return_temperature": {
+        "name": "Temperatura de retorno BC1"
+      },
+      "http_evaporator_temperature": {
+        "name": "Temperatura do evaporador"
+      },
+      "http_evaporator_exhaust_air_temperature": {
+        "name": "Temperatura do ar de exaustão do evaporador"
+      },
+      "http_compressor_inlet_temperature": {
+        "name": "Temperatura de entrada do compressor"
+      },
+      "http_intermediate_injection_temperature": {
+        "name": "Temperatura de injeção intermédia"
+      },
+      "http_hot_gas_temperature": {
+        "name": "Temperatura gás quente BC1"
+      },
+      "http_condenser_temperature": {
+        "name": "Temperatura do condensador"
+      },
+      "http_oil_sump_temperature": {
+        "name": "Temperatura do cárter de óleo"
+      },
+      "http_low_pressure": {
+        "name": "Baixa pressão BC1"
+      },
+      "http_medium_pressure": {
+        "name": "Média pressão"
+      },
+      "http_high_pressure": {
+        "name": "Alta pressão BC1"
+      },
+      "http_hp_volume_flow": {
+        "name": "Caudal volumétrico BC1"
+      },
+      "http_inverter_current": {
+        "name": "Corrente do inversor"
+      },
+      "http_inverter_voltage": {
+        "name": "Tensão do inversor"
+      },
+      "http_inverter_power": {
+        "name": "Potência absorvida inversor"
+      },
+      "http_fan_power": {
+        "name": "Potência do ventilador"
+      },
+      "http_dhw_heating_energy": {
+        "name": "Calor produzido AQS hoje"
+      },
+      "http_total_dhw_heating_energy": {
+        "name": "Calor produzido AQS total"
+      },
+      "http_total_booster_heating_energy": {
+        "name": "Calor resistência eléctrica aquecimento total"
+      },
+      "http_total_booster_dhw_energy": {
+        "name": "Calor resistência eléctrica AQS total"
+      },
+      "http_runtime_heating": {
+        "name": "Compressor aquecimento"
+      },
+      "http_runtime_dhw": {
+        "name": "Compressor AQS"
+      },
+      "http_runtime_defrost": {
+        "name": "Compressor descongelação"
+      },
+      "http_runtime_booster_1": {
+        "name": "Tempo NHZ 1"
+      },
+      "http_runtime_booster_2": {
+        "name": "Tempo NHZ 2"
+      },
+      "http_runtime_booster_1_2": {
+        "name": "Tempo NHZ 1/2"
+      },
+      "http_runtime_passive_cooling": {
+        "name": "Tempo arrefecimento passivo"
+      },
+      "http_defrost_starts": {
+        "name": "Arranques de descongelação"
+      },
+      "http_hp_flow_temperature_actual": {
+        "name": "Temperatura de saída BC"
+      },
+      "http_booster_flow_temperature_actual": {
+        "name": "Temperatura de saída NHZ"
+      },
+      "http_return_temperature_actual": {
+        "name": "Temperatura de retorno"
+      },
+      "http_buffer_temperature": {
+        "name": "Temperatura actual acumulador"
+      },
+      "http_target_buffer_temperature": {
+        "name": "Temperatura alvo acumulador"
+      },
+      "http_heating_pressure": {
+        "name": "Pressão do circuito de aquecimento"
+      },
+      "http_heating_volume_flow": {
+        "name": "Caudal volumétrico"
+      },
+      "http_target_room_temperature": {
+        "name": "Temperatura ambiente alvo CC 1"
+      },
+      "http_dew_point_temperature": {
+        "name": "Temperatura ponto de orvalho CC 1"
+      },
+      "http_remaining_standstill": {
+        "name": "Tempo de paragem restante"
+      },
+      "http_superheat_target": {
+        "name": "Sobreaquecimento do gás de aspiração alvo"
+      },
+      "http_superheat_actual": {
+        "name": "Sobreaquecimento do gás de aspiração atual"
+      },
+      "http_exv_opening": {
+        "name": "Abertura da válvula de expansão"
+      },
+      "http_superheat_ze_target": {
+        "name": "Sobreaquecimento da injeção intermédia alvo"
+      },
+      "http_superheat_ze_actual": {
+        "name": "Sobreaquecimento da injeção intermédia atual"
+      },
+      "http_exv_ze_opening": {
+        "name": "Abertura da válvula de expansão da injeção intermédia"
+      },
+      "http_subcooling_condenser": {
+        "name": "Sub-arrefecimento do condensador"
+      },
+      "http_inverter_ambient_temperature": {
+        "name": "Temperatura ambiente do inversor"
+      },
+      "http_inverter_compressor_temperature": {
+        "name": "Temperatura do inversor do compressor"
+      },
+      "http_compressor_motor_current": {
+        "name": "Corrente do motor do compressor"
+      },
+      "http_compressor_speed_limit": {
+        "name": "Limite de velocidade do compressor"
+      },
+      "http_evaporator_inlet_temperature": {
+        "name": "Temperatura de entrada do evaporador"
+      },
+      "http_expansion_valve_inlet_temperature": {
+        "name": "Temperatura de entrada da válvula de expansão"
+      },
+      "http_defrost_duration": {
+        "name": "Duração da descongelação"
+      },
+      "http_heat_heating_24h": {
+        "name": "Calor produzido aquecimento últimas 24 h"
+      },
+      "http_heat_heating_12m": {
+        "name": "Calor produzido aquecimento últimos 12 meses"
+      },
+      "http_heat_heating_prev_12m": {
+        "name": "Calor produzido aquecimento 12 meses anteriores"
+      },
+      "http_heat_dhw_24h": {
+        "name": "Calor produzido AQS últimas 24 h"
+      },
+      "http_heat_dhw_12m": {
+        "name": "Calor produzido AQS últimos 12 meses"
+      },
+      "http_heat_dhw_prev_12m": {
+        "name": "Calor produzido AQS 12 meses anteriores"
+      },
+      "http_consumption_heating_24h": {
+        "name": "Energia consumida aquecimento últimas 24 h"
+      },
+      "http_consumption_heating_12m": {
+        "name": "Energia consumida aquecimento últimos 12 meses"
+      },
+      "http_consumption_heating_prev_12m": {
+        "name": "Energia consumida aquecimento 12 meses anteriores"
+      },
+      "http_consumption_dhw_24h": {
+        "name": "Energia consumida AQS últimas 24 h"
+      },
+      "http_consumption_dhw_12m": {
+        "name": "Energia consumida AQS últimos 12 meses"
+      },
+      "http_consumption_dhw_prev_12m": {
+        "name": "Energia consumida AQS 12 meses anteriores"
+      },
+      "http_efficiency_heating_24h": {
+        "name": "Eficiência aquecimento últimas 24 h"
+      },
+      "http_efficiency_heating_12m": {
+        "name": "Eficiência aquecimento últimos 12 meses"
+      },
+      "http_efficiency_heating_prev_12m": {
+        "name": "Eficiência aquecimento 12 meses anteriores"
+      },
+      "http_efficiency_dhw_24h": {
+        "name": "Eficiência AQS últimas 24 h"
+      },
+      "http_efficiency_dhw_12m": {
+        "name": "Eficiência AQS últimos 12 meses"
+      },
+      "http_efficiency_dhw_prev_12m": {
+        "name": "Eficiência AQS 12 meses anteriores"
+      },
+      "http_active_status": {
+        "name": "Estado ativo"
+      },
+      "http_last_message": {
+        "name": "Última mensagem"
+      },
+      "http_message_count": {
+        "name": "Mensagens na lista"
       }
     },
     "binary_sensor": {
@@ -739,6 +1051,69 @@
       },
       "filter_ventilation_air": {
         "name": "Filtro ar de insuflação"
+      },
+      "http_compressor_status": {
+        "name": "Compressor"
+      },
+      "http_auxiliary_heater_status": {
+        "name": "Aquecimento auxiliar"
+      },
+      "http_booster_heater_1_status": {
+        "name": "Aquecimento de emergência 1"
+      },
+      "http_booster_heater_2_status": {
+        "name": "Aquecimento de emergência 2"
+      },
+      "http_defrost_status": {
+        "name": "Descongelação do evaporador"
+      },
+      "http_heating_mode": {
+        "name": "Modo aquecimento"
+      },
+      "http_heating_circuit_1_pump": {
+        "name": "Bomba circuito aquecimento 1"
+      },
+      "http_buffer_charging_pump_1": {
+        "name": "Bomba carga acumulador 1"
+      },
+      "http_source_pump": {
+        "name": "Bomba da fonte"
+      },
+      "http_inverter_power_supply": {
+        "name": "Alimentação do inversor"
+      },
+      "http_passive_cooling_valve": {
+        "name": "Válvula de arrefecimento passivo na posição de aquecimento"
+      },
+      "http_sg_ready_input_1": {
+        "name": "SG Ready entrada 1"
+      },
+      "http_sg_ready_input_2": {
+        "name": "SG Ready entrada 2"
+      },
+      "http_can_status": {
+        "name": "Barramento CAN"
+      },
+      "http_dhw_mode": {
+        "name": "Modo AQS"
+      },
+      "http_dhw_valve": {
+        "name": "Válvula AQS"
+      },
+      "http_sg_ready_state": {
+        "name": "Estado SG Ready"
+      },
+      "http_dhw_charging_pump": {
+        "name": "Bomba carga AQS"
+      },
+      "http_oil_sump_heater": {
+        "name": "Aquecedor do cárter de óleo"
+      },
+      "http_reversing_valve": {
+        "name": "Válvula de inversão do circuito frigorífico"
+      },
+      "http_fault": {
+        "name": "Estado de erro"
       }
     },
     "number": {
@@ -800,7 +1175,7 @@
         "name": "Temperatura saída alvo arrefecimento superficial"
       },
       "area_cooling_flow_temperature_hysteresis": {
-        "name": "Area Cooling Flow Temperature Hysteresis"
+        "name": "Histerese temperatura de saída arrefecimento por superfície"
       },
       "fan_cooling_target_room_temperature": {
         "name": "Temperatura ambiente alvo arrefecimento fancoil"
@@ -809,7 +1184,7 @@
         "name": "Temperatura saída alvo arrefecimento fancoil"
       },
       "fan_cooling_flow_temperature_hysteresis": {
-        "name": "Fan Cooling Flow Temperature Hysteresis"
+        "name": "Histerese temperatura de saída arrefecimento ventiloconvector"
       },
       "heating_curve_rise_hk1": {
         "name": "Inclinação curva de aquecimento CC 1"
@@ -833,10 +1208,10 @@
         "name": "Nível ventilador noite"
       },
       "fan_level_party": {
-        "name": "Fan Level Party"
+        "name": "Nível ventilador festa"
       },
       "fan_level_manual": {
-        "name": "Fan Level Manual"
+        "name": "Nível ventilador manual"
       },
       "ventilation_stage_comfort": {
         "name": "Nível de ventilação em modo conforto"
@@ -904,6 +1279,9 @@
     "button": {
       "reset_heatpump": {
         "name": "Reiniciar bomba de calor"
+      },
+      "scan_registers": {
+        "name": "Analisar registos Modbus"
       }
     },
     "select": {
@@ -1009,6 +1387,30 @@
             }
           }
         }
+      }
+    }
+  },
+  "services": {
+    "scan_registers": {
+      "name": "Analisar registos Modbus",
+      "description": "Lê uma vez cada bloco de registos Modbus do controlador, mostra o que cada endereço contém e que registos correspondem aos valores da interface web. Para depuração; o resultado também faz parte da transferência do diagnóstico.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "A entrada Stiebel Eltron ISG a analisar."
+        },
+        "mode": {
+          "name": "Modo",
+          "description": "Conhecidos: os intervalos de registos que a biblioteca lê. Completo: também as lacunas entre eles, para encontrar registos não documentados."
+        }
+      }
+    }
+  },
+  "selector": {
+    "scan_mode": {
+      "options": {
+        "known": "Intervalos conhecidos",
+        "full": "Completo (com lacunas)"
       }
     }
   }

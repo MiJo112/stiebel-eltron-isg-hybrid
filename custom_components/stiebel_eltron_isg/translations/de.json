@@ -127,16 +127,16 @@
   "entity": {
     "sensor": {
       "actual_temperature": {
-        "name": "Ist-Temperatur"
+        "name": "Isttemperatur"
       },
       "target_temperature": {
-        "name": "Soll-Temperatur"
+        "name": "Solltemperatur"
       },
       "actual_temperature_fek": {
-        "name": "Ist-Temperatur FEK"
+        "name": "Isttemperatur FEK"
       },
       "target_temperature_fek": {
-        "name": "Soll-Temperatur FEK"
+        "name": "Solltemperatur FEK"
       },
       "actual_humidity": {
         "name": "Luftfeuchtigkeit"
@@ -145,16 +145,16 @@
         "name": "Raumluftfeuchte"
       },
       "actual_humidity_hk2": {
-        "name": "Luftfeuchtigkeit HK 2"
+        "name": "Raumluftfeuchte HK 2"
       },
       "actual_humidity_hk3": {
-        "name": "Luftfeuchtigkeit HK 3"
+        "name": "Raumluftfeuchte HK 3"
       },
       "actual_humidity_hk4": {
-        "name": "Luftfeuchtigkeit HK 4"
+        "name": "Raumluftfeuchte HK 4"
       },
       "actual_humidity_hk5": {
-        "name": "Luftfeuchtigkeit HK 5"
+        "name": "Raumluftfeuchte HK 5"
       },
       "dew_point_temperature": {
         "name": "Taupunkttemperatur"
@@ -178,49 +178,49 @@
         "name": "Außentemperatur"
       },
       "actual_temperature_hk1": {
-        "name": "Isttemperatur Heizkreis 1"
+        "name": "Isttemperatur HK 1"
       },
       "target_temperature_hk1": {
-        "name": "Solltemperatur Heizkreis 1"
+        "name": "Solltemperatur HK 1"
       },
       "actual_temperature_hk2": {
-        "name": "Ist-Temperatur HK 2"
+        "name": "Isttemperatur HK 2"
       },
       "target_temperature_hk2": {
-        "name": "Soll-Temperatur HK 2"
+        "name": "Solltemperatur HK 2"
       },
       "actual_temperature_hk3": {
-        "name": "Ist-Temperatur HK 3"
+        "name": "Isttemperatur HK 3"
       },
       "target_temperature_hk3": {
-        "name": "Soll-Temperatur HK 3"
+        "name": "Solltemperatur HK 3"
       },
       "actual_temperature_hk4": {
-        "name": "Ist-Temperatur HK 4"
+        "name": "Isttemperatur HK 4"
       },
       "target_temperature_hk4": {
-        "name": "Soll-Temperatur HK 4"
+        "name": "Solltemperatur HK 4"
       },
       "actual_temperature_hk5": {
-        "name": "Ist-Temperatur HK 5"
+        "name": "Isttemperatur HK 5"
       },
       "target_temperature_hk5": {
-        "name": "Soll-Temperatur HK 5"
+        "name": "Solltemperatur HK 5"
       },
       "actual_temperature_cooling_fancoil": {
-        "name": "Ist-Temperatur Gebläsekühlung"
+        "name": "Isttemperatur Gebläsekühlung"
       },
       "target_temperature_cooling_fancoil": {
-        "name": "Soll-Temperatur Gebläsekühlung"
+        "name": "Solltemperatur Gebläsekühlung"
       },
       "actual_temperature_cooling_surface": {
-        "name": "Ist-Temperatur Flächenkühlung"
+        "name": "Isttemperatur Flächenkühlung"
       },
       "target_temperature_cooling_surface": {
-        "name": "Soll-Temperatur Flächenkühlung"
+        "name": "Solltemperatur Flächenkühlung"
       },
       "target_temperature_cooling_circuit_1_hk1": {
-        "name": "Soll-Temperatur Kühlkreis 1 / HK1"
+        "name": "Solltemperatur Kühlkreis 1 / HK 1"
       },
       "solar_cylinder_temperature": {
         "name": "Solarspeichertemperatur"
@@ -235,28 +235,28 @@
         "name": "Raum-Solltemperatur"
       },
       "actual_room_temperature_hk2": {
-        "name": "Ist-Raumtemperatur HK 2"
+        "name": "Raumtemperatur HK 2"
       },
       "target_room_temperature_hk2": {
-        "name": "Soll-Raumtemperatur HK 2"
+        "name": "Raum-Solltemperatur HK 2"
       },
       "actual_room_temperature_hk3": {
-        "name": "Ist-Raumtemperatur HK 3"
+        "name": "Raumtemperatur HK 3"
       },
       "actual_room_temperature_hk4": {
-        "name": "Ist-Raumtemperatur HK 4"
+        "name": "Raumtemperatur HK 4"
       },
       "actual_room_temperature_hk5": {
-        "name": "Ist-Raumtemperatur HK 5"
+        "name": "Raumtemperatur HK 5"
       },
       "target_room_temperature_hk3": {
-        "name": "Soll-Raumtemperatur HK 3"
+        "name": "Raum-Solltemperatur HK 3"
       },
       "target_room_temperature_hk4": {
-        "name": "Soll-Raumtemperatur HK 4"
+        "name": "Raum-Solltemperatur HK 4"
       },
       "target_room_temperature_hk5": {
-        "name": "Soll-Raumtemperatur HK 5"
+        "name": "Raum-Solltemperatur HK 5"
       },
       "flow_temperature_wp": {
         "name": "Vorlauf-Isttemperatur WP"
@@ -328,10 +328,10 @@
         "name": "Wasservolumenstrom Wärmepumpe WP1"
       },
       "return_temperature_wp2": {
-        "name": "Rücklauftemperatur WP2"
+        "name": "Rücklauftemperatur Wärmepumpe WP2"
       },
       "flow_temperature_wp2": {
-        "name": "Vorlauftemperatur WP2"
+        "name": "Vorlauftemperatur Wärmepumpe WP2"
       },
       "hot_gas_temperature_wp2": {
         "name": "Heißgastemperatur WP2"
@@ -343,7 +343,7 @@
         "name": "Hochdruck WP2"
       },
       "volume_stream_wp2": {
-        "name": "Volumenstrom WP2"
+        "name": "Wasservolumenstrom Wärmepumpe WP2"
       },
       "active_error": {
         "name": "Aktiver Fehler"
@@ -385,16 +385,16 @@
         "name": "Stromverbrauch Heizen vorherige 12 Monate"
       },
       "consumed_cooling_last_24h": {
-        "name": "Verbrauchte Kühlenergie letzte 24 h"
+        "name": "Stromverbrauch Kühlen letzte 24 h"
       },
       "consumed_cooling_12m": {
-        "name": "Verbrauchte Kühlenergie letzte 12 Monate"
+        "name": "Stromverbrauch Kühlen letzte 12 Monate"
       },
       "consumed_cooling_prev_12m": {
-        "name": "Verbrauchte Kühlenergie vorherige 12 Monate"
+        "name": "Stromverbrauch Kühlen vorherige 12 Monate"
       },
       "produced_cooling_total": {
-        "name": "Abgeführte Kühlenergie gesamt"
+        "name": "Wärmemenge Kühlen gesamt"
       },
       "consumed_water_heating_last_24h": {
         "name": "Stromverbrauch Warmwasser letzte 24 h"
@@ -415,13 +415,13 @@
         "name": "Wärmemenge Heizen vorherige 12 Monate"
       },
       "cooling_energy_last_24h": {
-        "name": "Abgeführte Kühlenergie letzte 24 h"
+        "name": "Wärmemenge Kühlen letzte 24 h"
       },
       "cooling_energy_12m": {
-        "name": "Abgeführte Kühlenergie letzte 12 Monate"
+        "name": "Wärmemenge Kühlen letzte 12 Monate"
       },
       "cooling_energy_prev_12m": {
-        "name": "Abgeführte Kühlenergie vorherige 12 Monate"
+        "name": "Wärmemenge Kühlen vorherige 12 Monate"
       },
       "produced_water_heating_last_24h": {
         "name": "Wärmemenge Warmwasser letzte 24 h"
@@ -442,13 +442,13 @@
         "name": "Effizienz Heizen vorherige 12 Monate"
       },
       "efficiency_cooling_1_24_h": {
-        "name": "Effizienz Kühlung letzte 24 h"
+        "name": "Effizienz Kühlen letzte 24 h"
       },
       "efficiency_cooling_1_12_m": {
-        "name": "Effizienz Kühlung letzte 12 Monate"
+        "name": "Effizienz Kühlen letzte 12 Monate"
       },
       "efficiency_cooling_13_24_m": {
-        "name": "Effizienz Kühlung vorherige 12 Monate"
+        "name": "Effizienz Kühlen vorherige 12 Monate"
       },
       "efficiency_dhw_1_24_h": {
         "name": "Effizienz Warmwasser letzte 24 h"
@@ -517,7 +517,7 @@
         "name": "Laufzeit Verdichter Warmwasser"
       },
       "compressor_cooling": {
-        "name": "Verdichter Kühlung"
+        "name": "Laufzeit Verdichter Kühlen"
       },
       "cooling_runtime": {
         "name": "Laufzeit Passivkühlung"
@@ -628,10 +628,10 @@
         "name": "Stromaufnahme Warmwasser gesamt"
       },
       "http_flow_temperature": {
-        "name": "Isttemperatur Heizkreis 1"
+        "name": "Isttemperatur HK 1"
       },
       "http_target_flow_temperature": {
-        "name": "Solltemperatur Heizkreis 1"
+        "name": "Solltemperatur HK 1"
       },
       "http_compressor_starts": {
         "name": "Verdichterstarts"
@@ -927,34 +927,34 @@
         "name": "Heizkreispumpe 1"
       },
       "heating_circuit_2_pump": {
-        "name": "Heizkreis 2 Pumpe"
+        "name": "Heizkreispumpe 2"
       },
       "heating_circuit_3_pump": {
-        "name": "Heizkreis 3 Pumpe"
+        "name": "Heizkreispumpe 3"
       },
       "heating_circuit_4_pump": {
-        "name": "Heizkreis 4 Pumpe"
+        "name": "Heizkreispumpe 4"
       },
       "heating_circuit_5_pump": {
-        "name": "Heizkreis 5 Pumpe"
+        "name": "Heizkreispumpe 5"
       },
       "buffer_1_charging_pump": {
         "name": "Pufferladepumpe 1"
       },
       "buffer_2_charging_pump": {
-        "name": "Puffer 2 Ladepumpe"
+        "name": "Pufferladepumpe 2"
       },
       "buffer_3_charging_pump": {
-        "name": "Puffer 3 Ladepumpe"
+        "name": "Pufferladepumpe 3"
       },
       "buffer_4_charging_pump": {
-        "name": "Puffer 4 Ladepumpe"
+        "name": "Pufferladepumpe 4"
       },
       "buffer_5_charging_pump": {
-        "name": "Puffer 5 Ladepumpe"
+        "name": "Pufferladepumpe 5"
       },
       "buffer_6_charging_pump": {
-        "name": "Puffer 6 Ladepumpe"
+        "name": "Pufferladepumpe 6"
       },
       "dhw_charging_pump": {
         "name": "Warmwasserladepumpe"
@@ -975,22 +975,22 @@
         "name": "Schwimmbad Sekundärpumpe"
       },
       "heat_pump_1_on": {
-        "name": "Wärmepumpe 1 EIN"
+        "name": "Wärmepumpe 1 ein"
       },
       "heat_pump_2_on": {
-        "name": "Wärmepumpe 2 EIN"
+        "name": "Wärmepumpe 2 ein"
       },
       "heat_pump_3_on": {
-        "name": "Wärmepumpe 3 EIN"
+        "name": "Wärmepumpe 3 ein"
       },
       "heat_pump_4_on": {
-        "name": "Wärmepumpe 4 EIN"
+        "name": "Wärmepumpe 4 ein"
       },
       "heat_pump_5_on": {
-        "name": "Wärmepumpe 5 EIN"
+        "name": "Wärmepumpe 5 ein"
       },
       "heat_pump_6_on": {
-        "name": "Wärmepumpe 6 EIN"
+        "name": "Wärmepumpe 6 ein"
       },
       "second_generator_dhw": {
         "name": "2. Wärmeerzeuger Warmwasser"
@@ -1029,7 +1029,7 @@
         "name": "NHZ Stufe 2"
       },
       "emergency_heating_1_2": {
-        "name": "Notheizung 1 & 2"
+        "name": "NHZ Stufe 1 und 2"
       },
       "switching_program_enabled": {
         "name": "Schaltprogramm aktiv"

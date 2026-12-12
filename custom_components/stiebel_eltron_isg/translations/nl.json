@@ -2,93 +2,93 @@
   "config": {
     "step": {
       "user": {
-        "description": "Enter the connection details for your Stiebel Eltron ISG heat pump. Modbus is used where the ISG offers it; the web interface adds the values Modbus does not provide, and stands in alone on ISGs without Modbus.",
+        "description": "Voer de verbindingsgegevens van je Stiebel Eltron ISG-warmtepomp in. Waar de ISG Modbus biedt, wordt Modbus gebruikt; de webinterface vult de waarden aan die Modbus niet levert en neemt het bij ISG's zonder Modbus alleen over.",
         "data": {
-          "host": "The IP address of the Stiebel Eltron ISG",
+          "host": "Het IP-adres van de Stiebel Eltron ISG",
           "name": "Naam",
-          "port": "The TCP port of the Stiebel Eltron ISG (e.g. 502)",
-          "username": "Username (web interface)",
-          "password": "Password (web interface)"
+          "port": "De TCP-poort van de Stiebel Eltron ISG (bijv. 502)",
+          "username": "Gebruikersnaam (webinterface)",
+          "password": "Wachtwoord (webinterface)"
         },
         "data_description": {
-          "host": "The IP address or hostname of the Stiebel Eltron ISG web server.",
+          "host": "Het IP-adres of de hostnaam van de webserver van de Stiebel Eltron ISG.",
           "name": "Geeft het apparaat en de entiteit-ID's een naam, bijv. \"ISG\" geeft sensor.isg_…. Zonder naam wordt \"ISG\" gebruikt. De vermelding kan later worden hernoemd.",
-          "port": "The Modbus TCP port of the ISG (default: 502). Leave it as it is on ISGs without Modbus.",
-          "username": "Only if the ISG web interface asks for a login.",
-          "password": "Only if the ISG web interface asks for a login."
+          "port": "De Modbus-TCP-poort van de ISG (standaard: 502). Laat ongewijzigd bij ISG's zonder Modbus.",
+          "username": "Alleen als de webinterface van de ISG om een login vraagt.",
+          "password": "Alleen als de webinterface van de ISG om een login vraagt."
         }
       },
       "discovery_confirm": {
-        "description": "Do you want to set up the Stiebel Eltron ISG at {host}?"
+        "description": "Wil je de Stiebel Eltron ISG op {host} instellen?"
       },
       "reconfigure": {
-        "description": "Update the connection details for your Stiebel Eltron ISG heat pump.",
+        "description": "Werk de verbindingsgegevens van je Stiebel Eltron ISG-warmtepomp bij.",
         "data": {
           "host": "Host",
           "port": "Port",
-          "username": "Username (web interface)",
-          "password": "Password (web interface)"
+          "username": "Gebruikersnaam (webinterface)",
+          "password": "Wachtwoord (webinterface)"
         },
         "data_description": {
-          "host": "The IP address or hostname of the Stiebel Eltron ISG web server.",
-          "port": "The Modbus TCP port of the ISG (default: 502). Leave it as it is on ISGs without Modbus.",
-          "username": "Only if the ISG web interface asks for a login.",
-          "password": "Only if the ISG web interface asks for a login."
+          "host": "Het IP-adres of de hostnaam van de webserver van de Stiebel Eltron ISG.",
+          "port": "De Modbus-TCP-poort van de ISG (standaard: 502). Laat ongewijzigd bij ISG's zonder Modbus.",
+          "username": "Alleen als de webinterface van de ISG om een login vraagt.",
+          "password": "Alleen als de webinterface van de ISG om een login vraagt."
         }
       },
       "reauth_confirm": {
-        "description": "The web interface of the ISG at {host} rejected the login. Enter the current username and password.",
+        "description": "De webinterface van de ISG op {host} heeft de login geweigerd. Voer de huidige gebruikersnaam en het wachtwoord in.",
         "data": {
-          "username": "Username (web interface)",
-          "password": "Password (web interface)"
+          "username": "Gebruikersnaam (webinterface)",
+          "password": "Wachtwoord (webinterface)"
         }
       }
     },
     "error": {
-      "cannot_connect": "Cannot connect to the device. Please check the host and port.",
-      "link_conflict": "Another integration is already using this Modbus device with incompatible connection settings. Reconfigure that integration or remove the conflicting connection.",
-      "unknown": "Unexpected error",
-      "unsupported_controller": "The ISG reports controller model ID {model_id}, which this version of the integration does not support. Check for an integration update. If the model remains unsupported, report this model ID in the project issue tracker.",
-      "invalid_auth": "The ISG web interface rejected the username or password."
+      "cannot_connect": "Kan geen verbinding maken met het apparaat. Controleer host en poort.",
+      "link_conflict": "Een andere integratie gebruikt dit Modbus-apparaat al met incompatibele verbindingsinstellingen. Configureer die integratie opnieuw of verwijder de conflicterende verbinding.",
+      "unknown": "Onverwachte fout",
+      "unsupported_controller": "De ISG meldt regelaarmodel-ID {model_id}, dat deze versie van de integratie niet ondersteunt. Controleer of er een update van de integratie is. Blijft het model niet ondersteund, meld dan deze model-ID in de issuetracker van het project.",
+      "invalid_auth": "De webinterface van de ISG heeft de gebruikersnaam of het wachtwoord geweigerd."
     },
     "abort": {
-      "already_configured": "The device is already configured.",
-      "cannot_connect": "Cannot connect to the device. Please check the host and port.",
-      "link_conflict": "Another integration is already using this Modbus device with incompatible connection settings. Reconfigure that integration or remove the conflicting connection.",
-      "reconfigure_successful": "Connection details updated successfully.",
-      "unknown": "Unexpected error",
-      "unsupported_controller": "The ISG reports controller model ID {model_id}, which this version of the integration does not support. Check for an integration update. If the model remains unsupported, report this model ID in the project issue tracker.",
-      "reauth_successful": "The login was updated.",
-      "invalid_auth": "The ISG web interface rejected the username or password."
+      "already_configured": "Het apparaat is al geconfigureerd.",
+      "cannot_connect": "Kan geen verbinding maken met het apparaat. Controleer host en poort.",
+      "link_conflict": "Een andere integratie gebruikt dit Modbus-apparaat al met incompatibele verbindingsinstellingen. Configureer die integratie opnieuw of verwijder de conflicterende verbinding.",
+      "reconfigure_successful": "Verbindingsgegevens bijgewerkt.",
+      "unknown": "Onverwachte fout",
+      "unsupported_controller": "De ISG meldt regelaarmodel-ID {model_id}, dat deze versie van de integratie niet ondersteunt. Controleer of er een update van de integratie is. Blijft het model niet ondersteund, meld dan deze model-ID in de issuetracker van het project.",
+      "reauth_successful": "De login is bijgewerkt.",
+      "invalid_auth": "De webinterface van de ISG heeft de gebruikersnaam of het wachtwoord geweigerd."
     }
   },
   "exceptions": {
     "modbus_setup_failed": {
-      "message": "Could not set up the Modbus connection: {error}"
+      "message": "De Modbus-verbinding kon niet worden ingesteld: {error}"
     },
     "controller_read_failed": {
-      "message": "Could not read the controller model: {error}"
+      "message": "Het regelaarmodel kon niet worden gelezen: {error}"
     },
     "unsupported_controller": {
-      "message": "Unsupported controller model: {model_id}"
+      "message": "Niet-ondersteund regelaarmodel: {model_id}"
     },
     "initial_read_failed": {
-      "message": "Could not read the initial device data: {error}"
+      "message": "De eerste apparaatgegevens konden niet worden gelezen: {error}"
     },
     "write_unsupported": {
-      "message": "The setting {field} cannot be written on the connected controller."
+      "message": "De instelling {field} kan op de aangesloten regelaar niet worden geschreven."
     },
     "invalid_write_value": {
-      "message": "The value {value} is not valid for the setting {field}."
+      "message": "De waarde {value} is ongeldig voor de instelling {field}."
     },
     "invalid_write_step": {
-      "message": "The value {value} is not valid for the setting {field}. Use increments of {step}."
+      "message": "De waarde {value} is ongeldig voor de instelling {field}. Gebruik stappen van {step}."
     },
     "write_failed": {
-      "message": "The setting {field} could not be written because communication with the heat pump failed."
+      "message": "De instelling {field} kon niet worden geschreven omdat de communicatie met de warmtepomp mislukte."
     },
     "operating_mode_unknown": {
-      "message": "This setting cannot be changed while the operating mode of the heat pump is unknown."
+      "message": "Deze instelling kan niet worden gewijzigd zolang de bedrijfsmodus van de warmtepomp onbekend is."
     },
     "scan_failed": {
       "message": "De registerscan is mislukt: {error}"
@@ -102,26 +102,26 @@
   },
   "issues": {
     "duplicate_entities": {
-      "title": "Unavailable duplicate entities",
+      "title": "Niet-beschikbare dubbele entiteiten",
       "fix_flow": {
         "step": {
           "confirm": {
-            "title": "Remove unavailable duplicate entities",
-            "description": "The following {count} entries will be removed from the entity registry:\n\n{entities}\n\nBefore continuing, make sure no dashboard or automation references these entity IDs. Separate long-term statistics are not merged or deleted automatically."
+            "title": "Niet-beschikbare dubbele entiteiten verwijderen",
+            "description": "De volgende {count} vermeldingen worden uit het entiteitenregister verwijderd:\n\n{entities}\n\nControleer voordat je verdergaat dat geen dashboard of automatisering naar deze entiteit-ID's verwijst. Aparte langetermijnstatistieken worden niet automatisch samengevoegd of verwijderd."
           }
         },
         "abort": {
-          "no_duplicates": "The duplicate entities have already been removed."
+          "no_duplicates": "De dubbele entiteiten zijn al verwijderd."
         }
       }
     },
     "unsupported_controller": {
-      "title": "Unsupported controller model",
-      "description": "The ISG reports controller model ID {model_id}, which this version of the integration does not support. Update the integration and reload the entry. If it remains unavailable, support has not yet been released in both the device library and this integration; report the model ID in the project issue tracker."
+      "title": "Niet-ondersteund regelaarmodel",
+      "description": "De ISG meldt regelaarmodel-ID {model_id}, dat deze versie van de integratie niet ondersteunt. Werk de integratie bij en laad de vermelding opnieuw. Blijft ze niet beschikbaar, dan is de ondersteuning nog niet in zowel de apparaatbibliotheek als deze integratie uitgebracht; meld de model-ID in de issuetracker van het project."
     },
     "modbus_unreachable": {
-      "title": "Modbus of {title} is not reachable",
-      "description": "Modbus of {title} could not be reached at setup. The values of the web interface are shown in the meantime; controls and Modbus values are missing. Modbus is tried again every few minutes. If the ISG has no Modbus, reconfigure the device to use the web interface only."
+      "title": "Modbus van {title} is niet bereikbaar",
+      "description": "Modbus van {title} was bij het instellen niet bereikbaar. Intussen worden de waarden van de webinterface getoond; bediening en Modbus-waarden ontbreken. Modbus wordt om de paar minuten opnieuw geprobeerd. Heeft de ISG geen Modbus, configureer het apparaat dan opnieuw om alleen de webinterface te gebruiken."
     }
   },
   "entity": {
@@ -160,10 +160,10 @@
         "name": "Stroomverbruik tapwater totaal"
       },
       "http_flow_temperature": {
-        "name": "Werkelijke temperatuur verwarmingscircuit 1"
+        "name": "Actuele temperatuur HK 1"
       },
       "http_target_flow_temperature": {
-        "name": "Gewenste temperatuur verwarmingscircuit 1"
+        "name": "Gevraagde temperatuur HK 1"
       },
       "http_compressor_starts": {
         "name": "Compressorstarts"
@@ -421,7 +421,7 @@
         "name": "Gewenste ruimtetemperatuur"
       },
       "dew_point_temperature_hk1": {
-        "name": "Dauwpunttemperatuur verwarmingscircuit 1"
+        "name": "Dauwpunttemperatuur HK 1"
       },
       "outdoor_temperature": {
         "name": "Buitentemperatuur"
@@ -433,10 +433,10 @@
         "name": "Gewenste tapwatertemperatuur"
       },
       "actual_temperature_hk1": {
-        "name": "Werkelijke temperatuur verwarmingscircuit 1"
+        "name": "Actuele temperatuur HK 1"
       },
       "target_temperature_hk1": {
-        "name": "Gewenste temperatuur verwarmingscircuit 1"
+        "name": "Gevraagde temperatuur HK 1"
       },
       "flow_temperature_wp": {
         "name": "Aanvoertemperatuur WP"
@@ -634,70 +634,70 @@
         "name": "Gewenste temperatuur FEK"
       },
       "actual_humidity_hk2": {
-        "name": "Relatieve luchtvochtigheid ruimte verwarmingscircuit 2"
+        "name": "Relatieve luchtvochtigheid ruimte HK 2"
       },
       "actual_humidity_hk3": {
-        "name": "Relatieve luchtvochtigheid ruimte verwarmingscircuit 3"
+        "name": "Relatieve luchtvochtigheid ruimte HK 3"
       },
       "actual_humidity_hk4": {
-        "name": "Relatieve luchtvochtigheid ruimte verwarmingscircuit 4"
+        "name": "Relatieve luchtvochtigheid ruimte HK 4"
       },
       "actual_humidity_hk5": {
-        "name": "Relatieve luchtvochtigheid ruimte verwarmingscircuit 5"
+        "name": "Relatieve luchtvochtigheid ruimte HK 5"
       },
       "dew_point_temperature": {
         "name": "Dauwpunttemperatuur"
       },
       "dew_point_temperature_hk2": {
-        "name": "Dauwpunttemperatuur verwarmingscircuit 2"
+        "name": "Dauwpunttemperatuur HK 2"
       },
       "dew_point_temperature_hk3": {
-        "name": "Dauwpunttemperatuur verwarmingscircuit 3"
+        "name": "Dauwpunttemperatuur HK 3"
       },
       "dew_point_temperature_hk4": {
-        "name": "Dauwpunttemperatuur verwarmingscircuit 4"
+        "name": "Dauwpunttemperatuur HK 4"
       },
       "dew_point_temperature_hk5": {
-        "name": "Dauwpunttemperatuur verwarmingscircuit 5"
+        "name": "Dauwpunttemperatuur HK 5"
       },
       "actual_temperature_hk2": {
-        "name": "Werkelijke temperatuur verwarmingscircuit 2"
+        "name": "Actuele temperatuur HK 2"
       },
       "target_temperature_hk2": {
-        "name": "Gewenste temperatuur verwarmingscircuit 2"
+        "name": "Gevraagde temperatuur HK 2"
       },
       "actual_temperature_hk3": {
-        "name": "Werkelijke temperatuur verwarmingscircuit 3"
+        "name": "Actuele temperatuur HK 3"
       },
       "target_temperature_hk3": {
-        "name": "Gewenste temperatuur verwarmingscircuit 3"
+        "name": "Gevraagde temperatuur HK 3"
       },
       "actual_temperature_hk4": {
-        "name": "Werkelijke temperatuur verwarmingscircuit 4"
+        "name": "Actuele temperatuur HK 4"
       },
       "target_temperature_hk4": {
-        "name": "Gewenste temperatuur verwarmingscircuit 4"
+        "name": "Gevraagde temperatuur HK 4"
       },
       "actual_temperature_hk5": {
-        "name": "Werkelijke temperatuur verwarmingscircuit 5"
+        "name": "Actuele temperatuur HK 5"
       },
       "target_temperature_hk5": {
-        "name": "Gewenste temperatuur verwarmingscircuit 5"
+        "name": "Gevraagde temperatuur HK 5"
       },
       "actual_temperature_cooling_fancoil": {
-        "name": "Werkelijke temperatuur koeling ventilatorconvector"
+        "name": "Actuele temperatuur koeling ventilatorconvector"
       },
       "target_temperature_cooling_fancoil": {
-        "name": "Gewenste temperatuur koeling ventilatorconvector"
+        "name": "Gevraagde temperatuur koeling ventilatorconvector"
       },
       "actual_temperature_cooling_surface": {
-        "name": "Werkelijke temperatuur vlakkoeling"
+        "name": "Actuele temperatuur vlakkoeling"
       },
       "target_temperature_cooling_surface": {
-        "name": "Gewenste temperatuur vlakkoeling"
+        "name": "Gevraagde temperatuur vlakkoeling"
       },
       "target_temperature_cooling_circuit_1_hk1": {
-        "name": "Gewenste temperatuur koelcircuit 1 / verwarmingscircuit 1"
+        "name": "Gevraagde temperatuur koelcircuit 1 / HK 1"
       },
       "solar_cylinder_temperature": {
         "name": "Temperatuur zonneboiler"
@@ -706,28 +706,28 @@
         "name": "Looptijd zonne-energie"
       },
       "actual_room_temperature_hk2": {
-        "name": "Ruimtetemperatuur verwarmingscircuit 2"
+        "name": "Ruimtetemperatuur HK 2"
       },
       "target_room_temperature_hk2": {
-        "name": "Gewenste ruimtetemperatuur verwarmingscircuit 2"
+        "name": "Gewenste ruimtetemperatuur HK 2"
       },
       "actual_room_temperature_hk3": {
-        "name": "Ruimtetemperatuur verwarmingscircuit 3"
+        "name": "Ruimtetemperatuur HK 3"
       },
       "actual_room_temperature_hk4": {
-        "name": "Ruimtetemperatuur verwarmingscircuit 4"
+        "name": "Ruimtetemperatuur HK 4"
       },
       "actual_room_temperature_hk5": {
-        "name": "Ruimtetemperatuur verwarmingscircuit 5"
+        "name": "Ruimtetemperatuur HK 5"
       },
       "target_room_temperature_hk3": {
-        "name": "Gewenste ruimtetemperatuur verwarmingscircuit 3"
+        "name": "Gewenste ruimtetemperatuur HK 3"
       },
       "target_room_temperature_hk4": {
-        "name": "Gewenste ruimtetemperatuur verwarmingscircuit 4"
+        "name": "Gewenste ruimtetemperatuur HK 4"
       },
       "target_room_temperature_hk5": {
-        "name": "Gewenste ruimtetemperatuur verwarmingscircuit 5"
+        "name": "Gewenste ruimtetemperatuur HK 5"
       },
       "solar_collector_temperature": {
         "name": "Collectortemperatuur"
@@ -778,16 +778,16 @@
         "name": "Stroomverbruik koelen vorige 12 maanden"
       },
       "produced_cooling_total": {
-        "name": "Koudehoeveelheid totaal"
+        "name": "Warmtehoeveelheid koelen totaal"
       },
       "cooling_energy_last_24h": {
-        "name": "Koudehoeveelheid laatste 24 u"
+        "name": "Warmtehoeveelheid koelen laatste 24 u"
       },
       "cooling_energy_12m": {
-        "name": "Koudehoeveelheid laatste 12 maanden"
+        "name": "Warmtehoeveelheid koelen laatste 12 maanden"
       },
       "cooling_energy_prev_12m": {
-        "name": "Koudehoeveelheid vorige 12 maanden"
+        "name": "Warmtehoeveelheid koelen vorige 12 maanden"
       },
       "efficiency_cooling_1_24_h": {
         "name": "Efficiëntie koelen laatste 24 u"
@@ -981,10 +981,10 @@
         "name": "Circulatiepomp"
       },
       "pump_on_hk1": {
-        "name": "Pomp VC 1"
+        "name": "Pomp HK 1"
       },
       "pump_on_hk2": {
-        "name": "Pomp VC 2"
+        "name": "Pomp HK 2"
       },
       "heat_up_program": {
         "name": "Opwarmprogramma"
@@ -1092,7 +1092,7 @@
         "name": "Mengklep dicht verwarmingscircuit 5"
       },
       "emergency_heating_1_2": {
-        "name": "Elektrische bijverwarming trap 1 & 2"
+        "name": "Elektrische bijverwarming trap 1 en 2"
       },
       "switching_program_enabled": {
         "name": "Schakelprogramma actief"
@@ -1101,7 +1101,7 @@
         "name": "Elektrische naverwarming"
       },
       "service": {
-        "name": "Service"
+        "name": "Onderhoud"
       },
       "filter": {
         "name": "Filter"
