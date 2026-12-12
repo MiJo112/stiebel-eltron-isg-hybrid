@@ -42,14 +42,20 @@ def create_scraping_client(
     host: str,
     username: str | None,
     password: str | None,
+    *,
+    auto_cleanup: bool = True,
 ) -> StiebelEltronScrapingClient:
     """Return a client with its own session.
 
     The ISG login is a session cookie of an IP host, so the cookie jar has to
-    accept those. Home Assistant closes the session when it stops.
+    accept those. Created during the entry setup, the session is closed when
+    the entry unloads. Without ``auto_cleanup`` the caller closes it with
+    :meth:`StiebelEltronScrapingClient.async_close`.
     """
     session = async_create_clientsession(
-        hass, cookie_jar=aiohttp.CookieJar(unsafe=True)
+        hass,
+        auto_cleanup=auto_cleanup,
+        cookie_jar=aiohttp.CookieJar(unsafe=True),
     )
     return StiebelEltronScrapingClient(
         host=host, session=session, username=username, password=password

@@ -152,7 +152,8 @@ async def check_web_interface(
     password: str | None,
 ) -> str | None:
     """Check that the ISG web interface answers; return an error key or None."""
-    client = create_scraping_client(hass, host, username, password)
+    # The check runs outside an entry setup, so its session is closed here.
+    client = create_scraping_client(hass, host, username, password, auto_cleanup=False)
     try:
         await client.async_test_connect()
         # The start page is shown without a login; a value page is not.
@@ -169,6 +170,8 @@ async def check_web_interface(
     except Exception:
         _LOGGER.exception("Unexpected exception")
         return "unknown"
+    finally:
+        await client.async_close()
     return None
 
 

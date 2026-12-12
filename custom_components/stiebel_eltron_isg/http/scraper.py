@@ -78,6 +78,21 @@ def is_login_page(page_content: str) -> bool:
     return bool(LOGIN_FORM_PATTERN.search(page_content))
 
 
+def _parse_pages(responses: dict[str, str]) -> dict[str, PageTables]:
+    """Parse the tables of every page read; a page that fails is left out."""
+    tables: dict[str, PageTables] = {}
+    for page, response in responses.items():
+        try:
+            tables[page] = (
+                parse_message_list(response)
+                if page == PAGE_MESSAGES
+                else parse_tables(response)
+            )
+        except Exception:  # noqa: BLE001 - one odd page must not break all
+            LOGGER.warning("Could not parse ISG page %s", page, exc_info=True)
+    return tables
+
+
 class StiebelEltronScrapingClient:
     """Scrape data from the Stiebel Eltron ISG web portal."""
 
@@ -111,6 +126,10 @@ class StiebelEltronScrapingClient:
     def pages(self) -> dict[str, str] | None:
         """Return the page ids in use (after the first fetch)."""
         return self._pages
+
+    async def async_close(self) -> None:
+        """Close the session of a client used only for a check."""
+        await self._session.close()
 
     async def async_test_connect(self) -> str:
         """Test that the host is an ISG; return the start page."""
@@ -150,7 +169,7 @@ class StiebelEltronScrapingClient:
         LOGGER.debug("Using ISG pages: %s", self._pages)
         return self._pages
 
-    async def async_fetch_all(self) -> dict[str, float | str | bool]:  # noqa: C901
+    async def async_fetch_all(self) -> dict[str, float | str | bool]:
         """Scrape all values from the ISG web portal.
 
         Every page is fetched once; slow pages only every few minutes, their
@@ -186,16 +205,11 @@ class StiebelEltronScrapingClient:
         if read_slow:
             self._slow_read_at = time.monotonic()
 
-        tables: dict[str, PageTables] = {}
-        for page, response in responses.items():
-            try:
-                tables[page] = (
-                    parse_message_list(response)
-                    if page == PAGE_MESSAGES
-                    else parse_tables(response)
-                )
-            except Exception:  # noqa: BLE001 - one odd page must not break all
-                LOGGER.warning("Could not parse ISG page %s", page, exc_info=True)
+        # Parsing the HTML takes a while on a full read; keep it off the
+        # event loop.
+        tables = await asyncio.get_running_loop().run_in_executor(
+            None, _parse_pages, responses
+        )
         if read_slow:
             self._slow_tables = {
                 page: table for page, table in tables.items() if page in SLOW_PAGES
