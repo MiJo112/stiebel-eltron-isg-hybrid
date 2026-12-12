@@ -5,25 +5,42 @@
                 "description": "Zadejte přihlašovací údaje pro vaše tepelné čerpadlo Stiebel Eltron ISG.",
                 "data": {
                     "host": "IP adresa Vašeho Stiebel Eltron ISG",
-                    "port": "TCP port Vašeho Stiebel Eltron ISG (např. 502)"
+                    "name": "Název",
+                    "port": "TCP port Vašeho Stiebel Eltron ISG (např. 502)",
+                    "username": "Uživatelské jméno (webové rozhraní)",
+                    "password": "Heslo (webové rozhraní)"
                 },
                 "data_description": {
                     "host": "IP adresa nebo název hostitele webového serveru Stiebel Eltron ISG.",
-                    "port": "Modbus TCP port ISG (výchozí: 502)."
+                    "name": "Pojmenuje zařízení a ID entit, např. „ISG“ dá sensor.isg_…. Bez názvu se použije „ISG“. Položku lze později přejmenovat.",
+                    "port": "Modbus TCP port ISG (výchozí: 502).",
+                    "username": "Pouze pokud webové rozhraní ISG vyžaduje přihlášení.",
+                    "password": "Pouze pokud webové rozhraní ISG vyžaduje přihlášení."
                 }
             },
             "discovery_confirm": {
-                "description": "Do you want to set up the Stiebel Eltron ISG at {host}?"
+                "description": "Chcete nastavit Stiebel Eltron ISG na {host}?"
             },
             "reconfigure": {
                 "description": "Aktualizujte přihlašovací údaje pro vaše tepelné čerpadlo Stiebel Eltron ISG.",
                 "data": {
                     "host": "IP adresa Vašeho Stiebel Eltron ISG",
-                    "port": "TCP port Vašeho Stiebel Eltron ISG (např. 502)"
+                    "port": "TCP port Vašeho Stiebel Eltron ISG (např. 502)",
+                    "username": "Uživatelské jméno (webové rozhraní)",
+                    "password": "Heslo (webové rozhraní)"
                 },
                 "data_description": {
                     "host": "IP adresa nebo název hostitele webového serveru Stiebel Eltron ISG.",
-                    "port": "Modbus TCP port ISG (výchozí: 502)."
+                    "port": "Modbus TCP port ISG (výchozí: 502).",
+                    "username": "Pouze pokud webové rozhraní ISG vyžaduje přihlášení.",
+                    "password": "Pouze pokud webové rozhraní ISG vyžaduje přihlášení."
+                }
+            },
+            "reauth_confirm": {
+                "description": "Webové rozhraní ISG na {host} odmítlo přihlášení. Zadejte aktuální uživatelské jméno a heslo.",
+                "data": {
+                    "username": "Uživatelské jméno (webové rozhraní)",
+                    "password": "Heslo (webové rozhraní)"
                 }
             }
         },
@@ -31,7 +48,8 @@
             "cannot_connect": "Nelze se připojit k zařízení. Zkontrolujte prosím host a port.",
             "link_conflict": "Jiná integrace již používá toto zařízení Modbus s nekompatibilním nastavením připojení. Změňte konfiguraci uvedené integrace nebo odstraňte konfliktní připojení.",
             "unknown": "Neočekávaná chyba",
-            "unsupported_controller": "ISG hlásí ID modelu regulátoru {model_id}, které tato verze integrace nepodporuje. Zkontrolujte, zda je k dispozici aktualizace integrace. Pokud model zůstane nepodporovaný, nahlaste toto ID modelu v issue trackeru projektu."
+            "unsupported_controller": "ISG hlásí ID modelu regulátoru {model_id}, které tato verze integrace nepodporuje. Zkontrolujte, zda je k dispozici aktualizace integrace. Pokud model zůstane nepodporovaný, nahlaste toto ID modelu v issue trackeru projektu.",
+            "invalid_auth": "Webové rozhraní ISG odmítlo uživatelské jméno nebo heslo."
         },
         "abort": {
             "already_configured": "Zařízení je už nakonfigurované.",
@@ -39,7 +57,9 @@
             "link_conflict": "Jiná integrace již používá toto zařízení Modbus s nekompatibilním nastavením připojení. Změňte konfiguraci uvedené integrace nebo odstraňte konfliktní připojení.",
             "reconfigure_successful": "Připojovací údaje byly úspěšně aktualizovány.",
             "unknown": "Neočekávaná chyba",
-            "unsupported_controller": "ISG hlásí ID modelu regulátoru {model_id}, které tato verze integrace nepodporuje. Zkontrolujte, zda je k dispozici aktualizace integrace. Pokud model zůstane nepodporovaný, nahlaste toto ID modelu v issue trackeru projektu."
+            "unsupported_controller": "ISG hlásí ID modelu regulátoru {model_id}, které tato verze integrace nepodporuje. Zkontrolujte, zda je k dispozici aktualizace integrace. Pokud model zůstane nepodporovaný, nahlaste toto ID modelu v issue trackeru projektu.",
+            "reauth_successful": "Přihlášení bylo aktualizováno.",
+            "invalid_auth": "Webové rozhraní ISG odmítlo uživatelské jméno nebo heslo."
         }
     },
     "exceptions": {
@@ -56,19 +76,28 @@
             "message": "Nepodařilo se přečíst počáteční data zařízení: {error}"
         },
         "write_unsupported": {
-            "message": "The setting {field} cannot be written on the connected controller."
+            "message": "Nastavení {field} nelze na připojeném regulátoru zapsat."
         },
         "invalid_write_value": {
-            "message": "The value {value} is not valid for the setting {field}."
+            "message": "Hodnota {value} není pro nastavení {field} platná."
         },
         "invalid_write_step": {
             "message": "Hodnota {value} není pro nastavení {field} platná. Použijte kroky po {step}."
         },
         "write_failed": {
-            "message": "The setting {field} could not be written because communication with the heat pump failed."
+            "message": "Nastavení {field} se nepodařilo zapsat, protože komunikace s tepelným čerpadlem selhala."
         },
         "operating_mode_unknown": {
             "message": "Toto nastavení nelze změnit, dokud není znám provozní režim tepelného čerpadla."
+        },
+        "scan_not_loaded": {
+            "message": "Položka {entry} není načtena."
+        },
+        "scan_no_modbus": {
+            "message": "Položka {entry} právě nečte Modbus, není co skenovat."
+        },
+        "scan_failed": {
+            "message": "Skenování registrů selhalo: {error}"
         }
     },
     "issues": {
@@ -87,8 +116,12 @@
             }
         },
         "unsupported_controller": {
-            "title": "Unsupported controller model",
-            "description": "The ISG reports controller model ID {model_id}, which this version of the integration does not support. Update the integration and reload the entry. If it remains unavailable, support has not yet been released in both the device library and this integration; report the model ID in the project issue tracker."
+            "title": "Nepodporovaný model regulátoru",
+            "description": "ISG hlásí ID modelu regulátoru {model_id}, které tato verze integrace nepodporuje. Aktualizujte integraci a znovu načtěte položku. Pokud zůstane nedostupná, podpora ještě nebyla vydána v knihovně zařízení i v této integraci; nahlaste ID modelu v issue trackeru projektu."
+        },
+        "modbus_unreachable": {
+            "title": "Modbus zařízení {title} není dostupný",
+            "description": "Modbus zařízení {title} nebyl při spuštění dostupný. Mezitím se zobrazují hodnoty z webového rozhraní; ovládání a hodnoty Modbus chybí. Modbus se zkouší znovu každých několik minut. Pokud ISG nemá Modbus, překonfigurujte zařízení tak, aby používalo pouze webové rozhraní."
         }
     },
     "entity": {
@@ -187,7 +220,7 @@
                 "name": "Požadovaná teplota plošného chlazení"
             },
             "target_temperature_cooling_circuit_1_hk1": {
-                "name": "Cooling Circuit 1 / HK1 Target Temperature"
+                "name": "Požadovaná teplota chladicího okruhu 1 / TO 1"
             },
             "solar_cylinder_temperature": {
                 "name": "Teplota solárního zásobníku"
@@ -343,88 +376,88 @@
                 "name": "Spotřebovaná energie TUV"
             },
             "consumed_heating_last_24h": {
-                "name": "Consumed Heating Last 24h"
+                "name": "Spotřebovaná energie topení posledních 24 h"
             },
             "consumed_heating_12m": {
-                "name": "Consumed Heating Last 12 Months"
+                "name": "Spotřebovaná energie topení posledních 12 měsíců"
             },
             "consumed_heating_prev_12m": {
-                "name": "Consumed Heating Previous 12 Months"
+                "name": "Spotřebovaná energie topení předchozích 12 měsíců"
             },
             "consumed_cooling_last_24h": {
-                "name": "Consumed Cooling Last 24h"
+                "name": "Spotřebovaná energie chlazení posledních 24 h"
             },
             "consumed_cooling_12m": {
-                "name": "Consumed Cooling Last 12 Months"
+                "name": "Spotřebovaná energie chlazení posledních 12 měsíců"
             },
             "consumed_cooling_prev_12m": {
-                "name": "Consumed Cooling Previous 12 Months"
+                "name": "Spotřebovaná energie chlazení předchozích 12 měsíců"
             },
             "produced_cooling_total": {
-                "name": "Thermal Cooling Energy Total"
+                "name": "Chladicí energie celkem"
             },
             "consumed_water_heating_last_24h": {
-                "name": "Consumed Water Heating Last 24h"
+                "name": "Spotřebovaná energie TUV posledních 24 h"
             },
             "consumed_water_heating_12m": {
-                "name": "Consumed Water Heating Last 12 Months"
+                "name": "Spotřebovaná energie TUV posledních 12 měsíců"
             },
             "consumed_water_heating_prev_12m": {
-                "name": "Consumed Water Heating Previous 12 Months"
+                "name": "Spotřebovaná energie TUV předchozích 12 měsíců"
             },
             "produced_heating_last_24h": {
-                "name": "Produced Heating Last 24h"
+                "name": "Vyrobené teplo topení posledních 24 h"
             },
             "produced_heating_12m": {
-                "name": "Produced Heating Last 12 Months"
+                "name": "Vyrobené teplo topení posledních 12 měsíců"
             },
             "produced_heating_prev_12m": {
-                "name": "Produced Heating Previous 12 Months"
+                "name": "Vyrobené teplo topení předchozích 12 měsíců"
             },
             "cooling_energy_last_24h": {
-                "name": "Cooling Energy Last 24h"
+                "name": "Chladicí energie posledních 24 h"
             },
             "cooling_energy_12m": {
-                "name": "Cooling Energy Last 12 Months"
+                "name": "Chladicí energie posledních 12 měsíců"
             },
             "cooling_energy_prev_12m": {
-                "name": "Cooling Energy Previous 12 Months"
+                "name": "Chladicí energie předchozích 12 měsíců"
             },
             "produced_water_heating_last_24h": {
-                "name": "Produced Water Heating Last 24h"
+                "name": "Vyrobené teplo TUV posledních 24 h"
             },
             "produced_water_heating_12m": {
-                "name": "Produced Water Heating Last 12 Months"
+                "name": "Vyrobené teplo TUV posledních 12 měsíců"
             },
             "produced_water_heating_prev_12m": {
-                "name": "Produced Water Heating Previous 12 Months"
+                "name": "Vyrobené teplo TUV předchozích 12 měsíců"
             },
             "efficiency_heating_1_24_h": {
-                "name": "Efficiency Heating 1-24 h"
+                "name": "Účinnost topení posledních 24 h"
             },
             "efficiency_heating_1_12_m": {
-                "name": "Efficiency Heating 1-12 m"
+                "name": "Účinnost topení posledních 12 měsíců"
             },
             "efficiency_heating_13_24_m": {
-                "name": "Efficiency Heating 13-24 m"
+                "name": "Účinnost topení předchozích 12 měsíců"
             },
             "efficiency_cooling_1_24_h": {
-                "name": "Efficiency Cooling 1-24 h"
+                "name": "Účinnost chlazení posledních 24 h"
             },
             "efficiency_cooling_1_12_m": {
-                "name": "Efficiency Cooling 1-12 m"
+                "name": "Účinnost chlazení posledních 12 měsíců"
             },
             "efficiency_cooling_13_24_m": {
-                "name": "Efficiency Cooling 13-24 m"
+                "name": "Účinnost chlazení předchozích 12 měsíců"
             },
             "efficiency_dhw_1_24_h": {
-                "name": "Efficiency DHW 1-24 h"
+                "name": "Účinnost TUV posledních 24 h"
             },
             "efficiency_dhw_1_12_m": {
-                "name": "Efficiency DHW 1-12 m"
+                "name": "Účinnost TUV posledních 12 měsíců"
             },
             "efficiency_dhw_13_24_m": {
-                "name": "Efficiency DHW 13-24 m"
+                "name": "Účinnost TUV předchozích 12 měsíců"
             },
             "produced_electrical_booster_heating_total": {
                 "name": "Vyrobené teplo el. dohřev celkem"
@@ -484,10 +517,10 @@
                 "name": "Kompresor TUV"
             },
             "compressor_cooling": {
-                "name": "Compressor Cooling"
+                "name": "Kompresor chlazení"
             },
             "cooling_runtime": {
-                "name": "Cooling Runtime"
+                "name": "Doba pasivního chlazení"
             },
             "compressor_heating_hp_1": {
                 "name": "Kompresor topení tepelné čerpadlo 1"
@@ -508,7 +541,7 @@
                 "name": "Doba chodu NHZ 1/2"
             },
             "current_power_consumption": {
-                "name": "Inverter Power Consumption"
+                "name": "Příkon invertoru"
             },
             "electrical_booster_heating": {
                 "name": "Elektrický dohřev topení"
@@ -556,10 +589,295 @@
                 "name": "Řízení ventilátoru odpadního vzduchu"
             },
             "estimated_water_inverter_cop_heating_hp_1": {
-                "name": "Estimated water/inverter COP heating HP1"
+                "name": "Odhadovaný COP voda/invertor topení TČ1"
             },
             "estimated_water_inverter_cop_dhw_hp_1": {
-                "name": "Estimated water/inverter COP hot water HP1"
+                "name": "Odhadovaný COP voda/invertor TUV TČ1"
+            },
+            "http_room_temperature": {
+                "name": "Skutečná pokojová teplota TO 1"
+            },
+            "http_room_relative_humidity": {
+                "name": "Vlhkost vzduchu TO 1"
+            },
+            "http_outside_temperature": {
+                "name": "Venkovní teplota"
+            },
+            "http_dhw_temperature": {
+                "name": "Skutečná teplota teplé vody"
+            },
+            "http_target_dhw_temperature": {
+                "name": "Požadovaná teplota teplé vody"
+            },
+            "http_heating_energy": {
+                "name": "Vyrobené teplo dnes"
+            },
+            "http_total_heating_energy": {
+                "name": "Vyrobené teplo celkem"
+            },
+            "http_power_consumption": {
+                "name": "Spotřebovaná energie dnes"
+            },
+            "http_power_consumption_dhw": {
+                "name": "Spotřebovaná energie TUV dnes"
+            },
+            "http_total_power_consumption": {
+                "name": "Spotřebovaná energie celkem"
+            },
+            "http_total_power_consumption_dhw": {
+                "name": "Spotřebovaná energie TUV celkem"
+            },
+            "http_flow_temperature": {
+                "name": "Skutečná teplota TO 1"
+            },
+            "http_target_flow_temperature": {
+                "name": "Požadovaná teplota TO 1"
+            },
+            "http_compressor_starts": {
+                "name": "Starty kompresoru"
+            },
+            "http_compressor_speed_actual": {
+                "name": "Frekvence kompresoru"
+            },
+            "http_compressor_speed_target": {
+                "name": "Frekvence kompresoru požadovaná"
+            },
+            "http_source_flow_temperature": {
+                "name": "Teplota výstupu zdroje"
+            },
+            "http_source_return_temperature": {
+                "name": "Teplota zpátečky zdroje"
+            },
+            "http_source_pump_power": {
+                "name": "Výkon zdrojového čerpadla"
+            },
+            "http_source_pressure": {
+                "name": "Tlak zdroje"
+            },
+            "http_source_temperature": {
+                "name": "Teplota zdroje"
+            },
+            "http_hp_flow_temperature": {
+                "name": "Teplota výstupu TČ1"
+            },
+            "http_hp_return_temperature": {
+                "name": "Teplota zpátečky TČ1"
+            },
+            "http_evaporator_temperature": {
+                "name": "Teplota výparníku"
+            },
+            "http_evaporator_exhaust_air_temperature": {
+                "name": "Teplota odpadního vzduchu výparníku"
+            },
+            "http_compressor_inlet_temperature": {
+                "name": "Teplota na vstupu kompresoru"
+            },
+            "http_intermediate_injection_temperature": {
+                "name": "Teplota mezivstřiku"
+            },
+            "http_hot_gas_temperature": {
+                "name": "Teplota horkého plynu TČ1"
+            },
+            "http_condenser_temperature": {
+                "name": "Teplota kondenzátoru"
+            },
+            "http_oil_sump_temperature": {
+                "name": "Teplota olejové vany"
+            },
+            "http_low_pressure": {
+                "name": "Nízký tlak TČ1"
+            },
+            "http_medium_pressure": {
+                "name": "Střední tlak"
+            },
+            "http_high_pressure": {
+                "name": "Vysoký tlak TČ1"
+            },
+            "http_hp_volume_flow": {
+                "name": "Průtok TČ1"
+            },
+            "http_inverter_current": {
+                "name": "Proud invertoru"
+            },
+            "http_inverter_voltage": {
+                "name": "Napětí invertoru"
+            },
+            "http_inverter_power": {
+                "name": "Příkon invertoru"
+            },
+            "http_fan_power": {
+                "name": "Výkon ventilátoru"
+            },
+            "http_dhw_heating_energy": {
+                "name": "Vyrobené teplo TUV dnes"
+            },
+            "http_total_dhw_heating_energy": {
+                "name": "Vyrobené teplo TUV celkem"
+            },
+            "http_total_booster_heating_energy": {
+                "name": "Vyrobené teplo el. dohřev celkem"
+            },
+            "http_total_booster_dhw_energy": {
+                "name": "Vyrobené teplo el. dohřev TUV celkem"
+            },
+            "http_runtime_heating": {
+                "name": "Kompresor topení"
+            },
+            "http_runtime_dhw": {
+                "name": "Kompresor TUV"
+            },
+            "http_runtime_defrost": {
+                "name": "Kompresor odmrazování"
+            },
+            "http_runtime_booster_1": {
+                "name": "Doba chodu NHZ 1"
+            },
+            "http_runtime_booster_2": {
+                "name": "Doba chodu NHZ 2"
+            },
+            "http_runtime_booster_1_2": {
+                "name": "Doba chodu NHZ 1/2"
+            },
+            "http_runtime_passive_cooling": {
+                "name": "Doba pasivního chlazení"
+            },
+            "http_defrost_starts": {
+                "name": "Starty odmrazování"
+            },
+            "http_hp_flow_temperature_actual": {
+                "name": "Teplota výstupu TČ"
+            },
+            "http_booster_flow_temperature_actual": {
+                "name": "Teplota výstupu NHZ"
+            },
+            "http_return_temperature_actual": {
+                "name": "Teplota zpátečky"
+            },
+            "http_buffer_temperature": {
+                "name": "Skutečná teplota akumulační nádrže"
+            },
+            "http_target_buffer_temperature": {
+                "name": "Požadovaná teplota akumulační nádrže"
+            },
+            "http_heating_pressure": {
+                "name": "Tlak topné soustavy"
+            },
+            "http_heating_volume_flow": {
+                "name": "Průtok"
+            },
+            "http_target_room_temperature": {
+                "name": "Požadovaná pokojová teplota TO 1"
+            },
+            "http_dew_point_temperature": {
+                "name": "Teplota rosného bodu TO 1"
+            },
+            "http_remaining_standstill": {
+                "name": "Zbývající doba klidu"
+            },
+            "http_superheat_target": {
+                "name": "Přehřátí sacího plynu požadované"
+            },
+            "http_superheat_actual": {
+                "name": "Přehřátí sacího plynu skutečné"
+            },
+            "http_exv_opening": {
+                "name": "Otevření expanzního ventilu"
+            },
+            "http_superheat_ze_target": {
+                "name": "Přehřátí mezivstřiku požadované"
+            },
+            "http_superheat_ze_actual": {
+                "name": "Přehřátí mezivstřiku skutečné"
+            },
+            "http_exv_ze_opening": {
+                "name": "Otevření expanzního ventilu mezivstřiku"
+            },
+            "http_subcooling_condenser": {
+                "name": "Podchlazení kondenzátoru"
+            },
+            "http_inverter_ambient_temperature": {
+                "name": "Okolní teplota invertoru"
+            },
+            "http_inverter_compressor_temperature": {
+                "name": "Teplota invertoru kompresoru"
+            },
+            "http_compressor_motor_current": {
+                "name": "Proud motoru kompresoru"
+            },
+            "http_compressor_speed_limit": {
+                "name": "Limit otáček kompresoru"
+            },
+            "http_evaporator_inlet_temperature": {
+                "name": "Teplota na vstupu výparníku"
+            },
+            "http_expansion_valve_inlet_temperature": {
+                "name": "Teplota na vstupu expanzního ventilu"
+            },
+            "http_defrost_duration": {
+                "name": "Doba odmrazování"
+            },
+            "http_heat_heating_24h": {
+                "name": "Vyrobené teplo topení posledních 24 h"
+            },
+            "http_heat_heating_12m": {
+                "name": "Vyrobené teplo topení posledních 12 měsíců"
+            },
+            "http_heat_heating_prev_12m": {
+                "name": "Vyrobené teplo topení předchozích 12 měsíců"
+            },
+            "http_heat_dhw_24h": {
+                "name": "Vyrobené teplo TUV posledních 24 h"
+            },
+            "http_heat_dhw_12m": {
+                "name": "Vyrobené teplo TUV posledních 12 měsíců"
+            },
+            "http_heat_dhw_prev_12m": {
+                "name": "Vyrobené teplo TUV předchozích 12 měsíců"
+            },
+            "http_consumption_heating_24h": {
+                "name": "Spotřebovaná energie topení posledních 24 h"
+            },
+            "http_consumption_heating_12m": {
+                "name": "Spotřebovaná energie topení posledních 12 měsíců"
+            },
+            "http_consumption_heating_prev_12m": {
+                "name": "Spotřebovaná energie topení předchozích 12 měsíců"
+            },
+            "http_consumption_dhw_24h": {
+                "name": "Spotřebovaná energie TUV posledních 24 h"
+            },
+            "http_consumption_dhw_12m": {
+                "name": "Spotřebovaná energie TUV posledních 12 měsíců"
+            },
+            "http_consumption_dhw_prev_12m": {
+                "name": "Spotřebovaná energie TUV předchozích 12 měsíců"
+            },
+            "http_efficiency_heating_24h": {
+                "name": "Účinnost topení posledních 24 h"
+            },
+            "http_efficiency_heating_12m": {
+                "name": "Účinnost topení posledních 12 měsíců"
+            },
+            "http_efficiency_heating_prev_12m": {
+                "name": "Účinnost topení předchozích 12 měsíců"
+            },
+            "http_efficiency_dhw_24h": {
+                "name": "Účinnost TUV posledních 24 h"
+            },
+            "http_efficiency_dhw_12m": {
+                "name": "Účinnost TUV posledních 12 měsíců"
+            },
+            "http_efficiency_dhw_prev_12m": {
+                "name": "Účinnost TUV předchozích 12 měsíců"
+            },
+            "http_active_status": {
+                "name": "Aktivní stav"
+            },
+            "http_last_message": {
+                "name": "Poslední hlášení"
+            },
+            "http_message_count": {
+                "name": "Hlášení v seznamu"
             }
         },
         "binary_sensor": {
@@ -733,6 +1051,69 @@
             },
             "filter_ventilation_air": {
                 "name": "Filtr přiváděného vzduchu"
+            },
+            "http_compressor_status": {
+                "name": "Kompresor"
+            },
+            "http_auxiliary_heater_status": {
+                "name": "Pomocné topení"
+            },
+            "http_booster_heater_1_status": {
+                "name": "Nouzové topení 1"
+            },
+            "http_booster_heater_2_status": {
+                "name": "Nouzové topení 2"
+            },
+            "http_defrost_status": {
+                "name": "Odmrazování výparníku"
+            },
+            "http_heating_mode": {
+                "name": "Topný provoz"
+            },
+            "http_heating_circuit_1_pump": {
+                "name": "Čerpadlo topného okruhu 1"
+            },
+            "http_buffer_charging_pump_1": {
+                "name": "Nabíjecí čerpadlo zásobníku 1"
+            },
+            "http_source_pump": {
+                "name": "Zdrojové čerpadlo"
+            },
+            "http_inverter_power_supply": {
+                "name": "Napájení invertoru"
+            },
+            "http_passive_cooling_valve": {
+                "name": "Ventil pasivního chlazení v poloze topení"
+            },
+            "http_sg_ready_input_1": {
+                "name": "SG Ready vstup 1"
+            },
+            "http_sg_ready_input_2": {
+                "name": "SG Ready vstup 2"
+            },
+            "http_can_status": {
+                "name": "Sběrnice CAN"
+            },
+            "http_dhw_mode": {
+                "name": "Provoz ohřevu vody"
+            },
+            "http_dhw_valve": {
+                "name": "Ventil TUV"
+            },
+            "http_sg_ready_state": {
+                "name": "Stav SG Ready"
+            },
+            "http_dhw_charging_pump": {
+                "name": "Nabíjecí čerpadlo TUV"
+            },
+            "http_oil_sump_heater": {
+                "name": "Ohřev olejové vany"
+            },
+            "http_reversing_valve": {
+                "name": "Reverzační ventil chladicího okruhu"
+            },
+            "http_fault": {
+                "name": "Stav chyby"
             }
         },
         "number": {
@@ -794,7 +1175,7 @@
                 "name": "Výstupní teplota Soll plošné chlazení"
             },
             "area_cooling_flow_temperature_hysteresis": {
-                "name": "Area Cooling Flow Temperature Hysteresis"
+                "name": "Hystereze teploty výstupu plošného chlazení"
             },
             "fan_cooling_target_room_temperature": {
                 "name": "Pokojová teplota Soll fancoil chlazení"
@@ -803,7 +1184,7 @@
                 "name": "Výstupní teplota Soll fancoil chlazení"
             },
             "fan_cooling_flow_temperature_hysteresis": {
-                "name": "Fan Cooling Flow Temperature Hysteresis"
+                "name": "Hystereze teploty výstupu chlazení fancoilem"
             },
             "heating_curve_rise_hk1": {
                 "name": "Sklon topné křivky TO 1"
@@ -827,10 +1208,10 @@
                 "name": "Stupeň ventilátoru noc"
             },
             "fan_level_party": {
-                "name": "Fan Level Party"
+                "name": "Stupeň ventilátoru párty"
             },
             "fan_level_manual": {
-                "name": "Fan Level Manual"
+                "name": "Stupeň ventilátoru ruční"
             },
             "ventilation_stage_comfort": {
                 "name": "Stupeň větrání v komfortním režimu"
@@ -898,6 +1279,9 @@
         "button": {
             "reset_heatpump": {
                 "name": "Restartovat tepelné čerpadlo"
+            },
+            "scan_registers": {
+                "name": "Skenovat registry Modbus"
             }
         },
         "select": {
@@ -1003,6 +1387,30 @@
                         }
                     }
                 }
+            }
+        }
+    },
+    "services": {
+        "scan_registers": {
+            "name": "Skenovat registry Modbus",
+            "description": "Jednou přečte každý blok registrů Modbus regulátoru, ukáže obsah každé adresy a které registry odpovídají hodnotám webového rozhraní. Pro ladění; výsledek je také součástí stažené diagnostiky.",
+            "fields": {
+                "config_entry_id": {
+                    "name": "Zařízení",
+                    "description": "Položka Stiebel Eltron ISG ke skenování."
+                },
+                "mode": {
+                    "name": "Režim",
+                    "description": "Známé: rozsahy registrů, které čte knihovna. Úplné: i mezery mezi nimi, k nalezení nedokumentovaných registrů."
+                }
+            }
+        }
+    },
+    "selector": {
+        "scan_mode": {
+            "options": {
+                "known": "Známé rozsahy",
+                "full": "Úplné (s mezerami)"
             }
         }
     }

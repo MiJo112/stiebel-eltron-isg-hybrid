@@ -188,8 +188,15 @@ from .coordinator import (
     StiebelEltronConfigEntry,
     StiebelEltronDataCoordinator,
 )
-from .entity import StiebelEltronISGEntity, ValueAccessor, async_add_when_served
+from .entity import (
+    StiebelEltronISGEntity,
+    ValueAccessor,
+    async_add_when_served,
+    async_add_when_valued,
+)
 from .estimated_cop import estimated_water_inverter_cop
+from .http.platform import async_add_http_sensors
+from .value_sources import WEB_PREFERRED_MODBUS_KEYS
 from .values import is_finite_number
 
 PARALLEL_UPDATES = 1
@@ -348,7 +355,7 @@ def optional_heating_circuit(
 
 
 def create_pressure_entity_description(
-    key: str, modbus_register: ValueAccessor
+    key: str, modbus_register: ValueAccessor, *, diagnostic: bool = False
 ) -> StiebelEltronSensorEntityDescription:
     """Create an entry description for a pressure sensor."""
     return StiebelEltronSensorEntityDescription(
@@ -358,6 +365,7 @@ def create_pressure_entity_description(
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.PRESSURE,
         modbus_register=modbus_register,
+        entity_category=EntityCategory.DIAGNOSTIC if diagnostic else None,
     )
 
 
@@ -656,10 +664,12 @@ SYSTEM_VALUES_SENSOR_TYPES = [
     create_pressure_entity_description(
         LOW_PRESSURE_WP1,
         lambda api: api.system_values.heat_pumps[0].low_pressure,
+        diagnostic=True,
     ),
     create_pressure_entity_description(
         HIGH_PRESSURE_WP1,
         lambda api: api.system_values.heat_pumps[0].high_pressure,
+        diagnostic=True,
     ),
     create_volume_stream_entity_description(
         VOLUME_STREAM_WP1,
@@ -680,10 +690,12 @@ SYSTEM_VALUES_SENSOR_TYPES = [
     create_pressure_entity_description(
         LOW_PRESSURE_WP2,
         lambda api: api.system_values.heat_pumps[1].low_pressure,
+        diagnostic=True,
     ),
     create_pressure_entity_description(
         HIGH_PRESSURE_WP2,
         lambda api: api.system_values.heat_pumps[1].high_pressure,
+        diagnostic=True,
     ),
     create_volume_stream_entity_description(
         VOLUME_STREAM_WP2,
@@ -1492,12 +1504,15 @@ LWZ_SENSOR_TYPES = (
 
 
 async def async_setup_entry(
-    _hass: HomeAssistant,
+    hass: HomeAssistant,
     entry: StiebelEltronConfigEntry,
     async_add_devices: AddEntitiesCallback,
 ) -> None:
     """Set up the sensor platform."""
-    coordinator = entry.runtime_data
+    async_add_http_sensors(hass, entry, async_add_devices)
+    coordinator = entry.runtime_data.modbus
+    if coordinator is None:
+        return
     model = coordinator.model
 
     descriptions: list[StiebelEltronSensorEntityDescription]
@@ -1526,10 +1541,25 @@ async def async_setup_entry(
     else:
         descriptions = LWZ_SENSOR_TYPES + LWZ_ENERGY_DAILY_SENSOR_TYPES
 
-    async_add_devices([
-        StiebelEltronISGSensor(coordinator, entry, description)
-        for description in descriptions
-    ])
+    async_add_when_valued(
+        hass,
+        entry,
+        descriptions,
+        lambda description: StiebelEltronISGSensor(coordinator, entry, description),
+        async_add_devices,
+        # "no error" is the empty error register, not a missing value.
+        always=lambda description: description.key == ACTIVE_ERROR,
+        domain="sensor",
+        web_decides=True,
+        # Offered below, outside this call: not to be removed as foreign.
+        keep={
+            description.key
+            for description in (
+                WPMSYSTEM_HEATING_CIRCUIT_4_5_SENSOR_TYPES
+                + THZ_VENTILATION_SENSOR_TYPES
+            )
+        },
+    )
     if model is ControllerModel.WPMsystem:
         # Like the circuits' climate entities, limited to WPMsystem, the only
         # controller confirmed with the WPE extension module.
@@ -1560,6 +1590,8 @@ def _fault_status(api: Any) -> bool | None:
 class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
     """stiebel_eltron_isg Sensor class."""
 
+    _web_key: str | None = None
+
     def __init__(
         self,
         coordinator: StiebelEltronDataCoordinator,
@@ -1570,6 +1602,28 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
         self.entity_description = description
         super().__init__(coordinator, config_entry)
         self.modbus_register = description.modbus_register
+        # The web interface key whose value this entity shows instead, see
+        # value_sources.WEB_PREFERRED_MODBUS_KEYS.
+        if config_entry.runtime_data.http is not None:
+            self._web_key = WEB_PREFERRED_MODBUS_KEYS.get(description.key)
+
+    async def async_added_to_hass(self) -> None:
+        """Also follow the web interface when this entity shows its value."""
+        await super().async_added_to_hass()
+        if self._web_key is not None and (http := self.config_entry.runtime_data.http):
+            self.async_on_remove(
+                http.coordinator.async_add_listener(self.async_write_ha_state)
+            )
+
+    def _web_value(self) -> float | None:
+        """Return the web interface value this entity prefers, None if none."""
+        if (
+            self._web_key is None
+            or (http := self.config_entry.runtime_data.http) is None
+        ):
+            return None
+        value = (http.coordinator.data or {}).get(self._web_key)
+        return value if isinstance(value, (int, float)) else None
 
     @property
     def available(self) -> bool:
@@ -1583,6 +1637,8 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
         """
         if self.entity_description.key == ACTIVE_ERROR:
             return self.coordinator.last_update_success
+        if self._web_value() is not None:
+            return True
         return super().available
 
     @property
@@ -1598,4 +1654,6 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
                     return None
                 return "no error"
             return f"error {int(error)}"
+        if (web_value := self._web_value()) is not None:
+            return web_value
         return self.coordinator.get_value(self.modbus_register)
