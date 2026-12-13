@@ -1,5 +1,5 @@
 {
- "_comment": "Table headings and row labels (no values) of four ISG web installations, read with the ISG switched through every UI language: 'brine' is a WPM4 with a WPC brine heat pump, 'air' a WPM4 with an air source heat pump, 'air_injection' a WPM4 with an air source heat pump with intermediate injection, 'wpm3i' a WPM 3i with a brine heat pump. Tables and rows are in the same order in every language; on 'wpm3i' DANSK the compressor stopped while reading, so its status page is left out. '_menu' holds the INFO and DIAGNOSIS menu entries, '_login' the text of the login form.",
+ "_comment": "Table headings and row labels (no values) of four ISG installations, read with the ISG switched through every UI language: 'brine' is a WPE-I 06 brine heat pump on a WPM4 (ISG web), 'air' a WPL-A 07 air source heat pump on a WPM4 (ISG web), 'air_injection' a WPL 25 A air source heat pump with intermediate injection on a WPM4 (ISG connect), 'wpm3i' a WPF 16 brine heat pump on a WPM 3i (ISG web). Tables and rows are in the same order in every language; on 'wpm3i' DANSK the compressor stopped while reading, so its status page is left out. '_menu' holds the INFO and DIAGNOSIS menu entries, '_login' the text of the login form.",
  "brine": {
   "DEUTSCH": {
    "info_system": [

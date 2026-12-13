@@ -21,17 +21,18 @@ FRANÇAIS on a WPL-A (ISG connect 1.6.06; it words the energy rows differently
 than ISG web, both variants are listed), NEDERLANDS on a WPL 25 A (ISG
 connect).
 ITALIANO, SVENSKA, POLSKI, ČEŠTINA, MAGYAR, ESPAÑOL, SUOMI and DANSK were read
-from a brine heat pump (WPC), an air source heat pump and an air source heat
-pump with intermediate injection (all WPM4) and from a WPM 3i, switching the
-ISG through every language. On the WPM 3i the status table headings are
-translated and two of them read "ÜZEMÁLLAPOT" in Hungarian (their rows differ,
-so they are read as one table).
-On the last one the Polish ISG labels set and actual intermediate injection
-superheat alike ("RZECZ PRZEG SG V-ZE"), so neither is listed for Polish. In all of them the table
-"OPERATING MODE" on Diagnosis > System status stays English and the heading
-"ENERGIEMANAGEMENT" stays German, so those rows are found by their English
-and German labels. Labels the ISG shortens (e.g. "... COMPRESSO.") are listed
-as shown.
+from a WPE-I brine heat pump, a WPL-A air source heat pump and a WPL 25 A air
+source heat pump with intermediate injection (all WPM4) and from a WPF brine
+heat pump on a WPM 3i, switching the ISG through every language. On the WPM 3i
+the status table headings are translated and two of them read "ÜZEMÁLLAPOT"
+in Hungarian (their rows differ, so they are read as one table).
+On the WPL 25 A the Polish ISG labels set and actual intermediate injection
+superheat alike ("RZECZ PRZEG SG V-ZE"), so neither is listed for Polish.
+On the WPM4 the table "OPERATING MODE" on Diagnosis > System status stays
+English in every language and the heading "ENERGIEMANAGEMENT" stays German
+(the WPM 3i writes "ENERGY MANAGEMENT"), so those rows are found by their
+English and German labels. Labels the ISG shortens (e.g. "... COMPRESSO.")
+are listed as shown.
 """
 
 from __future__ import annotations
