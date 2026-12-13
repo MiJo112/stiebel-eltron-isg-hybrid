@@ -1,5 +1,5 @@
 {
- "_comment": "Table headings and row labels (no values) of three ISG web installations, read with the ISG switched through every UI language: 'brine' is a WPC brine heat pump, 'air' an air source heat pump, 'air_injection' an air source heat pump with intermediate injection. Tables and rows are in the same order in every language.",
+ "_comment": "Table headings and row labels (no values) of four ISG web installations, read with the ISG switched through every UI language: 'brine' is a WPM4 with a WPC brine heat pump, 'air' a WPM4 with an air source heat pump, 'air_injection' a WPM4 with an air source heat pump with intermediate injection, 'wpm3i' a WPM 3i with a brine heat pump. Tables and rows are in the same order in every language; on 'wpm3i' DANSK the compressor stopped while reading, so its status page is left out. '_menu' holds the INFO and DIAGNOSIS menu entries, '_login' the text of the login form.",
  "brine": {
   "DEUTSCH": {
    "info_system": [
@@ -700,6 +700,13 @@
    ],
    "diagnosis_analysis": [
     ["ANALYSE WÄRMEPUMPE", ["SOLL-ÜBERHITZUNG", "IST-ÜBERHITZUNG-V", "REGELABWEICHUNG", "P-FAKTOR", "I-FAKTOR", "D-FAKTOR", "VORSTEUER-ÖFFUNGSGRAD EXV", "ÖFFUNGSGRAD EXV", "SOLL-ÜBERHITZUNG SG V-ZE", "IST-ÜBERHITZUNG SG V-ZE", "P-FAKTOR V-ZE", "I-FAKTOR V-ZE", "D-FAKTOR V-ZE", "V-ÖFFUNGSGRAD EXV ZE", "ÖFFUNGSGRAD EXV ZE", "IST UNTERKÜHLUNG VERFLÜSSIGER"]]
+   ],
+   "diagnosis_system": [
+    ["REGLER", ["SOFTWARE", "Softwarestand"]],
+    ["WÄRMEPUMPE", ["SOFTWARE", "Softwarestand", "WP-TYP", "PARAMETERSATZ", "HP-ID"]],
+    ["FES", ["SOFTWARE", "Softwarestand"]],
+    ["ISG", ["Hauptversionsnummer", "Nebenversionsnummer", "Revisionsnummer", "Buildnummer"]],
+    ["CAN Status", ["OK"]]
    ]
   },
   "ENGLISH": {
@@ -725,6 +732,13 @@
    ],
    "diagnosis_analysis": [
     ["HEAT PUMP ANALYSIS", ["SET SUPERHEATING", "ACTUAL SUPERHEATING V", "CONTROL DEVIATION", "P FACTOR", "I FACTOR", "D FACTOR", "PRE-CTRL OPENING EXV", "OPENING EXV", "SET SUPERHTG SG V ZE", "ACTUAL SUPERHTG SG V ZE", "P FAKT ZE", "I FAKT ZE", "D FAKT ZE", "V OPENING EXV ZE", "OPENING EXV ZE", "ACTUAL SUB-COOLING CONDENSER"]]
+   ],
+   "diagnosis_system": [
+    ["CONTROLLER", ["SOFTWARE", "Software version"]],
+    ["HEAT PUMP", ["SOFTWARE", "Software version", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["SOFTWARE", "Software version"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
   },
   "FRANÇAIS": {
@@ -750,6 +764,13 @@
    ],
    "diagnosis_analysis": [
     ["ANALYSE PAC", ["CONSIGNE SURCHAUFFE", "SURCHAUFFE REEL. COMP.", "ECART DE REGULATION", "FACTEUR P", "FACTEUR I", "FACTEUR D", "DEGRE OUVERT PILOT DET.", "DEGRE OUVERTURE DETENDEUR", "CONS SURCH ASP C-INJ INT", "SURCH REEL ASP. C-INJ INT", "FACTEUR P COMP-INJ. INTER", "FACTEUR I INJECT. INTER.", "FACTEUR D INJEC. INTER.", "V DEG. OUV. DET INJ INTER", "DEG. OUV. DET. INJ. INTER", "SOUS-REFR. RÉEL DU COND."]]
+   ],
+   "diagnosis_system": [
+    ["RÉGULATION", ["LOGICIEL", "Version logiciel"]],
+    ["POMPE A CHALEUR", ["LOGICIEL", "Version logiciel", "WP-TYP", "JEU DE PARAMETRES", "HP-ID"]],
+    ["FES", ["LOGICIEL", "Version logiciel"]],
+    ["ISG", ["NUMERO VERSION PRINCIPALE", "NUMERO VERSION AUXILIAIRE", "NUMERO REVISION", "Build"]],
+    ["ETAT DU CAN", ["OK"]]
    ]
   },
   "NEDERLANDS": {
@@ -775,6 +796,13 @@
    ],
    "diagnosis_analysis": [
     ["ANALYSE WARMTEPOMP", ["GEVRAAGDE OVERVERHITTING", "ACT OVERVERHITTING V", "REGELAFWIJKING", "P-FACTOR", "I-FACTOR", "D-FACTOR", "CORR OPENINGSGRAAD EXV", "OPENINGSGRAAD EXV", "GEVR. OVERVERHIT SG V-ZE", "ACT OVERVERHIT SG V-ZE", "P-FAKT ZE", "I-FAKT ZE", "D-FAKT ZE", "V OPENINGSGRAAD EXV ZE", "OPENINGSGRAAD EXV ZE", "ACT ONDERKOELING CONDENS"]]
+   ],
+   "diagnosis_system": [
+    ["REGELAAR", ["SOFTWARE", "Softwarestand"]],
+    ["WARMTEPOMP", ["SOFTWARE", "Softwarestand", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["SOFTWARE", "Softwarestand"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
   },
   "ITALIANO": {
@@ -800,6 +828,13 @@
    ],
    "diagnosis_analysis": [
     ["ANALISI POMPA DI CALORE", ["SURRISC NOMINALE", "SURRISC EFF V", "SCARTO DI REGOLAZIONE", "FATTORE P", "FATTORE I", "FATTORE D", "GRADO APERT A MONTE EXV", "GRADO APERTURA EXV", "SURRISC NOMINALE SG V-ZE", "SURRISC EFF SG V-ZE", "P-FAKT ZE", "I-FAKT ZE", "D-FAKT ZE", "GRADO APERTURA V EXV ZE", "GRADO APERTURA EXV ZE", "SOTTORAFFR EFF CONDENS"]]
+   ],
+   "diagnosis_system": [
+    ["REGOLATORE", ["SOFTWARE", "Vers. software"]],
+    ["POMPA DI CALORE", ["SOFTWARE", "Vers. software", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["SOFTWARE", "Vers. software"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
   },
   "SVENSKA": {
@@ -825,6 +860,13 @@
    ],
    "diagnosis_analysis": [
     ["ANALYS VÄRMEPUMP", ["BÖR-ÖVERHETTNING", "AKT ÖVERHETTNING-V", "REGLERAVVIKELSE", "P-FAKTOR", "I-FAKTOR", "D-FAKTOR", "V-ÖPPNINGSGRAD EXV", "ÖPPNINGSGRAD EXV", "BÖR-ÖVERHETTNING SG V-ZE", "AKT ÖVERHETTNING SG V-ZE", "P-FAKT ZE", "I-FAKT ZE", "D-FAKT ZE", "V-ÖPPNINGSGRAD EXV ZE", "ÖPPNINGSGRAD EXV ZE", "AKT UNDERKYLN KONDENSOR"]]
+   ],
+   "diagnosis_system": [
+    ["REGULATOR", ["PROGRAMVARA", "Programversion"]],
+    ["VÄRMEPUMP", ["PROGRAMVARA", "Programversion", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["PROGRAMVARA", "Programversion"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
   },
   "POLSKI": {
@@ -850,6 +892,13 @@
    ],
    "diagnosis_analysis": [
     ["ANALIZA POMPY CIEPLA", ["WART. ZADANA PRZEGRZANIA", "RZECZ PRZEGRZANIE V", "ODCHYLKA REGULACJI", "WSPOLCZYNNIK P", "WSPOLCZYNNIK I", "WSPOLCZYNNIK D", "WYSTER ST OTWARCIA EXV", "STOPIEN OTW EXV", "RZECZ PRZEG SG V-ZE", "RZECZ PRZEG SG V-ZE", "P-FAKT ZE", "I-FAKT ZE", "D-FAKT ZE", "STOPIEN OTW V EXV ZE", "STOPIEN OTW EXV ZE", "RZECZ WYCHŁ SKRAPLACZA"]]
+   ],
+   "diagnosis_system": [
+    ["REGULATOR", ["OPROGRAM.", "Wersja oprogramowania"]],
+    ["POMPA CIEPLA", ["OPROGRAM.", "Wersja oprogramowania", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["OPROGRAM.", "Wersja oprogramowania"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
   },
   "ČEŠTINA": {
@@ -875,6 +924,13 @@
    ],
    "diagnosis_analysis": [
     ["ANALYZA TEPELNE CERPADLO", ["POZADOVANE PREHRIVANI", "SKUTECNE PREHRIVANI V", "REGULACNI ODCHYLKA", "FAKTOR P", "FAKTOR I", "FAKTOR D", "MIRA-OTEVR EXV", "MIRA OTEVR EXV", "ZAD. SG V-ZE", "SKUT. SG V-ZE", "FAKTOR P ZE", "FAKTOR I ZE", "FAKTOR D ZE", "V-OTEVR EXV-ZE", "MIRA OTEVRENI-EXV-ZE", "SKUT.PODCHL. KONDENZÁTORU"]]
+   ],
+   "diagnosis_system": [
+    ["REGULÁTOR", ["SOFTWARE", "Stav softwaru"]],
+    ["TEPELNE CERPADLO", ["SOFTWARE", "Stav softwaru", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["SOFTWARE", "Stav softwaru"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
   },
   "MAGYAR": {
@@ -900,6 +956,13 @@
    ],
    "diagnosis_analysis": [
     ["HÕSZIVATTYÚ ELEMZÉS", ["NÉVL. TÚLMELEGEDES", "TÉNYLEGES TÚLMELEG V", "SZABALYOZÁSI ELTÉRÉS", "P FAKTOR", "I FAKTOR", "D FAKTOR", "ELÕSZAB. NYIT FOK RAD EXV", "NYITÁSI FOK EXV", "NÉVLEGES TÚLMELEG SG V-ZE", "TÉNYL TÚLMELEG SG V-ZE", "P FAKT ZE", "I FAKT ZE", "D FAKT ZE", "V NYITÁSI FOK EXV ZE", "NYITÁSI FOK EXV ZE", "KONDENZÁTOR TÉNYL. TÚLHŰT"]]
+   ],
+   "diagnosis_system": [
+    ["SZAB.", ["SZOFTVER", "Szoftver verzió"]],
+    ["HÕSZIVATTYÚ", ["SZOFTVER", "Szoftver verzió", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["SZOFTVER", "Szoftver verzió"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
   },
   "ESPAÑOL": {
@@ -925,6 +988,13 @@
    ],
    "diagnosis_analysis": [
     ["ANÁLISIS BOMBA CALOR", ["SOBRECAL. DE REF.", "SOBRECAL. REAL V", "DESVIACIÓN TÍPICA", "FACTOR P", "FACTOR I", "FACTOR D", "CTRL PREVIO GR. APER. EXV", "GRADO DE APERTURA EXV", "SOBRECAL. DE REF. SG V-ZE", "SOBRECAL. REAL SG V-ZE", "P-FAKT ZE", "I-FAKT ZE", "D-FAKT ZE", "GRADO APERTURA V EXV ZE", "GRADO DE APERTURA EXV ZE", "SUBENFR. REAL CONDENSADOR"]]
+   ],
+   "diagnosis_system": [
+    ["CONTROLADOR", ["SOFTWARE", "Versión del software"]],
+    ["BOMBA DE CALOR", ["SOFTWARE", "Versión del software", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["SOFTWARE", "Versión del software"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
   },
   "SUOMI": {
@@ -950,6 +1020,13 @@
    ],
    "diagnosis_analysis": [
     ["LÄMPÖP ANALYYSI", ["OHJEL-YLIK", "TOSIL YLIK V", "SÄÄTÖPOIKK", "P-KERROIN", "I-KERROIN", "D-KERROIN", "ESIAVAUSASTE EXV", "AV ASTE EXV", "OHJE SG V ZE", "TOSI SG V ZE", "P-FAKT ZE", "I-FAKT ZE", "D-FAKT ZE", "V-AVAUSASTE EXV ZE", "AV ASTE EXV ZE", "ON ALIJÄÄHDYTYS KONDENSAATTORI"]]
+   ],
+   "diagnosis_system": [
+    ["SÄÄDIN", ["OHJELMISTO", "Ohjelmistoversio"]],
+    ["LÄMPÖPUMPPU", ["OHJELMISTO", "Ohjelmistoversio", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["OHJELMISTO", "Ohjelmistoversio"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
   },
   "DANSK": {
@@ -975,7 +1052,323 @@
    ],
    "diagnosis_analysis": [
     ["ANALYSE VARMEPUMPE", ["INDST. OVERTEMPERATUR", "AKTUEL OVERTEMP-V", "REGULERINGSAFVIGELSE", "P-FAKTOR", "I-FAKTOR", "D-FAKTOR", "V-ÅBNINGSGRAD EXV", "ÅBNINGSGRAD EXV", "INDST. OVERTEMP. SG V-ZE", "AKT.SG V-ZE", "P-FAKT ZE", "I-FAKT V-ZE", "D-FAKT ZE", "V-ÅBNINGSGRAD EXV ZE", "ÅBNINGSGRAD-EXV-ZE", "AKT. UNDERKØL KONDENSATOR"]]
+   ],
+   "diagnosis_system": [
+    ["REGULATOR", ["SOFTWARE", "Software version"]],
+    ["VARMEPUMPE", ["SOFTWARE", "Software version", "HP-TYPE", "PARAMETERSET", "HP-ID"]],
+    ["FES", ["SOFTWARE", "Software version"]],
+    ["ISG", ["Major version", "Minor version", "Revision", "Build"]],
+    ["CAN-Status", ["OK"]]
    ]
+  }
+ },
+ "wpm3i": {
+  "DEUTSCH": {
+   "_menu": [["/?s=1,0", "ANLAGE"], ["/?s=1,2", "WÄRMEPUMPE"], ["/?s=1,4", "LIZENZBESTIMMUNGEN"], ["/?s=1,5", "NUTZUNGS- UND DATENSCHUTZRICHTLINIE"], ["/?s=1,6", "BEDIENUNG UND INSTALLATION"], ["/?s=2,0", "ANLAGE"], ["/?s=2,1", "SYSTEM"], ["/?s=2,3", "EREIGNISLISTE"]],
+   "info_system": [
+    ["HEIZUNG", ["AUSSENTEMPERATUR", "ISTTEMPERATUR HK 1", "SOLLTEMPERATUR HK 1", "VORLAUFISTTEMPERATUR WP", "VORLAUFISTTEMPERATUR NHZ", "RÜCKLAUFISTTEMPERATUR", "PUFFERISTTEMPERATUR", "PUFFERSOLLTEMPERATUR", "HEIZUNGSDRUCK", "VOLUMENSTROM", "ANLAGENFROST"]],
+    ["WARMWASSER", ["ISTTEMPERATUR", "SOLLTEMPERATUR", "VOLUMENSTROM"]],
+    ["ENERGIEMANAGEMENT", ["Deaktiviert"]],
+    ["QUELLE", ["QUELLENTEMPERATUR", "QUELLENDRUCK"]]
+   ],
+   "info_heatpump": [
+    ["WÄRMEMENGE", ["VD HEIZEN TAG", "VD HEIZEN SUMME", "VD WARMWASSER TAG", "VD WARMWASSER SUMME", "NHZ HEIZEN SUMME", "NHZ WARMWASSER SUMME"]],
+    ["LEISTUNGSAUFNAHME", ["VD HEIZEN TAG", "VD HEIZEN SUMME", "VD WARMWASSER TAG", "VD WARMWASSER SUMME"]],
+    ["LAUFZEIT", ["VD HEIZEN", "VD WARMWASSER", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["STARTS", ["VERDICHTER"]]
+   ],
+   "diagnosis_system_status": [
+    ["BETRIEBSSTATUS", ["HEIZKREIS 1 PUMPE", "HEIZEN", "VERDICHTER"]],
+    ["STATUS", ["HEIZKREISPUMPE", "QUELLENPUMPE", "PUFFERLADEPUMPE", "VERDICHTERSCHUETZ"]],
+    ["RESTSTILLSTAND", ["RESTSTILLSTAND"]]
+   ],
+   "diagnosis_system": [
+    ["REGLER", ["WPM 3i", "SOFTWARE"]],
+    ["ISG", ["HAUPTVERSIONSNUMMER", "NEBENVERSIONSNUMMER", "REVISIONSNUMMER", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Benutzername: Passwort: Einloggen"
+  },
+  "ENGLISH": {
+   "_menu": [["/?s=1,0", "SYSTEM"], ["/?s=1,2", "HEAT PUMP"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "USAGE AND DATA PROTECTION POLICY"], ["/?s=1,6", "OPERATION AND INSTALLATION"], ["/?s=2,0", "SYSTEM"], ["/?s=2,1", "SYSTEM"], ["/?s=2,3", "FAULT LIST"]],
+   "info_system": [
+    ["HEATING", ["OUTSIDE TEMPERATURE", "ACTUAL TEMPERATURE HK 1", "SET TEMPERATURE HK 1", "ACTUAL FLOW TEMPERATURE WP", "ACTUAL FLOW TEMPERATURE NHZ", "ACTUAL RETURN TEMPERATURE", "ACTUAL BUFFER TEMPERATURE", "SET BUFFER TEMPERATURE", "HEATING PRESSURE", "FLOW RATE", "SYSTEM FROST PROTECTION"]],
+    ["DHW", ["ACTUAL TEMPERATURE", "SET TEMPERATURE", "FLOW RATE"]],
+    ["ENERGY MANAGEMENT", ["Disabled"]],
+    ["SOURCE", ["SOURCE TEMPERATURE", "SOURCE PRESSURE"]]
+   ],
+   "info_heatpump": [
+    ["AMOUNT OF HEAT", ["VD HEATING DAY", "VD HEATING TOTAL", "VD DHW DAY", "VD DHW TOTAL", "NHZ HEATING TOTAL", "NHZ DHW TOTAL"]],
+    ["POWER CONSUMPTION", ["VD HEATING DAY", "VD HEATING TOTAL", "VD DHW DAY", "VD DHW TOTAL"]],
+    ["RUNTIME", ["VD HEATING", "VD DHW", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["STARTS", ["COMPRESSOR"]]
+   ],
+   "diagnosis_system_status": [
+    ["OPERATING STATUS", ["HEATING CIRCUIT 1 PUMP", "HEATING", "COMPRESSOR"]],
+    ["STATUS", ["HEATING CIRCUIT PUMP", "SOURCE PUMP", "BUFFER CHARGING PUMP", "VERDICHTERSCHUETZ"]],
+    ["REMAINING IDLE TIME", ["REMAINING IDLE TIME"]]
+   ],
+   "diagnosis_system": [
+    ["CONTROLLER", ["WPM 3i", "SOFTWARE"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login User name: Password: Login"
+  },
+  "FRANÇAIS": {
+   "_menu": [["/?s=1,0", "INSTALLATION"], ["/?s=1,2", "POMPE A CHALEUR"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "RÈGLES D’UTILISATION ET DE PROTECTION DES DONNÉES PERSONNELLES"], ["/?s=1,6", "UTILISATION ET INSTALLATION"], ["/?s=2,0", "INSTALLATION"], ["/?s=2,1", "SYSTÈME"], ["/?s=2,3", "LISTE ERREURS"]],
+   "info_system": [
+    ["CHAUFFAGE", ["TEMPERATURE EXTERIEURE", "TEMPERATURE REELLE HK 1", "TEMPERATURE CONS. HK 1", "TEMP. DEPART REELLE WP", "TEMP. DEPART REELLE NHZ", "TEMP. REELLE RETOUR", "TEMP. REELLE TAMPON", "TEMP. CONSIGNE TAMPON", "PRESSION CHAUFFAGE", "DEBIT VOLUMIQUE", "PROTECT. HORS GEL INSTALL"]],
+    ["EAU CHAUDE SANITAIRE", ["TEMPERATURE REELLE", "TEMPERATURE CONSIGNE", "DEBIT VOLUMIQUE"]],
+    ["ENERGY MANAGEMENT", ["Désactivé"]],
+    ["SOURCE", ["TEMPERATURE SOURCE", "PRESSION SOURCE"]]
+   ],
+   "info_heatpump": [
+    ["QUANTITE DE CHALEUR", ["COMP. CHAUFFAGE JOUR", "COMP. CHAUFFAGE TOTAL", "COMP. ECS JOUR", "COMP. ECS TOTAL", "NHZ CHAUFFAGE TOTAL", "NHZ ECS TOTAL"]],
+    ["PUISSANCE ABSORBEE", ["COMP. CHAUFFAGE JOUR", "COMP. CHAUFFAGE TOTAL", "COMP. ECS JOUR", "COMP. ECS TOTAL"]],
+    ["DURÉE FONCTIONNEMENT", ["COMP. CHAUFFAGE", "COMP. ECS", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["DÉMARRAGES", ["COMPRESSEUR"]]
+   ],
+   "diagnosis_system_status": [
+    ["ÉTAT DE FONCTIONNEMENT", ["CIRCULATEUR CIRC. CHAUFFAGE 1", "CHAUFFAGE", "COMPRESSEUR"]],
+    ["ÉTAT", ["CIRCULATEUR CHAUFF", "CIRCULATEUR SOURCE", "CIRCULAT. PAC-TAMPON", "VERDICHTERSCHUETZ"]],
+    ["TEMPO. RESTANTE", ["TEMPO. RESTANTE"]]
+   ],
+   "diagnosis_system": [
+    ["RÉGULATEUR", ["WPM 3i", "LOGICIEL"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Nom d’utilisateur: Mot de passe: Login"
+  },
+  "NEDERLANDS": {
+   "_menu": [["/?s=1,0", "WARMTEPOMP SYSTEEM"], ["/?s=1,2", "WARMTEPOMP"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "GEBRUIKS- EN GEGEVENSBESCHERMINGSRICHTLIJN"], ["/?s=1,6", "GEBRUIK EN INSTALLATIE"], ["/?s=2,0", "WARMTEPOMP SYSTEEM"], ["/?s=2,1", "SYSTEEM"], ["/?s=2,3", "FOUTENLIJST"]],
+   "info_system": [
+    ["VERWARMING", ["BUITENTEMPERATUUR", "ACTUELE TEMPERATUUR HK1", "GEVRAAGDE TEMP. HK 1", "ACTUELE AANVOERTEMP. WP", "ACTUELE AANVOERTEMP. NHZ", "ACTUELE RETOURTEMPERATUUR", "ACTUELE BUFFERTEMPERATUUR", "GEVRAAGDE BUFFERTEMP", "VERWARMINGSDRUK", "DEBIET", "VORSTBEVEILIGING"]],
+    ["WARM WATER", ["ACTUELE TEMPERATUUR", "GEVRAAGDE TEMP.", "DEBIET"]],
+    ["ENERGY MANAGEMENT", ["Gedeactiveerd"]],
+    ["BRON", ["BRONTEMPERATUUR", "BRONDRUK"]]
+   ],
+   "info_heatpump": [
+    ["WARMTEHOEVEELHEID", ["VD VERWARMEN DAG", "VD VERWARMEN TOTAAL", "VD WARM WATER DAG", "VD WARM WATER TOTAAL", "NHZ VERWARMEN TOTAAL", "NHZ WARM WATER TOTAAL"]],
+    ["VERBRUIK", ["VD VERWARMEN DAG", "VD VERWARMEN TOTAAL", "VD WARM WATER DAG", "VD WARM WATER TOTAAL"]],
+    ["LOOPTIJD", ["VD VERWARMEN", "VD WARM WATER", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["AANT. KEREN STARTEN", ["COMPRESSOR"]]
+   ],
+   "diagnosis_system_status": [
+    ["BEDRIJFSSTATUS", ["VERWARMINGSCIRCUIT 1 POMP", "VERWARMEN", "COMPRESSOR"]],
+    ["STATUS", ["VERW-CIRCULATIE-POMP", "BRONPOMP", "BUFFERPOMP", "VERDICHTERSCHUETZ"]],
+    ["RESTSTILSTAND", ["RESTSTILSTAND"]]
+   ],
+   "diagnosis_system": [
+    ["REGELAAR", ["WPM 3i", "SOFTWARE"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Gebruikersnaam: Wachtwoord: Login"
+  },
+  "ITALIANO": {
+   "_menu": [["/?s=1,0", "SISTEMA"], ["/?s=1,2", "POMPA DI CALORE"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "DIRETTIVA SULL'UTILIZZO E SULLA PROTEZIONE DEI DATI"], ["/?s=1,6", "USO E INSTALLAZIONE"], ["/?s=2,0", "SISTEMA"], ["/?s=2,1", "SISTEMA"], ["/?s=2,3", "LISTA ERRORI"]],
+   "info_system": [
+    ["RISCALDAMENTO", ["TEMPERATURA ESTERNA", "TEMP EFFETTIVA HK 1", "TEMP NOMINALE HK 1", "TEMP EFFETTIVA MANDATA WP", "TEMP EFFETTIVA MANDATA NHZ", "TEMP EFFETTIVA RITORNO", "TEMP EFF TAMPONE", "TEMP NOM TAMP", "PRESS RISCALD", "FLUSSO VOLUMETRICO", "PROT ANTIGELO"]],
+    ["ACQUA CALDA", ["TEMP EFFETTIVA", "TEMP NOMINALE", "FLUSSO VOLUMETRICO"]],
+    ["ENERGY MANAGEMENT", ["Disattivato"]],
+    ["SORGENTE", ["TEMP SORGENTE", "PRESSIONE SORGENTE"]]
+   ],
+   "info_heatpump": [
+    ["QUANTITÀ CALORE", ["VD RISC GIORNO", "VD RISC SOMMA", "VD ACQUA CALDA GIORNO", "VD ACQUA CALDA SOMMA", "NHZ RISC SOMMA", "NHZ AC SOMMA"]],
+    ["POTENZA ASSORBITA", ["VD RISC GIORNO", "VD RISC SOMMA", "VD ACQUA CALDA GIORNO", "VD ACQUA CALDA SOMMA"]],
+    ["DURATA IN FUNZ", ["VD RISCALDAMENTO", "VD ACQUA CALDA", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["AVVII", ["COMPRESSORE"]]
+   ],
+   "diagnosis_system_status": [
+    ["STATO DI FUNZIONAMENTO", ["CIRCUITO DI RISCALD. 1 POMPA", "RISCALDAMENTO", "COMPRESSORE"]],
+    ["STATO", ["POMPA CIRCUITO RISC", "POMPA SORGENTE", "POMPA CARICO TAMP", "VERDICHTERSCHUETZ"]],
+    ["ARRESTO RESIDUO", ["ARRESTO RESIDUO"]]
+   ],
+   "diagnosis_system": [
+    ["REGOLATORE", ["WPM 3i", "SOFTWARE"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Nome utente: Password: Login"
+  },
+  "SVENSKA": {
+   "_menu": [["/?s=1,0", "SYSTEM"], ["/?s=1,2", "VÄRMEPUMP"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "ANVÄNDAR- OCH DATASKYDDSDIREKTIVET"], ["/?s=1,6", "ANVÄNDNING OCH INSTALLATION"], ["/?s=2,0", "SYSTEM"], ["/?s=2,1", "SYSTEM"], ["/?s=2,3", "FELLISTA"]],
+   "info_system": [
+    ["UPPVÄRMNING", ["UTETEMPERATUR", "AKT TEMPERATUR HK 1", "BÖRTEMPERATUR HK 1", "AKT TEMP FRAMLEDNING WP", "AKT TEMP FRAMLEDNING NHZ", "AKT TEMP RETURLEDNING", "AKT TEMPERATUR BUFFERT", "BÖRTEMPERATUR BUFFERT", "UPPVÄRMINGSTRYCK", "VOLYMSTRÖM", "FRYSSKYDD"]],
+    ["VARMVATTEN", ["AKT TEMPERATUR", "BÖRTEMPERATUR", "VOLYMSTRÖM"]],
+    ["ENERGY MANAGEMENT", ["Avaktiverad"]],
+    ["KÄLLA", ["KÄLLTEMPERATUR", "KÄLLTRYCK"]]
+   ],
+   "info_heatpump": [
+    ["VÄRMEMÄNGD", ["VD UPPVÄRMNING DAG", "VD UPPVÄRMNING SUMMA", "VD VARMVATTEN DAG", "VD VARMVATTEN SUMMA", "NHZ VÄRME SUMMA", "NHZ VARMVATTEN SUMMA"]],
+    ["EFFEKTFÖRBRUKNING", ["VD UPPVÄRMNING DAG", "VD UPPVÄRMNING SUMMA", "VD VARMVATTEN DAG", "VD VARMVATTEN SUMMA"]],
+    ["DRIFTTID", ["VD UPPVÄRMNING", "VD VARMVATTEN", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["STARTAR", ["KOMPRESSOR"]]
+   ],
+   "diagnosis_system_status": [
+    ["DRIFTSTATUS", ["PUMP VÄRMEKRETS 1", "VÄRME", "KOMPRESSOR"]],
+    ["STATUS", ["VARMEKRETS PMP", "KÄLLPUMP", "BUFFERTLADDPUMP", "VERDICHTERSCHUETZ"]],
+    ["ATERSTANDE TID", ["ATERSTANDE TID"]]
+   ],
+   "diagnosis_system": [
+    ["REGULATOR", ["WPM 3i", "PROGRAMVARA"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Användarnamn: Lösenord: Login"
+  },
+  "POLSKI": {
+   "_menu": [["/?s=1,0", "INSTALACJA"], ["/?s=1,2", "POMPA CIEPLA"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "WYTYCZNA DOTYCZĄCA UŻYTKOWANIA I OCHRONY DANYCH"], ["/?s=1,6", "OBSŁUGA I INSTALACJA"], ["/?s=2,0", "INSTALACJA"], ["/?s=2,1", "SYSTEM"], ["/?s=2,3", "LISTA BLEDOW"]],
+   "info_system": [
+    ["OGRZEWANIE", ["TEMPERATURA ZEWNETRZNA", "TEMP RZECZYWISTA HK 1", "TEMPERATURA ZADANA HK 1", "TEMP RZECZ ZASILANIA WP", "TEMP RZECZ ZASILANIA NHZ", "TEMP POWROTU RZECZYWISTA", "TEMP RZECZYWISTA BUFORA", "TEMP ZADANA BUFORA", "CISNIENIE OGRZEWANIA", "PRZEPLYW", "ANTYZAMARZANIE"]],
+    ["CIEPLA WODA UZYTKOWA", ["TEMP RZECZYWISTA", "TEMPERATURA ZADANA", "PRZEPLYW"]],
+    ["ENERGY MANAGEMENT", ["Wyłączone"]],
+    ["ZRODLO", ["TEMPERATURA ZRODLA", "CISNIENIE ZRODLA"]]
+   ],
+   "info_heatpump": [
+    ["ILOSC CIEPLA", ["VD OGRZEW DZIEN", "VD SUMA OGRZ", "VD CIEPLA WODA DZIEN", "VD SUMA CIEPLEJ WODY", "NHZ OGRZ SUMA", "NHZ CWU SUMA"]],
+    ["POBOR MOCY", ["VD OGRZEW DZIEN", "VD SUMA OGRZ", "VD CIEPLA WODA DZIEN", "VD SUMA CIEPLEJ WODY"]],
+    ["CZAS PRACY", ["VD OGRZEWANIE", "VD CIEPLA WODA", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["STARTY", ["SPREZARKA"]]
+   ],
+   "diagnosis_system_status": [
+    ["STAN ROBOCZY", ["POMPA OBIEGU GRZEWCZEGO 1", "GRZANIE", "SPREZARKA"]],
+    ["STAN", ["POMPA CO", "POMPA ZRODLA", "POMPA LADOWANIA BUFORA", "VERDICHTERSCHUETZ"]],
+    ["CZAS DO STARTU", ["CZAS DO STARTU"]]
+   ],
+   "diagnosis_system": [
+    ["REGULATOR", ["WPM 3i", "OPROGRAMOWANIE"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Nazwa użytkownika: Hasło: Login"
+  },
+  "ČEŠTINA": {
+   "_menu": [["/?s=1,0", "ZARIZENI"], ["/?s=1,2", "TEPELNE CERPADLO"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "SMĚRNICE PRO POUŽÍVÁNÍ A OCHRANU ÚDAJŮ"], ["/?s=1,6", "OBSLUHA A INSTALACE"], ["/?s=2,0", "ZARIZENI"], ["/?s=2,1", "SYSTEM"], ["/?s=2,3", "SEZNAM CHYB"]],
+   "info_system": [
+    ["TOPENI", ["VENKOVNI TEPLOTA", "SKUTECNA TEPLOTA HK 1", "POZADOVANA TEPLOTA HK 1", "SKUT TEPLOTA TOP VODY WP", "SKUT TEPLOTA TOP VODY NHZ", "SKUTE TEPLOTA VRATNE VODY", "SKUT TEPLOTA AKUMULACE", "POZADOVANA TEPLOTA AKUMUL", "TLAK V TOPENI", "OBJEMOVY PROUD", "TEPL PROTIZAMR"]],
+    ["TEPLA VODA", ["SKUTECNA TEPLOTA", "POZADOVANA TEPLOTA", "OBJEMOVY PROUD"]],
+    ["ENERGY MANAGEMENT", ["Deaktivována"]],
+    ["ZDROJ", ["TEPLOTA ZDROJE", "ZDROJOVY TLAK"]]
+   ],
+   "info_heatpump": [
+    ["MNOZSTVI TEPLA", ["VD TOPENI DEN", "VD TOPENI SOUCET", "VD TEPLA VODA DEN", "VD TEPLA VODA SOUCET", "NHZ TOPENI SOUCET", "NHZ TEPLA VODA SOUCET"]],
+    ["PRIKON", ["VD TOPENI DEN", "VD TOPENI SOUCET", "VD TEPLA VODA DEN", "VD TEPLA VODA SOUCET"]],
+    ["PROVOZNI DOBA", ["VD TOPENI", "VD TEPLA VODA", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["STARTY", ["KOMPRESOR"]]
+   ],
+   "diagnosis_system_status": [
+    ["PROVOZNÍ STAV", ["TOPNÝ OKRUH 1 ČERP.", "VYTÁPĚNÍ", "KOMPRESOR"]],
+    ["STAV", ["TOP OKRUH CERP", "CERPADLO ZDROJE", "NABIJECI CERPADLO", "VERDICHTERSCHUETZ"]],
+    ["CAS DO STARTU", ["CAS DO STARTU"]]
+   ],
+   "diagnosis_system": [
+    ["REGULÁTOR", ["WPM 3i", "SOFTWARE"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Uživatelské jméno: Heslo: Login"
+  },
+  "MAGYAR": {
+   "_menu": [["/?s=1,0", "RENDSZER"], ["/?s=1,2", "HÕSZIVATTYÚ"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "HASZNÁLATI ÉS ADATVÉDELMI IRÁNYELV"], ["/?s=1,6", "KEZELÉS ÉS TELEPÍTÉS"], ["/?s=2,0", "RENDSZER"], ["/?s=2,1", "RENDSZER"], ["/?s=2,3", "HIBALISTA"]],
+   "info_system": [
+    ["FÛTÉS", ["KÜLSÕ HÕMÉRSÉKLET", "TÉNYLEGES HÕMÉRS. HK 1", "NÉVL. HÕMÉRS. HK 1", "ELÕREMENÕ TÉNYL. HÕMÉRS. WP", "ELÕREMENÕ TÉNYL. HÕMÉRS. NHZ", "VISSZAT. TÉNYL. HÕMÉRS.", "PUFFER TÉNYL. HÕMÉRSÉKLET", "PUFFER NÉVL. HÕMÉRS.", "FUTÉSI NYOMÁS", "TÉRFOGATÁRAM", "RENDSZER FAGYVÉDELEM"]],
+    ["MELEGVÍZ", ["TÉNYLEGES HÕMÉRSÉKLET", "NÉVL. HÕMÉRS.", "TÉRFOGATÁRAM"]],
+    ["ENERGY MANAGEMENT", ["Inaktiválva"]],
+    ["HÕFORRÁS", ["HÕFORRÁS HÕMÉRSÉKLETE", "HÕFORRÁS NYOMÁSA"]]
+   ],
+   "info_heatpump": [
+    ["HÕMENNYISÉG", ["VD FÛTÉS NAP", "VD FÛTÉS ÖSSZEG", "VD MELEGVÍZ NAP", "VD MELEGVÍZ ÖSSZEG", "NHZ FÛTÉS ÖSSZEG", "NHZ MELEGVÍZ ÖSSZEG"]],
+    ["TELJESÍTMÉNYFELVETEL", ["VD FÛTÉS NAP", "VD FÛTÉS ÖSSZEG", "VD MELEGVÍZ NAP", "VD MELEGVÍZ ÖSSZEG"]],
+    ["MÛKÖDÉSI IDÕ", ["VD FÛTÉS", "VD MELEGVÍZ", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["INDÍTÁSOK", ["KOMPRESSZOR"]]
+   ],
+   "diagnosis_system_status": [
+    ["ÜZEMÁLLAPOT", ["1. FŰTŐKÖRI SZIVATTYÚ", "FŰTÉS", "KOMPRESSZOR"]],
+    ["ÜZEMÁLLAPOT", ["FÛTÕKÖRI KERINGT. SZIV", "FORRÁSPUMPA", "TÖLTÕ PUFFERSZIVATTYÚ", "VERDICHTERSCHUETZ"]],
+    ["MARADÉK ÁLLÁSIDÕ", ["MARADÉK ÁLLÁSIDÕ"]]
+   ],
+   "diagnosis_system": [
+    ["SZAB.", ["WPM 3i", "SZOFTVER"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Felhasználónév: Jelszó: Login"
+  },
+  "ESPAÑOL": {
+   "_menu": [["/?s=1,0", "SISTEMA"], ["/?s=1,2", "BOMBA DE CALOR"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "POLÍTICA DE USO Y PRIVACIDAD"], ["/?s=1,6", "OPERACIÓN E INSTALACIÓN"], ["/?s=2,0", "SISTEMA"], ["/?s=2,1", "SISTEMA"], ["/?s=2,3", "LISTA ERRORES"]],
+   "info_system": [
+    ["CALEFACCIÓN", ["TEMPERATURA EXTERIOR", "TEMPERATURA REAL HK 1", "TEMPERATURA DE REF. HK 1", "TEMP. REAL DE IMPULSIÓN WP", "TEMP. REAL DE IMPULSIÓN NHZ", "TEMP. REAL DE RETORNO", "TEMP. REAL DEP. INERCIA", "TEMP. REF. DEPÓSITO INER.", "PRESIÓN DE CALEFACCIÓN", "CAUDAL", "CONG. SISTEMA"]],
+    ["AGUA CALIENTE", ["TEMPERATURA REAL", "TEMPERATURA DE REF.", "CAUDAL"]],
+    ["ENERGY MANAGEMENT", ["Desactivado"]],
+    ["FUENTE", ["TEMPERATURA FUENTE", "PRESIÓN FUENTE"]]
+   ],
+   "info_heatpump": [
+    ["CAUDAL CALORÍFICO", ["VD CALEFACCIÓN DÍA", "VD CALEFACCIÓN TOTAL", "VD AGUA CALIENTE DÍA", "VD AGUA CALIENTE TOTAL", "CALEF. TOTAL NHZ", "ACS TOTAL NHZ"]],
+    ["CONSUMO ELÉCTRICO", ["VD CALEFACCIÓN DÍA", "VD CALEFACCIÓN TOTAL", "VD AGUA CALIENTE DÍA", "VD AGUA CALIENTE TOTAL"]],
+    ["TIEMPO DE FUNCIONAMIENTO", ["VD CALEFACCIÓN", "VD AGUA CALIENTE", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["ARRANQUES", ["COMPRESOR"]]
+   ],
+   "diagnosis_system_status": [
+    ["ESTADO DE FUNCIONAMIENTO", ["CIRCUITO CALEFACCIÓN 1 BOMBA", "CALEFACCIÓN", "COMPRESOR"]],
+    ["ESTADO", ["BOMBA CIRCUITO CALEF.", "BOMBA FUENTE", "BOMBA CARGA DEP. INER.", "VERDICHTERSCHUETZ"]],
+    ["PARADA RESIDUAL", ["PARADA RESIDUAL"]]
+   ],
+   "diagnosis_system": [
+    ["CONTROLADOR", ["WPM 3i", "SOFTWARE"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Nombre de usuario: Contraseña: Login"
+  },
+  "SUOMI": {
+   "_menu": [["/?s=1,0", "JÄRJESTELMÄ"], ["/?s=1,2", "LÄMPÖPUMPPU"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "KÄYTTÖÄ JA TIETOSUOJAA KOSKEVAT OHJEET"], ["/?s=1,6", "KÄYTTÖ JA ASENNUS"], ["/?s=2,0", "JÄRJESTELMÄ"], ["/?s=2,1", "JÄRJESTELMÄ"], ["/?s=2,3", "VIRHELUET"]],
+   "info_system": [
+    ["LÄMMITYS", ["ULKOLÄMPÖTILA", "TOSILÄMPÖT HK 1", "OHJELÄMPÖT HK 1", "MENOVIRT TOSILÄMPÖT WP", "MENOVIRT TOSILÄMPÖT NHZ", "PALUUVIRTA TOSILÄMPÖT", "PUSKURIV TOSILÄMPÖT", "PUSKURIV OHJELÄMPÖT", "LÄMMITYSPAINE", "TILAVUUSVIRTA", "JÄÄT ESTOJÄRJ"]],
+    ["LÄMMINVESI", ["TOSILÄMPÖT", "OHJELÄMPÖT", "TILAVUUSVIRTA"]],
+    ["ENERGY MANAGEMENT", ["Passivoitu"]],
+    ["LÄMM LÄHDE", ["LÄHTEEN LÄMPÖT", "LÄHDEPAINE"]]
+   ],
+   "info_heatpump": [
+    ["LÄMPÖMÄÄRÄ", ["VD LÄMM PV", "VD LÄMM YHT", "VD LÄMMINV PV", "VD LÄMMINV YHT", "NHZ LÄMM SUMMA", "NHZ LV SUMMA"]],
+    ["TEHONKULUTUS", ["VD LÄMM PV", "VD LÄMM YHT", "VD LÄMMINV PV", "VD LÄMMINV YHT"]],
+    ["KÄYNTIAIKA", ["VD LÄMM", "VD LÄMMINV", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["KÄYNNISTYKSET", ["KOMPRESSORI"]]
+   ],
+   "diagnosis_system_status": [
+    ["KÄYTTÖTILA", ["LÄMMITYSPIIRI 1 PUMPPU", "LÄMMITYS", "KOMPRESSORI"]],
+    ["TILA", ["LÄM-PIIRIPUMP", "LIUOSPUMPPU", "PUSKURISYÖTTÖPUMP", "VERDICHTERSCHUETZ"]],
+    ["JÄLJ LEPOAIKA", ["JÄLJ LEPOAIKA"]]
+   ],
+   "diagnosis_system": [
+    ["SÄÄDIN", ["WPM 3i", "OHJELMISTO"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Käyttäjänimi: Salasana: Login"
+  },
+  "DANSK": {
+   "_menu": [["/?s=1,0", "SYSTEM"], ["/?s=1,2", "VARMEPUMPE"], ["/?s=1,4", "LICENCE TERMS"], ["/?s=1,5", "BRUGS- OG PRIVATLIVSPOLITIK"], ["/?s=1,6", "---"], ["/?s=2,0", "SYSTEM"], ["/?s=2,1", "SYSTEM"], ["/?s=2,3", "FEJLLISTE"]],
+   "info_system": [
+    ["VARME", ["UDETEMPERATUR", "AKTUEL TEMP HK 1", "INDST. TEMPERATUR HK 1", "AKT. FREML.TEMPERATUR WP", "AKT. FREML.TEMPERATUR NHZ", "AKTUEL RETURLØBSTEMP", "AKTUEL BUFFERTEMP", "INDST. BUFFERTEMPERATUR", "OPVARMNINGSTRYK", "VOLUMENSTRØM", "FROSTSIKRING"]],
+    ["VARMT VAND", ["AKTUEL TEMPERATUR", "INDST. TEMPERATUR", "VOLUMENSTRØM"]],
+    ["ENERGY MANAGEMENT", ["Deaktiveret"]],
+    ["KILDE", ["KILDETEMPERATUR", "KILDETRYK"]]
+   ],
+   "info_heatpump": [
+    ["VARMEMÆNGDE", ["VD VARME DAG", "VD VARME SUM", "VD VARMT VAND DAG", "VD VARMT VAND SUM", "NHZ VARME SUM", "NHZ VARMTVAND SUM"]],
+    ["ENERGIFORBRUG", ["VD VARME DAG", "VD VARME SUM", "VD VARMT VAND DAG", "VD VARMT VAND SUM"]],
+    ["DRIFTSTID", ["VD VARME", "VD VARMT VAND", "NHZ 1", "NHZ 2", "NHZ 1/2"]],
+    ["START", ["KOMPRESSOR"]]
+   ],
+   "diagnosis_system": [
+    ["REGULATOR", ["WPM 3i", "SOFTWARE"]],
+    ["ISG", ["MAJOR", "MINOR", "REVISION", "BUILDNUMMER"]],
+    ["CAN-STATUS", ["OK"]]
+   ],
+   "_login": "Login Brugernavn: Password: Login"
   }
  }
 }

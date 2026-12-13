@@ -102,7 +102,17 @@ DEFAULT_PAGES: dict[str, str] = {
     PAGE_DIAGNOSIS_ANALYSIS: DIAGNOSIS_ANALYSIS_PATH,
 }
 
-_SYSTEM_PAGE_LABELS = {"SYSTEM", "SYSTÈME", "SYSTEME", "SYSTEEM"}
+# menu label of Diagnosis > System; IT/ES "SISTEMA", HU "RENDSZER", FI
+# "JÄRJESTELMÄ", every other language "SYSTEM" (FR "SYSTÈME", NL "SYSTEEM")
+_SYSTEM_PAGE_LABELS = {
+    "SYSTEM",
+    "SYSTÈME",
+    "SYSTEME",
+    "SYSTEEM",
+    "SISTEMA",
+    "RENDSZER",
+    "JÄRJESTELMÄ",
+}
 _PATH_RE = re.compile(r"^/?(\?s=\d+(?:,\d+)?)$")
 _DASHES_RE = re.compile("[\u2010-\u2015]")
 _SPACES_RE = re.compile(r"\s+")
