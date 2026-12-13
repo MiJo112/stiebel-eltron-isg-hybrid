@@ -46,7 +46,8 @@ async def async_scan_entry(
         )
     web_data = runtime.http.coordinator.data if runtime.http is not None else None
     try:
-        result = await async_scan_registers(runtime.modbus, web_data, mode)
+        async with runtime.scan_lock:
+            result = await async_scan_registers(runtime.modbus, web_data, mode)
     except ModbusError as err:
         raise HomeAssistantError(
             translation_domain=DOMAIN,

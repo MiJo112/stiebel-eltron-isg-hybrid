@@ -40,16 +40,21 @@ OPTIONS_FIELDS_TO_REDACT: Final[set[str]] = set()
 # ``_scrub`` removes.
 DATA_FIELDS_TO_REDACT: Final[set[str]] = set()
 
-# The manufacturer can identify an installation by its MAC address or serial
-# number, so those never leave Home Assistant, wherever they appear.
+# The manufacturer can identify an installation by its MAC address, serial
+# number or heat pump id (Diagnosis > System), so those never leave Home
+# Assistant, wherever they appear.
 WEB_FIELDS_TO_REDACT: Final[set[str]] = {
     MAC_ADDRESS_KEY,
     "serial",
     "serial_number",
+    "HP-ID",
 }
 _MAC_RE = re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b")
+# Word stems of "serial number" in the twelve ISG languages (SERIE: DE, NL, SV,
+# DA, IT, ES; SERIAL: EN; SÉRIE: FR; SERYJ: PL; SÉRIOV: CS; SOROZAT: HU;
+# SARJA: FI). A row whose label contains one is dropped, whatever the page.
 _SERIAL_LABEL_RE = re.compile(
-    r"SERIEN|SERIAL|NUMÉRO DE SÉRIE|SERIENUMMER", re.IGNORECASE
+    r"SERIE|SERIAL|SÉRIE|SERYJ|SÉRIOV|SOROZAT|SARJA", re.IGNORECASE
 )
 REDACTED = "**REDACTED**"
 

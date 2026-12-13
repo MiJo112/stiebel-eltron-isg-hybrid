@@ -122,3 +122,38 @@ def test_web_matches_rank_exact_registers_and_library_values() -> None:
     assert not any(match["exact"] for match in matches["current"]["registers"][1:])
     assert matches["total"]["registers"] == []
     assert matches["total"]["library_fields"] == ["A.total"]
+
+
+async def test_scans_of_one_entry_run_one_after_the_other() -> None:
+    """A second scan request waits until the first has finished."""
+    import asyncio  # noqa: PLC0415
+    from types import SimpleNamespace  # noqa: PLC0415
+    from unittest.mock import patch  # noqa: PLC0415
+
+    from custom_components.stiebel_eltron_isg.coordinator import (  # noqa: PLC0415
+        StiebelEltronRuntimeData,
+    )
+    from custom_components.stiebel_eltron_isg.services import async_scan_entry  # noqa: PLC0415
+
+    running = 0
+    overlap = False
+
+    async def _scan(*_args: object) -> dict:
+        nonlocal running, overlap
+        running += 1
+        overlap = overlap or running > 1
+        await asyncio.sleep(0.01)
+        running -= 1
+        return {}
+
+    runtime = StiebelEltronRuntimeData.__new__(StiebelEltronRuntimeData)
+    runtime.modbus = object()
+    runtime.http = None
+    runtime.register_scan = None
+    runtime.scan_lock = asyncio.Lock()
+    entry = SimpleNamespace(runtime_data=runtime, title="ISG")
+    with patch(
+        "custom_components.stiebel_eltron_isg.services.async_scan_registers", _scan
+    ):
+        await asyncio.gather(async_scan_entry(entry), async_scan_entry(entry))
+    assert not overlap

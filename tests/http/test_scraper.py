@@ -6,6 +6,9 @@
 
 from pathlib import Path
 from unittest import TestCase
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 
 from custom_components.stiebel_eltron_isg.http.const import (
     DHW_TEMPERATURE_KEY,
@@ -17,6 +20,9 @@ from custom_components.stiebel_eltron_isg.http.isg_values import (
     detect_language,
     extract_values,
     parse_tables,
+)
+from custom_components.stiebel_eltron_isg.http.scraper import (
+    StiebelEltronScrapingClient,
 )
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
@@ -85,3 +91,20 @@ class SensorDescriptionTests(TestCase):
         self.assertTrue(
             {DHW_TEMPERATURE_KEY, TARGET_DHW_TEMPERATURE_KEY} <= sensor_keys
         )
+
+
+@pytest.mark.parametrize(
+    ("host", "url"),
+    [
+        ("192.168.1.10", "http://192.168.1.10/?s=1,0"),
+        ("isg.local", "http://isg.local/?s=1,0"),
+        ("fe80::1", "http://[fe80::1]/?s=1,0"),
+        ("[fe80::1]", "http://[fe80::1]/?s=1,0"),
+    ],
+)
+async def test_page_url_of_host(host: str, url: str) -> None:
+    """Host names, IPv4 and IPv6 addresses give a valid page URL."""
+    client = StiebelEltronScrapingClient(host=host, session=MagicMock())
+    with patch.object(client, "_api_wrapper", AsyncMock(return_value="<html/>")) as get:
+        await client._get("/?s=1,0")
+    assert get.await_args.kwargs["url"] == url

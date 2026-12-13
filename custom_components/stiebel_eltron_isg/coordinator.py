@@ -6,7 +6,7 @@ https://github.com/pail23/stiebel_eltron_isg
 
 import asyncio
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from enum import Enum
 import logging
@@ -65,6 +65,8 @@ class StiebelEltronRuntimeData:
     http: HttpRuntime | None = None
     # result of the last register scan (debugging aid, see scan.py)
     register_scan: dict[str, Any] | None = None
+    # one register scan at a time: a second request waits for the first
+    scan_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
 type StiebelEltronConfigEntry = ConfigEntry[StiebelEltronRuntimeData]

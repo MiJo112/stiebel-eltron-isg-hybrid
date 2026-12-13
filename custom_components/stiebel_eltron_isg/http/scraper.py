@@ -110,6 +110,12 @@ class StiebelEltronScrapingClient:
         session cookie.
         """
         self._host = host
+        # an IPv6 address needs brackets in a URL
+        self._base_url = (
+            f"http://[{host}]"
+            if host.count(":") > 1 and "[" not in host
+            else f"http://{host}"
+        )
         self._session = session
         self._username = username
         self._password = password
@@ -239,7 +245,7 @@ class StiebelEltronScrapingClient:
 
     async def _get(self, path: str) -> str:
         """Fetch one page of the ISG, logging in first if it asks for it."""
-        url = f"http://{self._host}{path}"
+        url = f"{self._base_url}{path}"
         response = await self._api_wrapper(method="GET", url=url)
         if not is_login_page(response):
             return response
