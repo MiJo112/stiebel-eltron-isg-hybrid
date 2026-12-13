@@ -268,7 +268,8 @@ Stiebel Eltron ISG → ⋮ → Download diagnostics**). It contains:
   the Modbus state, so deviations are easy to spot,
 - `modbus` / `http` – the raw data of both interfaces.
 
-MAC addresses, serial numbers and the configured credentials are redacted.
+MAC addresses, serial numbers, the heat pump id and the configured credentials are
+redacted.
 
 ### Scanning all Modbus registers (debugging)
 
