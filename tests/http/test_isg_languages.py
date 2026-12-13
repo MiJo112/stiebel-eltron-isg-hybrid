@@ -24,6 +24,12 @@ PLANTS = {
     for key, value in json.loads(FIXTURE.read_text(encoding="utf-8")).items()
     if not key.startswith("_")
 }
+# The ISG shows the same label on two rows here, so neither row can be told
+# apart: (plant, language, key).
+AMBIGUOUS_ON_THE_ISG = {
+    ("air_injection", "POLSKI", "superheat_ze_target"),
+    ("air_injection", "POLSKI", "superheat_ze_actual"),
+}
 LOCATED = [
     description for description in ALL_DESCRIPTIONS if description.value_fn is None
 ]
@@ -58,7 +64,9 @@ def test_values_found_at_the_german_row(plant: str, language: str) -> None:
     found = 0
     for description in LOCATED:
         expected = description.find_raw(description.key, german, DE)
-        if expected is None:
+        if expected is None or (plant, language, description.key) in (
+            AMBIGUOUS_ON_THE_ISG
+        ):
             continue
         found += 1
         actual = description.find_raw(description.key, translated, language)

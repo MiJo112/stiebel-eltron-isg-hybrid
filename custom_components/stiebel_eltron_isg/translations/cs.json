@@ -803,6 +803,24 @@
       },
       "http_efficiency_dhw_prev_12m": {
         "name": "Účinnost teplá voda předchozích 12 měsíců"
+      },
+      "http_evaporator_exhaust_air_temperature": {
+        "name": "Výparník, teplota odváděného vzduchu"
+      },
+      "http_intermediate_injection_temperature": {
+        "name": "Teplota mezivstřikování"
+      },
+      "http_medium_pressure": {
+        "name": "Střední tlak"
+      },
+      "http_superheat_ze_target": {
+        "name": "Požadované přehřátí mezivstřikování"
+      },
+      "http_superheat_ze_actual": {
+        "name": "Skutečné přehřátí mezivstřikování"
+      },
+      "http_exv_ze_opening": {
+        "name": "Míra otevření EXV mezivstřikování"
       }
     },
     "binary_sensor": {

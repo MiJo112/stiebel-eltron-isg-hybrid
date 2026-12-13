@@ -803,6 +803,24 @@
       },
       "http_efficiency_dhw_prev_12m": {
         "name": "Efficienza acqua calda 12 mesi precedenti"
+      },
+      "http_evaporator_exhaust_air_temperature": {
+        "name": "Temperatura aria espulsione evaporatore"
+      },
+      "http_intermediate_injection_temperature": {
+        "name": "Temperatura iniezione intermedia"
+      },
+      "http_medium_pressure": {
+        "name": "Media pressione"
+      },
+      "http_superheat_ze_target": {
+        "name": "Surriscaldamento nominale iniezione intermedia"
+      },
+      "http_superheat_ze_actual": {
+        "name": "Surriscaldamento effettivo iniezione intermedia"
+      },
+      "http_exv_ze_opening": {
+        "name": "Grado apertura valvola di espansione iniezione intermedia"
       }
     },
     "binary_sensor": {
