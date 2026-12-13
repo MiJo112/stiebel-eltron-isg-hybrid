@@ -142,7 +142,7 @@
         "name": "Umidità"
       },
       "actual_humidity_hk1": {
-        "name": "Umidità CC 1"
+        "name": "Umidità ambiente"
       },
       "actual_humidity_hk2": {
         "name": "Umidità CC 2"
@@ -178,34 +178,34 @@
         "name": "Temperatura esterna"
       },
       "actual_temperature_hk1": {
-        "name": "Temperatura attuale CC 1"
+        "name": "Temperatura effettiva HK 1"
       },
       "target_temperature_hk1": {
-        "name": "Temperatura target CC 1"
+        "name": "Temperatura nominale HK 1"
       },
       "actual_temperature_hk2": {
-        "name": "Temperatura attuale CC 2"
+        "name": "Temperatura effettiva HK 2"
       },
       "target_temperature_hk2": {
-        "name": "Temperatura target CC 2"
+        "name": "Temperatura nominale HK 2"
       },
       "actual_temperature_hk3": {
-        "name": "Temperatura attuale CC 3"
+        "name": "Temperatura effettiva HK 3"
       },
       "target_temperature_hk3": {
-        "name": "Temperatura target CC 3"
+        "name": "Temperatura nominale HK 3"
       },
       "actual_temperature_hk4": {
-        "name": "Temperatura attuale CC 4"
+        "name": "Temperatura effettiva HK 4"
       },
       "target_temperature_hk4": {
-        "name": "Temperatura target CC 4"
+        "name": "Temperatura nominale HK 4"
       },
       "actual_temperature_hk5": {
-        "name": "Temperatura attuale CC 5"
+        "name": "Temperatura effettiva HK 5"
       },
       "target_temperature_hk5": {
-        "name": "Temperatura target CC 5"
+        "name": "Temperatura nominale HK 5"
       },
       "actual_temperature_cooling_fancoil": {
         "name": "Temperatura attuale raffreddamento fancoil"
@@ -219,9 +219,6 @@
       "target_temperature_cooling_surface": {
         "name": "Temperatura target raffreddamento superficiale"
       },
-      "target_temperature_cooling_circuit_1_hk1": {
-        "name": "Temperatura target circuito raffrescamento 1 / CC 1"
-      },
       "solar_cylinder_temperature": {
         "name": "Temperatura serbatoio solare"
       },
@@ -229,10 +226,10 @@
         "name": "Ore di funzionamento solare"
       },
       "actual_room_temperature_hk1": {
-        "name": "Temperatura ambiente attuale CC 1"
+        "name": "Temperatura ambiente"
       },
       "target_room_temperature_hk1": {
-        "name": "Temperatura ambiente target CC 1"
+        "name": "Temperatura ambiente nominale"
       },
       "actual_room_temperature_hk2": {
         "name": "Temperatura ambiente attuale CC 2"
@@ -259,34 +256,34 @@
         "name": "Temperatura ambiente target CC 5"
       },
       "flow_temperature_wp": {
-        "name": "Temperatura mandata PC"
+        "name": "Temperatura effettiva mandata WP"
       },
       "flow_temperature_nhz": {
-        "name": "Temperatura mandata NHZ"
+        "name": "Temperatura effettiva mandata NHZ"
       },
       "flow_temperature": {
         "name": "Temperatura mandata"
       },
       "return_temperature": {
-        "name": "Temperatura ritorno"
+        "name": "Temperatura effettiva ritorno"
       },
       "actual_temperature_buffer": {
-        "name": "Temperatura attuale accumulo"
+        "name": "Temperatura effettiva tampone"
       },
       "target_temperature_buffer": {
-        "name": "Temperatura target accumulo"
+        "name": "Temperatura nominale tampone"
       },
       "heater_pressure": {
-        "name": "Pressione impianto riscaldamento"
+        "name": "Pressione riscaldamento"
       },
       "volume_stream": {
-        "name": "Portata volumetrica"
+        "name": "Flusso volumetrico riscaldamento"
       },
       "actual_temperature_water": {
-        "name": "Temperatura attuale acqua calda"
+        "name": "Temperatura effettiva acqua calda"
       },
       "target_temperature_water": {
-        "name": "Temperatura target acqua calda"
+        "name": "Temperatura nominale acqua calda"
       },
       "solar_collector_temperature": {
         "name": "Temperatura collettore solare"
@@ -298,7 +295,7 @@
         "name": "Temperatura sorgente min."
       },
       "source_pressure": {
-        "name": "Pressione sorgente"
+        "name": "Pressione fonte di calore"
       },
       "hot_gas_temperature": {
         "name": "Temperatura gas caldo"
@@ -310,22 +307,22 @@
         "name": "Bassa pressione"
       },
       "return_temperature_wp1": {
-        "name": "Temperatura ritorno PC1"
+        "name": "Temperatura ritorno pompa di calore WP1"
       },
       "flow_temperature_wp1": {
-        "name": "Temperatura mandata PC1"
+        "name": "Temperatura mandata pompa di calore WP1"
       },
       "hot_gas_temperature_wp1": {
-        "name": "Temperatura gas caldo PC1"
+        "name": "Temperatura gas caldo WP1"
       },
       "low_pressure_wp1": {
-        "name": "Bassa pressione PC1"
+        "name": "Bassa pressione WP1"
       },
       "high_pressure_wp1": {
-        "name": "Alta pressione PC1"
+        "name": "Alta pressione WP1"
       },
       "volume_stream_wp1": {
-        "name": "Portata volumetrica PC1"
+        "name": "Flusso volumetrico acqua pompa di calore WP1"
       },
       "return_temperature_wp2": {
         "name": "Temperatura ritorno PC2"
@@ -352,85 +349,64 @@
         "name": "Stato SG Ready"
       },
       "produced_heating_total": {
-        "name": "Calore prodotto riscaldamento totale"
+        "name": "Quantità calore riscaldamento totale"
       },
       "produced_heating": {
         "name": "Calore prodotto riscaldamento"
       },
       "produced_water_heating_total": {
-        "name": "Calore prodotto acqua calda totale"
+        "name": "Quantità calore acqua calda totale"
       },
       "produced_water_heating": {
         "name": "Calore prodotto acqua calda"
       },
       "consumed_heating_total": {
-        "name": "Energia consumata riscaldamento totale"
+        "name": "Potenza assorbita riscaldamento totale"
       },
       "consumed_heating": {
         "name": "Energia consumata riscaldamento"
       },
       "consumed_water_heating_total": {
-        "name": "Energia consumata acqua calda totale"
+        "name": "Potenza assorbita acqua calda totale"
       },
       "consumed_water_heating": {
         "name": "Energia consumata acqua calda"
       },
       "consumed_heating_last_24h": {
-        "name": "Energia consumata riscaldamento ultime 24 h"
+        "name": "Consumo energetico riscaldamento ultime 24 h"
       },
       "consumed_heating_12m": {
-        "name": "Energia consumata riscaldamento ultimi 12 mesi"
+        "name": "Consumo energetico riscaldamento ultimi 12 mesi"
       },
       "consumed_heating_prev_12m": {
-        "name": "Energia consumata riscaldamento 12 mesi precedenti"
-      },
-      "consumed_cooling_last_24h": {
-        "name": "Energia consumata raffrescamento ultime 24 h"
-      },
-      "consumed_cooling_12m": {
-        "name": "Energia consumata raffrescamento ultimi 12 mesi"
-      },
-      "consumed_cooling_prev_12m": {
-        "name": "Energia consumata raffrescamento 12 mesi precedenti"
-      },
-      "produced_cooling_total": {
-        "name": "Energia frigorifera totale"
+        "name": "Consumo energetico riscaldamento 12 mesi precedenti"
       },
       "consumed_water_heating_last_24h": {
-        "name": "Energia consumata acqua calda ultime 24 h"
+        "name": "Consumo energetico acqua calda ultime 24 h"
       },
       "consumed_water_heating_12m": {
-        "name": "Energia consumata acqua calda ultimi 12 mesi"
+        "name": "Consumo energetico acqua calda ultimi 12 mesi"
       },
       "consumed_water_heating_prev_12m": {
-        "name": "Energia consumata acqua calda 12 mesi precedenti"
+        "name": "Consumo energetico acqua calda 12 mesi precedenti"
       },
       "produced_heating_last_24h": {
-        "name": "Calore prodotto riscaldamento ultime 24 h"
+        "name": "Quantità calore riscaldamento ultime 24 h"
       },
       "produced_heating_12m": {
-        "name": "Calore prodotto riscaldamento ultimi 12 mesi"
+        "name": "Quantità calore riscaldamento ultimi 12 mesi"
       },
       "produced_heating_prev_12m": {
-        "name": "Calore prodotto riscaldamento 12 mesi precedenti"
-      },
-      "cooling_energy_last_24h": {
-        "name": "Energia frigorifera ultime 24 h"
-      },
-      "cooling_energy_12m": {
-        "name": "Energia frigorifera ultimi 12 mesi"
-      },
-      "cooling_energy_prev_12m": {
-        "name": "Energia frigorifera 12 mesi precedenti"
+        "name": "Quantità calore riscaldamento 12 mesi precedenti"
       },
       "produced_water_heating_last_24h": {
-        "name": "Calore prodotto acqua calda ultime 24 h"
+        "name": "Quantità calore acqua calda ultime 24 h"
       },
       "produced_water_heating_12m": {
-        "name": "Calore prodotto acqua calda ultimi 12 mesi"
+        "name": "Quantità calore acqua calda ultimi 12 mesi"
       },
       "produced_water_heating_prev_12m": {
-        "name": "Calore prodotto acqua calda 12 mesi precedenti"
+        "name": "Quantità calore acqua calda 12 mesi precedenti"
       },
       "efficiency_heating_1_24_h": {
         "name": "Efficienza riscaldamento ultime 24 h"
@@ -440,15 +416,6 @@
       },
       "efficiency_heating_13_24_m": {
         "name": "Efficienza riscaldamento 12 mesi precedenti"
-      },
-      "efficiency_cooling_1_24_h": {
-        "name": "Efficienza raffrescamento ultime 24 h"
-      },
-      "efficiency_cooling_1_12_m": {
-        "name": "Efficienza raffrescamento ultimi 12 mesi"
-      },
-      "efficiency_cooling_13_24_m": {
-        "name": "Efficienza raffrescamento 12 mesi precedenti"
       },
       "efficiency_dhw_1_24_h": {
         "name": "Efficienza acqua calda ultime 24 h"
@@ -460,10 +427,10 @@
         "name": "Efficienza acqua calda 12 mesi precedenti"
       },
       "produced_electrical_booster_heating_total": {
-        "name": "Calore integratore elettrico riscaldamento totale"
+        "name": "Quantità calore NHZ riscaldamento totale"
       },
       "produced_electrical_booster_water_heating_total": {
-        "name": "Calore integratore elettrico acqua calda totale"
+        "name": "Quantità calore NHZ acqua calda totale"
       },
       "produced_recovery": {
         "name": "Calore recuperato"
@@ -484,16 +451,16 @@
         "name": "Calore solare acqua calda"
       },
       "produced_heating_today": {
-        "name": "Calore prodotto riscaldamento oggi"
+        "name": "Quantità calore riscaldamento oggi"
       },
       "produced_water_heating_today": {
-        "name": "Calore prodotto acqua calda oggi"
+        "name": "Quantità calore acqua calda oggi"
       },
       "consumed_heating_today": {
-        "name": "Energia consumata riscaldamento oggi"
+        "name": "Potenza assorbita riscaldamento oggi"
       },
       "consumed_water_heating_today": {
-        "name": "Energia consumata acqua calda oggi"
+        "name": "Potenza assorbita acqua calda oggi"
       },
       "produced_recovery_today": {
         "name": "Calore recuperato oggi"
@@ -505,43 +472,37 @@
         "name": "Calore solare acqua calda oggi"
       },
       "compressor_starts": {
-        "name": "Avviamenti compressore"
+        "name": "Avvii compressore"
       },
       "compressor_speed": {
-        "name": "Frequenza compressore"
+        "name": "Numero giri effettivo compressore"
       },
       "compressor_heating": {
-        "name": "Compressore riscaldamento"
+        "name": "Durata funzionamento compressore riscaldamento"
       },
       "compressor_heating_water": {
-        "name": "Compressore acqua calda"
-      },
-      "compressor_cooling": {
-        "name": "Compressore raffrescamento"
+        "name": "Durata funzionamento compressore acqua calda"
       },
       "cooling_runtime": {
-        "name": "Tempo raffrescamento passivo"
+        "name": "Durata funzionamento raffrescamento passivo"
       },
       "compressor_heating_hp_1": {
-        "name": "Compressore riscaldamento pompa di calore 1"
+        "name": "Durata funzionamento compressore riscaldamento WP1"
       },
       "compressor_heating_water_hp_1": {
-        "name": "Compressore acqua calda pompa di calore 1"
+        "name": "Durata funzionamento compressore acqua calda WP1"
       },
       "cooling_runtime_hp_1": {
-        "name": "Tempo raffrescamento pompa di calore 1"
+        "name": "Durata funzionamento raffrescamento passivo WP1"
       },
       "nhz_1_runtime": {
-        "name": "Tempo NHZ 1"
+        "name": "Durata funzionamento NHZ 1"
       },
       "nhz_2_runtime": {
-        "name": "Tempo NHZ 2"
+        "name": "Durata funzionamento NHZ 2"
       },
       "nhz_1_2_runtime": {
-        "name": "Tempo NHZ 1/2"
-      },
-      "current_power_consumption": {
-        "name": "Potenza assorbita inverter"
+        "name": "Durata funzionamento NHZ 1/2"
       },
       "electrical_booster_heating": {
         "name": "Integratore elettrico riscaldamento"
@@ -588,95 +549,83 @@
       "exhaust_air_fan_control": {
         "name": "Comando ventilatore aria espulsa"
       },
-      "estimated_water_inverter_cop_heating_hp_1": {
-        "name": "COP stimato acqua/inverter riscaldamento PC1"
-      },
-      "estimated_water_inverter_cop_dhw_hp_1": {
-        "name": "COP stimato acqua/inverter acqua calda PC1"
-      },
       "http_room_temperature": {
-        "name": "Temperatura ambiente attuale CC 1"
+        "name": "Temperatura ambiente"
       },
       "http_room_relative_humidity": {
-        "name": "Umidità CC 1"
+        "name": "Umidità ambiente"
       },
       "http_outside_temperature": {
         "name": "Temperatura esterna"
       },
       "http_dhw_temperature": {
-        "name": "Temperatura attuale acqua calda"
+        "name": "Temperatura effettiva acqua calda"
       },
       "http_target_dhw_temperature": {
-        "name": "Temperatura target acqua calda"
+        "name": "Temperatura nominale acqua calda"
       },
       "http_heating_energy": {
-        "name": "Calore prodotto riscaldamento oggi"
+        "name": "Quantità calore riscaldamento oggi"
       },
       "http_total_heating_energy": {
-        "name": "Calore prodotto riscaldamento totale"
+        "name": "Quantità calore riscaldamento totale"
       },
       "http_power_consumption": {
-        "name": "Energia consumata riscaldamento oggi"
+        "name": "Potenza assorbita riscaldamento oggi"
       },
       "http_power_consumption_dhw": {
-        "name": "Energia consumata acqua calda oggi"
+        "name": "Potenza assorbita acqua calda oggi"
       },
       "http_total_power_consumption": {
-        "name": "Energia consumata riscaldamento totale"
+        "name": "Potenza assorbita riscaldamento totale"
       },
       "http_total_power_consumption_dhw": {
-        "name": "Energia consumata acqua calda totale"
+        "name": "Potenza assorbita acqua calda totale"
       },
       "http_flow_temperature": {
-        "name": "Temperatura attuale CC 1"
+        "name": "Temperatura effettiva HK 1"
       },
       "http_target_flow_temperature": {
-        "name": "Temperatura target CC 1"
+        "name": "Temperatura nominale HK 1"
       },
       "http_compressor_starts": {
-        "name": "Avviamenti compressore"
+        "name": "Avvii compressore"
       },
       "http_compressor_speed_actual": {
-        "name": "Frequenza compressore"
+        "name": "Numero giri effettivo compressore"
       },
       "http_compressor_speed_target": {
-        "name": "Frequenza compressore target"
+        "name": "Numero giri nominale compressore"
       },
       "http_source_flow_temperature": {
-        "name": "Temperatura mandata sorgente"
+        "name": "Temperatura di mandata fonte di calore"
       },
       "http_source_return_temperature": {
-        "name": "Temperatura ritorno sorgente"
+        "name": "Temperatura di ritorno fonte di calore"
       },
       "http_source_pump_power": {
-        "name": "Potenza pompa sorgente"
+        "name": "Potenza pompa fonte di calore"
       },
       "http_source_pressure": {
-        "name": "Pressione sorgente"
+        "name": "Pressione fonte di calore"
       },
       "http_source_temperature": {
         "name": "Temperatura sorgente"
       },
       "http_hp_flow_temperature": {
-        "name": "Temperatura mandata PC1"
+        "name": "Temperatura mandata pompa di calore"
       },
       "http_hp_return_temperature": {
-        "name": "Temperatura ritorno PC1"
+        "name": "Temperatura ritorno pompa di calore"
       },
       "http_evaporator_temperature": {
         "name": "Temperatura evaporatore"
       },
-      "http_evaporator_exhaust_air_temperature": {
-        "name": "Temperatura aria espulsa evaporatore"
-      },
       "http_compressor_inlet_temperature": {
         "name": "Temperatura ingresso compressore"
       },
-      "http_intermediate_injection_temperature": {
-        "name": "Temperatura iniezione intermedia"
-      },
       "http_hot_gas_temperature": {
-        "name": "Temperatura gas caldo PC1"
+        "name": "Temperatura gas caldo"
       },
       "http_condenser_temperature": {
         "name": "Temperatura condensatore"
@@ -685,16 +634,13 @@
         "name": "Temperatura coppa olio"
       },
       "http_low_pressure": {
-        "name": "Bassa pressione PC1"
-      },
-      "http_medium_pressure": {
-        "name": "Media pressione"
+        "name": "Bassa pressione"
       },
       "http_high_pressure": {
-        "name": "Alta pressione PC1"
+        "name": "Alta pressione"
       },
       "http_hp_volume_flow": {
-        "name": "Portata volumetrica PC1"
+        "name": "Flusso volumetrico acqua pompa di calore"
       },
       "http_inverter_current": {
         "name": "Corrente inverter"
@@ -702,95 +648,83 @@
       "http_inverter_voltage": {
         "name": "Tensione inverter"
       },
-      "http_inverter_power": {
-        "name": "Potenza assorbita inverter"
-      },
       "http_fan_power": {
-        "name": "Potenza ventilatore"
+        "name": "Velocità ventilatore"
       },
       "http_dhw_heating_energy": {
-        "name": "Calore prodotto acqua calda oggi"
+        "name": "Quantità calore acqua calda oggi"
       },
       "http_total_dhw_heating_energy": {
-        "name": "Calore prodotto acqua calda totale"
+        "name": "Quantità calore acqua calda totale"
       },
       "http_total_booster_heating_energy": {
-        "name": "Calore integratore elettrico riscaldamento totale"
+        "name": "Quantità calore NHZ riscaldamento totale"
       },
       "http_total_booster_dhw_energy": {
-        "name": "Calore integratore elettrico acqua calda totale"
+        "name": "Quantità calore NHZ acqua calda totale"
       },
       "http_runtime_heating": {
-        "name": "Compressore riscaldamento"
+        "name": "Durata funzionamento compressore riscaldamento"
       },
       "http_runtime_dhw": {
-        "name": "Compressore acqua calda"
+        "name": "Durata funzionamento compressore acqua calda"
       },
       "http_runtime_defrost": {
-        "name": "Compressore sbrinamento"
+        "name": "Durata funzionamento compressore sbrinamento"
       },
       "http_runtime_booster_1": {
-        "name": "Tempo NHZ 1"
+        "name": "Durata funzionamento NHZ 1"
       },
       "http_runtime_booster_2": {
-        "name": "Tempo NHZ 2"
+        "name": "Durata funzionamento NHZ 2"
       },
       "http_runtime_booster_1_2": {
-        "name": "Tempo NHZ 1/2"
+        "name": "Durata funzionamento NHZ 1/2"
       },
       "http_runtime_passive_cooling": {
-        "name": "Tempo raffrescamento passivo"
+        "name": "Durata funzionamento raffrescamento passivo"
       },
       "http_defrost_starts": {
-        "name": "Avviamenti sbrinamento"
+        "name": "Inizio sbrinamento"
       },
       "http_hp_flow_temperature_actual": {
-        "name": "Temperatura mandata PC"
+        "name": "Temperatura effettiva mandata WP"
       },
       "http_booster_flow_temperature_actual": {
-        "name": "Temperatura mandata NHZ"
+        "name": "Temperatura effettiva mandata NHZ"
       },
       "http_return_temperature_actual": {
-        "name": "Temperatura ritorno"
+        "name": "Temperatura effettiva ritorno"
       },
       "http_buffer_temperature": {
-        "name": "Temperatura attuale accumulo"
+        "name": "Temperatura effettiva tampone"
       },
       "http_target_buffer_temperature": {
-        "name": "Temperatura target accumulo"
+        "name": "Temperatura nominale tampone"
       },
       "http_heating_pressure": {
-        "name": "Pressione impianto riscaldamento"
+        "name": "Pressione riscaldamento"
       },
       "http_heating_volume_flow": {
-        "name": "Portata volumetrica"
+        "name": "Flusso volumetrico riscaldamento"
       },
       "http_target_room_temperature": {
-        "name": "Temperatura ambiente target CC 1"
+        "name": "Temperatura ambiente nominale"
       },
       "http_dew_point_temperature": {
-        "name": "Temperatura punto di rugiada CC 1"
+        "name": "Temperatura punto di rugiada"
       },
       "http_remaining_standstill": {
-        "name": "Tempo di fermo residuo"
+        "name": "Tempo di arresto residuo"
       },
       "http_superheat_target": {
-        "name": "Surriscaldamento gas aspirato target"
+        "name": "Surriscaldamento di riferimento gas aspirazione"
       },
       "http_superheat_actual": {
-        "name": "Surriscaldamento gas aspirato attuale"
+        "name": "Surriscaldamento effettivo gas aspirazione"
       },
       "http_exv_opening": {
-        "name": "Apertura valvola di espansione"
-      },
-      "http_superheat_ze_target": {
-        "name": "Surriscaldamento iniezione intermedia target"
-      },
-      "http_superheat_ze_actual": {
-        "name": "Surriscaldamento iniezione intermedia attuale"
-      },
-      "http_exv_ze_opening": {
-        "name": "Apertura valvola di espansione iniezione intermedia"
+        "name": "Grado apertura valvola di espansione"
       },
       "http_subcooling_condenser": {
         "name": "Sottoraffreddamento condensatore"
@@ -799,13 +733,13 @@
         "name": "Temperatura ambiente inverter"
       },
       "http_inverter_compressor_temperature": {
-        "name": "Temperatura inverter compressore"
+        "name": "Temperatura compressore inverter"
       },
       "http_compressor_motor_current": {
         "name": "Corrente motore compressore"
       },
       "http_compressor_speed_limit": {
-        "name": "Limite velocità compressore"
+        "name": "Limite di velocità compressore"
       },
       "http_evaporator_inlet_temperature": {
         "name": "Temperatura ingresso evaporatore"
@@ -814,43 +748,43 @@
         "name": "Temperatura ingresso valvola di espansione"
       },
       "http_defrost_duration": {
-        "name": "Durata sbrinamento"
+        "name": "Tempo sbrinamento"
       },
       "http_heat_heating_24h": {
-        "name": "Calore prodotto riscaldamento ultime 24 h"
+        "name": "Quantità calore riscaldamento ultime 24 h"
       },
       "http_heat_heating_12m": {
-        "name": "Calore prodotto riscaldamento ultimi 12 mesi"
+        "name": "Quantità calore riscaldamento ultimi 12 mesi"
       },
       "http_heat_heating_prev_12m": {
-        "name": "Calore prodotto riscaldamento 12 mesi precedenti"
+        "name": "Quantità calore riscaldamento 12 mesi precedenti"
       },
       "http_heat_dhw_24h": {
-        "name": "Calore prodotto acqua calda ultime 24 h"
+        "name": "Quantità calore acqua calda ultime 24 h"
       },
       "http_heat_dhw_12m": {
-        "name": "Calore prodotto acqua calda ultimi 12 mesi"
+        "name": "Quantità calore acqua calda ultimi 12 mesi"
       },
       "http_heat_dhw_prev_12m": {
-        "name": "Calore prodotto acqua calda 12 mesi precedenti"
+        "name": "Quantità calore acqua calda 12 mesi precedenti"
       },
       "http_consumption_heating_24h": {
-        "name": "Energia consumata riscaldamento ultime 24 h"
+        "name": "Consumo energetico riscaldamento ultime 24 h"
       },
       "http_consumption_heating_12m": {
-        "name": "Energia consumata riscaldamento ultimi 12 mesi"
+        "name": "Consumo energetico riscaldamento ultimi 12 mesi"
       },
       "http_consumption_heating_prev_12m": {
-        "name": "Energia consumata riscaldamento 12 mesi precedenti"
+        "name": "Consumo energetico riscaldamento 12 mesi precedenti"
       },
       "http_consumption_dhw_24h": {
-        "name": "Energia consumata acqua calda ultime 24 h"
+        "name": "Consumo energetico acqua calda ultime 24 h"
       },
       "http_consumption_dhw_12m": {
-        "name": "Energia consumata acqua calda ultimi 12 mesi"
+        "name": "Consumo energetico acqua calda ultimi 12 mesi"
       },
       "http_consumption_dhw_prev_12m": {
-        "name": "Energia consumata acqua calda 12 mesi precedenti"
+        "name": "Consumo energetico acqua calda 12 mesi precedenti"
       },
       "http_efficiency_heating_24h": {
         "name": "Efficienza riscaldamento ultime 24 h"
@@ -869,15 +803,6 @@
       },
       "http_efficiency_dhw_prev_12m": {
         "name": "Efficienza acqua calda 12 mesi precedenti"
-      },
-      "http_active_status": {
-        "name": "Stato attivo"
-      },
-      "http_last_message": {
-        "name": "Ultimo messaggio"
-      },
-      "http_message_count": {
-        "name": "Messaggi nella lista"
       }
     },
     "binary_sensor": {
@@ -939,7 +864,7 @@
         "name": "Pompa circuito riscaldamento 5"
       },
       "buffer_1_charging_pump": {
-        "name": "Pompa carica accumulo 1"
+        "name": "Pompa carico tampone 1"
       },
       "buffer_2_charging_pump": {
         "name": "Pompa carica accumulo 2"
@@ -960,7 +885,7 @@
         "name": "Pompa carica acqua calda"
       },
       "source_pump": {
-        "name": "Pompa sorgente"
+        "name": "Pompa fonte di calore"
       },
       "diff_controller_1_pump": {
         "name": "Pompa regolatore differenziale 1"
@@ -1055,9 +980,6 @@
       "http_compressor_status": {
         "name": "Compressore"
       },
-      "http_auxiliary_heater_status": {
-        "name": "Riscaldamento ausiliario"
-      },
       "http_booster_heater_1_status": {
         "name": "Riscaldamento di emergenza 1"
       },
@@ -1074,16 +996,16 @@
         "name": "Pompa circuito riscaldamento 1"
       },
       "http_buffer_charging_pump_1": {
-        "name": "Pompa carica accumulo 1"
+        "name": "Pompa carico tampone 1"
       },
       "http_source_pump": {
-        "name": "Pompa sorgente"
+        "name": "Pompa fonte di calore"
       },
       "http_inverter_power_supply": {
-        "name": "Alimentazione inverter"
+        "name": "Alimentazione rete inverter"
       },
       "http_passive_cooling_valve": {
-        "name": "Valvola raffrescamento passivo in posizione riscaldamento"
+        "name": "Valvola raffrescamento passivo riscaldamento"
       },
       "http_sg_ready_input_1": {
         "name": "SG Ready ingresso 1"
@@ -1091,26 +1013,14 @@
       "http_sg_ready_input_2": {
         "name": "SG Ready ingresso 2"
       },
-      "http_can_status": {
-        "name": "Bus CAN"
-      },
       "http_dhw_mode": {
         "name": "Modalità acqua calda"
-      },
-      "http_dhw_valve": {
-        "name": "Valvola acqua calda"
       },
       "http_sg_ready_state": {
         "name": "Stato SG Ready"
       },
       "http_dhw_charging_pump": {
         "name": "Pompa carica acqua calda"
-      },
-      "http_oil_sump_heater": {
-        "name": "Riscaldatore coppa olio"
-      },
-      "http_reversing_valve": {
-        "name": "Valvola di inversione circuito frigorifero"
       },
       "http_fault": {
         "name": "Stato di errore"
@@ -1174,17 +1084,11 @@
       "area_cooling_target_flow_temperature": {
         "name": "Temperatura mandata target raffreddamento superficiale"
       },
-      "area_cooling_flow_temperature_hysteresis": {
-        "name": "Isteresi temperatura mandata raffrescamento a superficie"
-      },
       "fan_cooling_target_room_temperature": {
         "name": "Temperatura ambiente target raffreddamento fancoil"
       },
       "fan_cooling_target_flow_temperature": {
         "name": "Temperatura mandata target raffreddamento fancoil"
-      },
-      "fan_cooling_flow_temperature_hysteresis": {
-        "name": "Isteresi temperatura mandata raffrescamento ventilconvettore"
       },
       "heating_curve_rise_hk1": {
         "name": "Pendenza curva climatica CC 1"
@@ -1206,12 +1110,6 @@
       },
       "fan_level_eco": {
         "name": "Livello ventilatore notte"
-      },
-      "fan_level_party": {
-        "name": "Livello ventilatore party"
-      },
-      "fan_level_manual": {
-        "name": "Livello ventilatore manuale"
       },
       "ventilation_stage_comfort": {
         "name": "Livello di ventilazione in modalità comfort"

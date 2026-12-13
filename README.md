@@ -74,8 +74,10 @@ Where a Modbus value is also shown on the Servicewelt pages, the entity is
 named with the **wording of the ISG web interface** in that language: for
 example *Heizungsdruck* rather than *Heizdruck*, *Puffer-Isttemperatur* rather
 than *Ist-Temperatur Puffer*. What you see in Home Assistant then matches what
-you see on the ISG and in the Stiebel Eltron manuals. German, English, Dutch
-and French follow the ISG's own labels.
+you see on the ISG and in the Stiebel Eltron manuals. German, English, Dutch,
+French, Italian and Czech follow the ISG's own labels. The ISG has no
+Portuguese or Slovak interface, so in those languages the web values without
+a Modbus counterpart show their English names.
 
 - On a single heat pump the heat pump 1 values carry the suffix **WP1**
   (*Hochdruck WP1*) so they cannot be mistaken for system values.
@@ -150,9 +152,11 @@ Modbus: WPM 3, WPM 3i, WPMsystem, LWZ, LWZ x04 SOL and LWZ R290 (via
 [pystiebeleltron](https://github.com/pail23/pystiebeleltron)). The exact
 entities depend on the controller and the registers it exposes.
 
-Web interface: any ISG whose Servicewelt pages are shown in German, English,
-Dutch or French. Labels in other languages are listed as `unknown_labels` in the
-diagnostics; please open an issue with that list.
+Web interface: any ISG whose Servicewelt pages are shown in one of the ISG's
+languages: German, English, French, Dutch, Italian, Swedish, Polish, Czech,
+Hungarian, Spanish, Finnish or Danish. Labels the integration does not know
+yet are listed as `unknown_labels` in the diagnostics; please open an issue
+with that list.
 
 Compatible Tecalor devices work as well.
 
