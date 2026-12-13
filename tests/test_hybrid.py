@@ -8,8 +8,13 @@ from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
+from modbus_connection import ModbusError
 from pystiebeleltron import StiebelEltronModbusError
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -22,10 +27,20 @@ from custom_components.stiebel_eltron_isg.const import (
 from custom_components.stiebel_eltron_isg.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.stiebel_eltron_isg.entity import async_add_when_valued
+from custom_components.stiebel_eltron_isg.http.const import (
+    HW_VERSION_KEY,
+    SW_VERSION_KEY,
+)
+from custom_components.stiebel_eltron_isg.http.scraper import (
+    StiebelEltronScrapingClientAuthenticationError,
+    StiebelEltronScrapingClientCommunicationError,
+)
 from custom_components.stiebel_eltron_isg.value_sources import (
     LWZ_PAIRS,
     WPM_PAIRS,
     modbus_pair,
+    web_shown_modbus_keys,
 )
 from custom_components.stiebel_eltron_isg.values import is_unavailable_marker
 
@@ -735,3 +750,203 @@ async def test_setup_does_not_wait_for_the_web_interface(
     answer.set()
     await hass.async_block_till_done(wait_background_tasks=True)
     assert registry.async_get_entity_id("sensor", DOMAIN, unique_id) is not None
+
+
+async def test_wrong_web_login_without_modbus_is_reported(
+    hass: HomeAssistant,
+    mock_get_controller_model: MagicMock,
+    mock_check_web_interface: MagicMock,
+) -> None:
+    """Without Modbus, a rejected web login is the error, not the Modbus one."""
+    mock_get_controller_model.side_effect = StiebelEltronModbusError
+    mock_check_web_interface.return_value = "invalid_auth"
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "1.1.1.1", CONF_PORT: 502}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_auth"}
+
+
+async def test_reauth_keeps_the_entry_and_replaces_the_login(
+    hass: HomeAssistant, mock_check_web_interface: MagicMock
+) -> None:
+    """A new login is checked before it replaces the old one."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="ISG",
+        data={
+            **_entry(use_modbus=False, use_http=True).data,
+            CONF_USERNAME: "old",
+            CONF_PASSWORD: "old",
+        },
+        entry_id=ENTRY_ID,
+    )
+    entry.add_to_hass(hass)
+
+    result = await entry.start_reauth_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reauth_confirm"
+
+    mock_check_web_interface.return_value = "invalid_auth"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: "new", CONF_PASSWORD: "wrong"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_auth"}
+
+    mock_check_web_interface.return_value = None
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: "new", CONF_PASSWORD: "right"}
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reauth_successful"
+    assert entry.data[CONF_USERNAME] == "new"
+    assert entry.data[CONF_PASSWORD] == "right"
+    assert entry.data[CONF_HOST] == "1.1.1.1"
+
+
+async def test_reauth_without_a_login_removes_it(
+    hass: HomeAssistant, mock_check_web_interface: MagicMock
+) -> None:
+    """An ISG whose login was switched off is read without one."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="ISG",
+        data={
+            CONF_HOST: "1.1.1.1",
+            CONF_USE_MODBUS: False,
+            CONF_USE_HTTP: True,
+            CONF_USERNAME: "old",
+            CONF_PASSWORD: "old",
+        },
+        entry_id=ENTRY_ID,
+    )
+    entry.add_to_hass(hass)
+    mock_check_web_interface.return_value = None
+
+    result = await entry.start_reauth_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done()
+
+    assert result["reason"] == "reauth_successful"
+    assert CONF_USERNAME not in entry.data
+    assert CONF_PASSWORD not in entry.data
+
+
+@pytest.mark.parametrize(
+    ("error", "reauth"),
+    [
+        (StiebelEltronScrapingClientAuthenticationError("login"), True),
+        (StiebelEltronScrapingClientCommunicationError("timeout"), False),
+    ],
+)
+async def test_failed_web_update(
+    hass: HomeAssistant, mock_web_client: AsyncMock, error: Exception, reauth: bool
+) -> None:
+    """A rejected login asks for a new one; other errors only fail the update."""
+    entry = _entry(use_modbus=False, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = entry.runtime_data.http.coordinator
+
+    mock_web_client.side_effect = error
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert not coordinator.last_update_success
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert any(flow["context"]["source"] == "reauth" for flow in flows) is reauth
+
+
+async def test_new_software_versions_reach_the_device(hass: HomeAssistant) -> None:
+    """A changed ISG or controller software is shown on the device."""
+    entry = _entry(use_modbus=False, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = entry.runtime_data.http.coordinator
+
+    with patch(
+        "custom_components.stiebel_eltron_isg.http.scraper."
+        "StiebelEltronScrapingClient.versions",
+        return_value={SW_VERSION_KEY: "12.2.3", HW_VERSION_KEY: "449.11"},
+    ):
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, ENTRY_ID), ENTRY_ID
+    )
+    assert device is not None
+    assert device.sw_version == "12.2.3"
+    assert device.hw_version == "449.11"
+
+
+async def test_scan_registers_reports_a_modbus_error(hass: HomeAssistant) -> None:
+    """A scan that fails on Modbus is an error of the action."""
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    with (
+        patch(
+            "custom_components.stiebel_eltron_isg.services.async_scan_registers",
+            new=AsyncMock(side_effect=ModbusError("gone")),
+        ),
+        pytest.raises(HomeAssistantError),
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "scan_registers",
+            {"config_entry_id": entry.entry_id},
+            blocking=True,
+            return_response=True,
+        )
+
+
+async def test_scan_registers_needs_a_loaded_entry(hass: HomeAssistant) -> None:
+    """Unknown and unloaded entries cannot be scanned."""
+    entry = _entry(use_modbus=True, use_http=True)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    other = MockConfigEntry(domain=DOMAIN, data={CONF_HOST: "2.2.2.2"})
+    other.add_to_hass(hass)
+
+    for entry_id in ("unknown", other.entry_id):
+        with pytest.raises(ServiceValidationError):
+            await hass.services.async_call(
+                DOMAIN,
+                "scan_registers",
+                {"config_entry_id": entry_id},
+                blocking=True,
+                return_response=True,
+            )
+
+
+def test_web_values_judge_nothing_without_data_or_pairs() -> None:
+    """Without web data or a known controller family nothing is judged."""
+    assert web_shown_modbus_keys(None, "wpm") is None
+    assert web_shown_modbus_keys(WEB_DATA, None) is None
+    assert web_shown_modbus_keys(WEB_DATA, "unknown") is None
+    assert web_shown_modbus_keys(WEB_DATA, "wpm")
+
+
+def test_valued_entities_need_modbus() -> None:
+    """An entry without Modbus adds no Modbus entities."""
+    entry = MagicMock()
+    entry.runtime_data.modbus = None
+    add_entities = MagicMock()
+
+    async_add_when_valued(MagicMock(), entry, [MagicMock()], MagicMock(), add_entities)
+
+    add_entities.assert_not_called()

@@ -11,15 +11,23 @@ from custom_components.stiebel_eltron_isg.config_flow import (
 )
 from custom_components.stiebel_eltron_isg.http.scraper import (
     StiebelEltronScrapingClientAuthenticationError,
+    StiebelEltronScrapingClientCommunicationError,
+    StiebelEltronScrapingClientError,
 )
 
 
 @pytest.mark.parametrize(
-    "error",
-    [None, StiebelEltronScrapingClientAuthenticationError("login")],
+    ("error", "expected"),
+    [
+        (None, None),
+        (StiebelEltronScrapingClientAuthenticationError("login"), "invalid_auth"),
+        (StiebelEltronScrapingClientCommunicationError("timeout"), "cannot_connect"),
+        (StiebelEltronScrapingClientError("Router"), "cannot_connect"),
+        (RuntimeError("odd"), "unknown"),
+    ],
 )
 async def test_web_check_closes_its_session(
-    hass: HomeAssistant, error: Exception | None
+    hass: HomeAssistant, error: Exception | None, expected: str | None
 ) -> None:
     """The setup check closes its session, whether the ISG answered or not."""
     client = MagicMock()
@@ -32,6 +40,6 @@ async def test_web_check_closes_its_session(
     ) as create:
         result = await real_check_web_interface(hass, "1.2.3.4", None, None)
 
-    assert result == (None if error is None else "invalid_auth")
+    assert result == expected
     assert create.call_args.kwargs == {"auto_cleanup": False}
     client.async_close.assert_awaited_once()

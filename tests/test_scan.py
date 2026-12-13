@@ -9,9 +9,11 @@ from pystiebeleltron.wpm3i import Wpm3iStiebelEltronAPI
 
 from custom_components.stiebel_eltron_isg.coordinator import ControllerFamily
 from custom_components.stiebel_eltron_isg.scan import (
+    MAX_REQUESTS,
     ScanMode,
     _gaps,
     _merge,
+    _Reader,
     _Span,
     _web_matches,
     async_scan_registers,
@@ -157,3 +159,15 @@ async def test_scans_of_one_entry_run_one_after_the_other() -> None:
     ):
         await asyncio.gather(async_scan_entry(entry), async_scan_entry(entry))
     assert not overlap
+
+
+async def test_scan_stops_reading_at_the_request_limit() -> None:
+    """Past the request limit, chunks are reported instead of read."""
+    reader = _Reader(MockModbusConnection().for_unit(1))
+    reader.requests = MAX_REQUESTS
+
+    assert await reader.read(_Span("input", 0, 9)) == {}
+    assert reader.requests == MAX_REQUESTS
+    assert reader.failed == [
+        {"space": "input", "wire": 0, "count": 10, "error": "limit"}
+    ]

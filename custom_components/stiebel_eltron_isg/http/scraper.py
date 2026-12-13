@@ -334,6 +334,10 @@ class StiebelEltronScrapingClient:
                 msg,
             ) from exception
 
+        except StiebelEltronScrapingClientError:
+            # a rejected login stays a login error
+            raise
+
         except Exception as exception:  # pylint: disable=broad-except
             msg = f"Something really wrong happened! - {exception}"
             raise StiebelEltronScrapingClientError(
