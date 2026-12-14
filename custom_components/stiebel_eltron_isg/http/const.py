@@ -5,6 +5,8 @@ from logging import Logger, getLogger
 LOGGER: Logger = getLogger(__package__)
 
 HTTP_CONNECTION_TIMEOUT = 30  # seconds
+# Pages not read within this time are left for the next poll.
+HTTP_POLL_TIME_LIMIT = 90  # seconds
 
 # Magic strings in the ISG web interface
 EXPECTED_HTML_TITLE = "STIEBEL ELTRON Reglersteuerung"  # hardcoded title in all langs

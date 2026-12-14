@@ -115,6 +115,9 @@ class StiebelEltronISGSwitch(StiebelEltronISGEntity, SwitchEntity):
             or (http := self.config_entry.runtime_data.http) is None
         ):
             return None
+        if not http.coordinator.last_update_success:
+            # A stale "off" would make turn_off skip its write.
+            return None
         value = (http.coordinator.data or {}).get(key)
         return value if isinstance(value, bool) else None
 

@@ -1,11 +1,13 @@
 """Tests for the register scan."""
 
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
-from modbus_connection import IllegalDataAddressError
+from modbus_connection import IllegalDataAddressError, ModbusConnectionError
 from modbus_connection.mock import MockModbusConnection
 from pystiebeleltron import ControllerModel
 from pystiebeleltron.wpm3i import Wpm3iStiebelEltronAPI
+import pytest
 
 from custom_components.stiebel_eltron_isg.coordinator import ControllerFamily
 from custom_components.stiebel_eltron_isg.scan import (
@@ -171,3 +173,15 @@ async def test_scan_stops_reading_at_the_request_limit() -> None:
     assert reader.failed == [
         {"space": "input", "wire": 0, "count": 10, "error": "limit"}
     ]
+
+
+async def test_scan_ends_on_a_lost_connection() -> None:
+    """A transport error ends the scan instead of splitting every chunk."""
+    unit = MockModbusConnection().for_unit(1)
+    unit.read_input_registers = AsyncMock(side_effect=ModbusConnectionError("gone"))
+    reader = _Reader(unit)
+
+    with pytest.raises(ModbusConnectionError):
+        await reader.read(_Span("input", 0, 99))
+
+    assert reader.requests == 1

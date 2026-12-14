@@ -95,6 +95,25 @@ def _strip_host(user_input: dict[str, Any]) -> dict[str, Any]:
     return {**user_input, CONF_HOST: user_input[CONF_HOST].strip()}
 
 
+def _with_stored_password(
+    user_input: dict[str, Any], stored: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Return the form input with the stored password for an unchanged login.
+
+    The reconfigure form does not show the password, so an empty password
+    field with the same user name keeps the password stored in the entry.
+    """
+    username = user_input.get(CONF_USERNAME) or None
+    if (
+        username is not None
+        and not user_input.get(CONF_PASSWORD)
+        and username == stored.get(CONF_USERNAME)
+        and stored.get(CONF_PASSWORD)
+    ):
+        return {**user_input, CONF_PASSWORD: stored[CONF_PASSWORD]}
+    return user_input
+
+
 @dataclass(frozen=True)
 class ControllerCheckResult:
     """Result of validating a controller during a config flow."""
@@ -201,18 +220,26 @@ async def check_interfaces(
     modbus = await check_controller_model(hass, host, port)
     web_error = await check_web_interface(hass, host, username, password)
 
+    use_modbus = True
     if modbus.error is None:
         if web_error == "invalid_auth" and username is not None:
             # A login was given for the web interface and it is wrong.
             return InterfaceCheckResult(error="invalid_auth")
         use_http = web_error is None
-    elif web_error is None:
-        # No Modbus (old ISG, Modbus off, model without a register layout):
-        # read everything from the web interface.
-        _LOGGER.debug("Modbus check failed (%s), using the web interface", modbus.error)
-        use_http = True
     elif web_error == "invalid_auth":
         return InterfaceCheckResult(error="invalid_auth")
+    elif web_error is None and modbus.error == "cannot_connect":
+        # Modbus did not answer, which may only be for the moment: keep it
+        # on. The setup reads the web interface meanwhile and tries Modbus
+        # again, with a repair issue while it stays unreachable.
+        _LOGGER.debug("Modbus did not answer, keeping it on next to the web")
+        use_http = True
+    elif web_error is None and modbus.error == "unsupported_controller":
+        # The controller answers on Modbus, but this integration has no
+        # register layout for it: only the web interface can be read.
+        _LOGGER.debug("No register layout for this controller, using the web")
+        use_modbus = False
+        use_http = True
     else:
         return InterfaceCheckResult(
             error=modbus.error,
@@ -222,7 +249,7 @@ async def check_interfaces(
     data: dict[str, Any] = {
         CONF_HOST: host,
         CONF_PORT: port,
-        CONF_USE_MODBUS: modbus.error is None,
+        CONF_USE_MODBUS: use_modbus,
         CONF_USE_HTTP: use_http,
     }
     if use_http and username is not None:
@@ -347,7 +374,8 @@ class StiebelEltronConfigFlow(ConfigFlow, domain=DOMAIN):
             self._abort_if_host_port_configured(
                 user_input[CONF_HOST], user_input[CONF_PORT]
             )
-            check_result = await check_interfaces(self.hass, user_input)
+            check_input = _with_stored_password(user_input, config_entry.data)
+            check_result = await check_interfaces(self.hass, check_input)
             if check_result.data is None:
                 errors["base"] = check_result.error or "unknown"
                 description_placeholders = check_result.description_placeholders
@@ -361,7 +389,12 @@ class StiebelEltronConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
                 STEP_RECONFIGURE_DATA_SCHEMA,
-                user_input if user_input is not None else config_entry.data,
+                # The password is never sent back to the form.
+                {
+                    key: value
+                    for key, value in (user_input or config_entry.data).items()
+                    if key != CONF_PASSWORD
+                },
             ),
             errors=errors,
             description_placeholders=description_placeholders,

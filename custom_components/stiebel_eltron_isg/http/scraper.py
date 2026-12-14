@@ -14,6 +14,7 @@ from .const import (
     EXPECTED_HTML_TITLE,
     EXPECTED_TECALOR_HTML_TITLE,
     HTTP_CONNECTION_TIMEOUT,
+    HTTP_POLL_TIME_LIMIT,
     HW_VERSION_KEY,
     INFO_SYSTEM_PATH,
     LOGGER,
@@ -140,7 +141,9 @@ class StiebelEltronScrapingClient:
     async def async_test_connect(self) -> str:
         """Test that the host is an ISG; return the start page."""
         response = await self._get("/")
-        self._check_title(response)
+        await asyncio.get_running_loop().run_in_executor(
+            None, self._check_title, response
+        )
         LOGGER.debug(
             "Connection test to %s successful, found language '%s'",
             self._host,
@@ -157,7 +160,10 @@ class StiebelEltronScrapingClient:
         incomplete; the menu is then read again on the next update.
         """
         try:
-            pages = discover_pages(await self._get(INFO_SYSTEM_PATH))
+            menu = await self._get(INFO_SYSTEM_PATH)
+            pages = await asyncio.get_running_loop().run_in_executor(
+                None, discover_pages, menu
+            )
         except StiebelEltronScrapingClientAuthenticationError:
             raise
         except StiebelEltronScrapingClientError as exception:
@@ -191,18 +197,7 @@ class StiebelEltronScrapingClient:
             or time.monotonic() - self._slow_read_at >= SLOW_PAGE_INTERVAL
         )
 
-        responses: dict[str, str] = {}
-        errors: list[str] = []
-        for page, path in pages.items():
-            if page in SLOW_PAGES and not read_slow:
-                continue
-            try:
-                responses[page] = await self._get(path)
-            except StiebelEltronScrapingClientAuthenticationError:
-                raise
-            except StiebelEltronScrapingClientError as exception:
-                errors.append(f"{page} ({path}): {exception}")
-
+        responses, errors, read_slow = await self._read_pages(pages, read_slow)
         if not any(page not in SLOW_PAGES for page in responses):
             msg = "No ISG page could be read: " + "; ".join(errors)
             raise StiebelEltronScrapingClientCommunicationError(msg)
@@ -229,6 +224,33 @@ class StiebelEltronScrapingClient:
         result = extract_values(tables, self.language)
         LOGGER.debug("Scraped data: %s", result)
         return result
+
+    async def _read_pages(
+        self, pages: dict[str, str], read_slow: bool
+    ) -> tuple[dict[str, str], list[str], bool]:
+        """Read the pages of one poll; return them, the errors and read_slow.
+
+        A hanging ISG must not add up a timeout for every page: pages past
+        the poll's time limit are left for the next poll, and if a slow page
+        is among them, all slow pages are read again with the next poll.
+        """
+        responses: dict[str, str] = {}
+        errors: list[str] = []
+        deadline = time.monotonic() + HTTP_POLL_TIME_LIMIT
+        for page, path in pages.items():
+            if page in SLOW_PAGES and not read_slow:
+                continue
+            if time.monotonic() >= deadline:
+                errors.append(f"{page} ({path}): skipped, poll took too long")
+                read_slow = read_slow and page not in SLOW_PAGES
+                continue
+            try:
+                responses[page] = await self._get(path)
+            except StiebelEltronScrapingClientAuthenticationError:
+                raise
+            except StiebelEltronScrapingClientError as exception:
+                errors.append(f"{page} ({path}): {exception}")
+        return responses, errors, read_slow
 
     def defer_slow_pages(self, seconds: float) -> None:
         """Read the slow pages only after ``seconds``.

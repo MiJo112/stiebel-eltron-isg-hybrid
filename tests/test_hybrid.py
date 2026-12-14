@@ -15,7 +15,7 @@ from homeassistant.helpers import (
     issue_registry as ir,
 )
 from modbus_connection import ModbusError
-from pystiebeleltron import StiebelEltronModbusError
+from pystiebeleltron import StiebelEltronModbusError, UnknownControllerModelError
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -181,13 +181,24 @@ async def test_unreachable_modbus_without_web_interface_retries(
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
 
+@pytest.mark.parametrize(
+    ("modbus_error", "use_modbus"),
+    [
+        # Modbus may only be unreachable for the moment: it stays on.
+        (StiebelEltronModbusError, True),
+        # No register layout for this controller: only the web can be read.
+        (UnknownControllerModelError(165), False),
+    ],
+)
 async def test_config_flow_uses_web_interface_without_modbus(
     hass: HomeAssistant,
     mock_get_controller_model: MagicMock,
     mock_check_web_interface: MagicMock,
+    modbus_error: Exception,
+    use_modbus: bool,
 ) -> None:
-    """An ISG that only answers on the web interface is set up for it alone."""
-    mock_get_controller_model.side_effect = StiebelEltronModbusError
+    """An ISG that only answers on the web interface is set up with it."""
+    mock_get_controller_model.side_effect = modbus_error
     mock_check_web_interface.return_value = None
 
     result = await hass.config_entries.flow.async_init(
@@ -202,11 +213,31 @@ async def test_config_flow_uses_web_interface_without_modbus(
     assert result["data"] == {
         CONF_HOST: "1.1.1.1",
         CONF_PORT: 502,
-        CONF_USE_MODBUS: False,
+        CONF_USE_MODBUS: use_modbus,
         CONF_USE_HTTP: True,
         CONF_USERNAME: "u",
         CONF_PASSWORD: "p",
     }
+
+
+async def test_config_flow_refuses_a_modbus_link_conflict(
+    hass: HomeAssistant,
+    mock_get_controller_model: MagicMock,
+    mock_check_web_interface: MagicMock,
+) -> None:
+    """A Modbus setting conflict is shown, not hidden behind the web interface."""
+    mock_get_controller_model.side_effect = HomeAssistantError
+    mock_check_web_interface.return_value = None
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: "1.1.1.1", CONF_PORT: 502}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "link_conflict"}
 
 
 async def test_config_flow_reports_wrong_web_login(
@@ -950,3 +981,40 @@ def test_valued_entities_need_modbus() -> None:
     async_add_when_valued(MagicMock(), entry, [MagicMock()], MagicMock(), add_entities)
 
     add_entities.assert_not_called()
+
+
+async def test_reconfigure_never_shows_the_password(
+    hass: HomeAssistant, mock_check_web_interface: MagicMock
+) -> None:
+    """The stored password is kept, but never sent back to the form."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="ISG",
+        data={
+            **_entry(use_modbus=True, use_http=True).data,
+            CONF_USERNAME: "user",
+            CONF_PASSWORD: "secret",
+        },
+        entry_id=ENTRY_ID,
+    )
+    entry.add_to_hass(hass)
+    mock_check_web_interface.return_value = None
+
+    result = await entry.start_reconfigure_flow(hass)
+    suggested = {
+        str(key): key.description["suggested_value"]
+        for key in result["data_schema"].schema
+        if key.description and "suggested_value" in key.description
+    }
+    assert suggested[CONF_USERNAME] == "user"
+    assert CONF_PASSWORD not in suggested
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_HOST: "1.1.1.1", CONF_PORT: 502, CONF_USERNAME: "user"},
+    )
+    await hass.async_block_till_done()
+
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_check_web_interface.call_args.args[2:] == ("user", "secret")
+    assert entry.data[CONF_PASSWORD] == "secret"

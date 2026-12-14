@@ -21,7 +21,7 @@ import logging
 from time import monotonic
 from typing import TYPE_CHECKING, Any
 
-from modbus_connection import ModbusError
+from modbus_connection import ModbusExceptionError
 from modbus_connection.cli_helper import group_rows
 from modbus_connection.model import Component
 
@@ -206,7 +206,10 @@ class _Reader:
         self.requests += 1
         try:
             registers = await self._read_fn(space)(start, count)
-        except ModbusError as err:
+        except ModbusExceptionError as err:
+            # The controller refused part of the chunk: narrow it down. Any
+            # other error (connection lost, timeout) ends the scan instead
+            # of running through every remaining request.
             if count == 1:
                 self.failed.append({
                     "space": space,

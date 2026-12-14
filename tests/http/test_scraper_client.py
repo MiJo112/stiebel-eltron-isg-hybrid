@@ -7,6 +7,10 @@ import aiohttp
 import pytest
 
 from custom_components.stiebel_eltron_isg.http import scraper
+from custom_components.stiebel_eltron_isg.http.isg_values import (
+    PAGE_DIAGNOSIS_SYSTEM,
+    PAGE_INFO_SYSTEM,
+)
 from custom_components.stiebel_eltron_isg.http.scraper import (
     StiebelEltronScrapingClient,
     StiebelEltronScrapingClientAuthenticationError,
@@ -169,3 +173,21 @@ async def test_request_times_out() -> None:
         pytest.raises(StiebelEltronScrapingClientCommunicationError),
     ):
         await client.async_test_connect()
+
+
+async def test_a_poll_stops_reading_at_its_time_limit() -> None:
+    """Pages past the time limit are left for the next poll, slow ones too."""
+    client = StiebelEltronScrapingClient(host="1.2.3.4", session=MagicMock())
+    client._pages = {PAGE_INFO_SYSTEM: "/?s=1,0", PAGE_DIAGNOSIS_SYSTEM: "/?s=2,7"}
+    client._pages_complete = True
+    get = AsyncMock(return_value=ISG_PAGE)
+
+    with (
+        patch.object(client, "_get", get),
+        patch.object(scraper, "HTTP_POLL_TIME_LIMIT", -1),
+        pytest.raises(StiebelEltronScrapingClientCommunicationError, match="skipped"),
+    ):
+        await client.async_fetch_all()
+
+    get.assert_not_awaited()
+    assert client._slow_read_at is None

@@ -1615,15 +1615,29 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
                 http.coordinator.async_add_listener(self.async_write_ha_state)
             )
 
-    def _web_value(self) -> float | None:
-        """Return the web interface value this entity prefers, None if none."""
+    def _web_reading(self) -> tuple[bool, float | None]:
+        """Return whether the web interface decides this value, and the value.
+
+        The day counters read more precisely on the web (11.174 kWh) than on
+        Modbus (11 kWh). Falling back to Modbus whenever the web value is
+        missing would step backwards (12.4 -> 12), which a total_increasing
+        sensor takes for a reset and the energy dashboard counts twice. So
+        while the web interface is read for this entry it alone decides, and
+        without a current answer the value is unknown. Modbus only stands in
+        when the web interface answers but does not show this value at all.
+        """
         if (
             self._web_key is None
             or (http := self.config_entry.runtime_data.http) is None
         ):
-            return None
-        value = (http.coordinator.data or {}).get(self._web_key)
-        return value if isinstance(value, (int, float)) else None
+            return False, None
+        web = http.coordinator
+        if not web.last_update_success or web.data is None:
+            return True, None
+        if self._web_key not in web.data:
+            return False, None
+        value = web.data[self._web_key]
+        return True, value if isinstance(value, (int, float)) else None
 
     @property
     def available(self) -> bool:
@@ -1637,8 +1651,9 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
         """
         if self.entity_description.key == ACTIVE_ERROR:
             return self.coordinator.last_update_success
-        if self._web_value() is not None:
-            return True
+        web_decides, web_value = self._web_reading()
+        if web_decides:
+            return web_value is not None
         return super().available
 
     @property
@@ -1654,6 +1669,7 @@ class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):
                     return None
                 return "no error"
             return f"error {int(error)}"
-        if (web_value := self._web_value()) is not None:
+        web_decides, web_value = self._web_reading()
+        if web_decides:
             return web_value
         return self.coordinator.get_value(self.modbus_register)
